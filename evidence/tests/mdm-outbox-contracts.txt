@@ -1,0 +1,10 @@
+PASS reference.domain.created.v1 [ReferenceDomain]: 77/77
+PASS reference.item.changed.v1 [ReferenceItemChange]: 65/65
+PASS reference.version.created.v1 [ReferenceVersion]: 77/77
+PASS reference.version.deprecated.v1 [ReferenceVersion]: 15/15
+PASS reference.version.published.v1 [ReferenceVersion]: 35/35
+PASS reference.version.retired.v1 [ReferenceVersion]: 4/4
+PASS reference.version.validated.v1 [ReferenceVersion]: 52/52
+PASS enveloppe: 325/325 lignes portent les champs requis (eventId, eventType, eventVersion, schemaVersion, occurredAt, emittedAt, correlationId, idempotencyKey, partitionKey, dataClassification)
+PASS enveloppe: producerInstance renseigné sur toutes les lignes
+PASS enveloppe: traceparent W3C valide sur toutes les lignes

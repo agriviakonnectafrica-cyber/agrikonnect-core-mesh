@@ -1,0 +1,1887 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: AGRIKONNECT CORE-MESH — CORE-INT-01 External Integration API
+  version: 1.0.0-proposal
+  description: 'Définitions, configurations, transformations et exécutions d''intégration sans propriété des données métier.
+
+
+    Statut PROPOSED : aucun endpoint n''est implémenté ou déployé.'
+  x-status: PROPOSED
+  x-gate: GATE-E PENDING_APPROVAL
+  x-service-code: CORE-INT-01
+  x-component: COMP-05
+  x-logical-database: core_external_integration
+  x-physical-database: AGRIKONNECT_DB_02
+  x-mono-tenant: true
+  x-tenant-id: false
+  x-audit-record-pk: N/A
+  x-deprecation-policy: Toute dépréciation est annoncée, datée et historisée ; aucune suppression silencieuse. Les en-têtes
+    Deprecation/Sunset seront ajoutés lors d'une dépréciation effective.
+  x-idempotency-conventions: Idempotency-Key sur POST/PATCH/actions ; unicité métier ou stockage durable de déduplication
+    à confirmer avant GATE-E.
+  x-sensitive-data-policy: Aucun secret, mot de passe, token, clé privée ou credential en clair. Les champs sensibles sont
+    exclus ou writeOnly/minimisés.
+servers:
+- url: /
+  description: Serveur relatif ; origine et routage APISIX à configurer sans exposer directement les services internes.
+security:
+- oauth2: []
+tags:
+- name: IntegrationDefinition
+  description: Ressource IntegrationDefinition — core_external_integration.integration_definition
+- name: ConnectorConfiguration
+  description: Ressource ConnectorConfiguration — core_external_integration.connector_configuration
+- name: TransformationDefinition
+  description: Ressource TransformationDefinition — core_external_integration.transformation_definition
+- name: IntegrationExecution
+  description: Ressource IntegrationExecution — core_external_integration.integration_execution
+- name: IntegrationError
+  description: Ressource IntegrationError — core_external_integration.integration_error
+paths:
+  /api/v1/connector-configurations:
+    get:
+      operationId: listConnectorConfiguration
+      summary: Lister ConnectorConfiguration
+      tags:
+      - ConnectorConfiguration
+      security:
+      - oauth2:
+        - core_int_01.read
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: integrationDefinitionId
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Uuid'
+        description: Filtre proposé sur `integrationDefinitionId`.
+      - name: environment
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `environment`.
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `status`.
+      responses:
+        '200':
+          description: Page de résultats.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorConfigurationList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+    post:
+      operationId: createConnectorConfiguration
+      summary: Créer ConnectorConfiguration
+      tags:
+      - ConnectorConfiguration
+      security:
+      - oauth2:
+        - core_int_01.configure
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      responses:
+        '201':
+          description: Ressource créée ou réponse idempotente rejouée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorConfiguration'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectorConfigurationCreate'
+      x-idempotency-policy: Idempotency-Key obligatoire ; unicité métier et/ou magasin de déduplication durable à confirmer
+        avant GATE-E.
+  /api/v1/connector-configurations/{id}:
+    get:
+      operationId: getConnectorConfiguration
+      summary: Lire ConnectorConfiguration
+      tags:
+      - ConnectorConfiguration
+      security:
+      - oauth2:
+        - core_int_01.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Ressource trouvée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorConfiguration'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-status: PROPOSED
+    patch:
+      operationId: updateConnectorConfiguration
+      summary: Modifier ConnectorConfiguration
+      tags:
+      - ConnectorConfiguration
+      security:
+      - oauth2:
+        - core_int_01.configure
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Ressource mise à jour.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorConfiguration'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectorConfigurationUpdate'
+  /api/v1/integration-definitions:
+    get:
+      operationId: listIntegrationDefinition
+      summary: Lister IntegrationDefinition
+      tags:
+      - IntegrationDefinition
+      security:
+      - oauth2:
+        - core_int_01.read
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `status`.
+      - name: direction
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `direction`.
+      - name: integrationType
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `integrationType`.
+      responses:
+        '200':
+          description: Page de résultats.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationDefinitionList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+    post:
+      operationId: createIntegrationDefinition
+      summary: Créer IntegrationDefinition
+      tags:
+      - IntegrationDefinition
+      security:
+      - oauth2:
+        - core_int_01.configure
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      responses:
+        '201':
+          description: Ressource créée ou réponse idempotente rejouée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationDefinition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationDefinitionCreate'
+      x-idempotency-policy: Idempotency-Key obligatoire ; unicité métier et/ou magasin de déduplication durable à confirmer
+        avant GATE-E.
+  /api/v1/integration-definitions/{id}:
+    get:
+      operationId: getIntegrationDefinition
+      summary: Lire IntegrationDefinition
+      tags:
+      - IntegrationDefinition
+      security:
+      - oauth2:
+        - core_int_01.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Ressource trouvée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationDefinition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-status: PROPOSED
+    patch:
+      operationId: updateIntegrationDefinition
+      summary: Modifier IntegrationDefinition
+      tags:
+      - IntegrationDefinition
+      security:
+      - oauth2:
+        - core_int_01.configure
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Ressource mise à jour.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationDefinition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationDefinitionUpdate'
+  /api/v1/integration-errors/{id}:
+    get:
+      operationId: getIntegrationError
+      summary: Lire IntegrationError
+      tags:
+      - IntegrationError
+      security:
+      - oauth2:
+        - core_int_01.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Ressource trouvée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-status: PROPOSED
+  /api/v1/integration-executions:
+    get:
+      operationId: listIntegrationExecution
+      summary: Lister IntegrationExecution
+      tags:
+      - IntegrationExecution
+      security:
+      - oauth2:
+        - core_int_01.read
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: executionStatus
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `executionStatus`.
+      - name: requestingService
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `requestingService`.
+      - name: correlationId
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Uuid'
+        description: Filtre proposé sur `correlationId`.
+      responses:
+        '200':
+          description: Page de résultats.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationExecutionList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+    post:
+      operationId: createIntegrationExecution
+      summary: Créer IntegrationExecution
+      tags:
+      - IntegrationExecution
+      security:
+      - oauth2:
+        - core_int_01.execute
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      responses:
+        '201':
+          description: Ressource créée ou réponse idempotente rejouée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationExecution'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationExecutionCreate'
+      x-idempotency-policy: Idempotency-Key obligatoire ; unicité métier et/ou magasin de déduplication durable à confirmer
+        avant GATE-E.
+  /api/v1/integration-executions/{id}:
+    get:
+      operationId: getIntegrationExecution
+      summary: Lire IntegrationExecution
+      tags:
+      - IntegrationExecution
+      security:
+      - oauth2:
+        - core_int_01.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Ressource trouvée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationExecution'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-status: PROPOSED
+  /api/v1/integration-executions/{id}/cancellation:
+    post:
+      operationId: cancelIntegrationExecution
+      summary: Annuler une exécution non terminale sans la supprimer
+      tags:
+      - IntegrationExecution
+      security:
+      - oauth2:
+        - core_int_01.execute
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      responses:
+        '200':
+          description: Action acceptée ou exécutée selon son état.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationExecution'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancellationAction'
+      x-idempotency-policy: Action idempotente par Idempotency-Key et état courant ; persistance de la clé à confirmer si
+        aucune unicité métier ne la couvre.
+  /api/v1/integration-executions/{id}/errors:
+    get:
+      operationId: listIntegrationError
+      summary: Lister IntegrationError
+      tags:
+      - IntegrationError
+      security:
+      - oauth2:
+        - core_int_01.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: errorCategory
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `errorCategory`.
+      - name: retryable
+        in: query
+        required: false
+        schema:
+          type: boolean
+        description: Filtre proposé sur `retryable`.
+      responses:
+        '200':
+          description: Page de résultats.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationErrorList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+  /api/v1/integration-executions/{id}/retry:
+    post:
+      operationId: retryIntegrationExecution
+      summary: Reprogrammer une exécution selon la politique validée, sans seuil inventé
+      tags:
+      - IntegrationExecution
+      security:
+      - oauth2:
+        - core_int_01.execute
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      responses:
+        '202':
+          description: Action acceptée ou exécutée selon son état.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationExecution'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetryAction'
+      x-idempotency-policy: Action idempotente par Idempotency-Key et état courant ; persistance de la clé à confirmer si
+        aucune unicité métier ne la couvre.
+  /api/v1/transformation-definitions:
+    get:
+      operationId: listTransformationDefinition
+      summary: Lister TransformationDefinition
+      tags:
+      - TransformationDefinition
+      security:
+      - oauth2:
+        - core_int_01.read
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: integrationDefinitionId
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Uuid'
+        description: Filtre proposé sur `integrationDefinitionId`.
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `status`.
+      - name: sourceFormat
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `sourceFormat`.
+      - name: targetFormat
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `targetFormat`.
+      responses:
+        '200':
+          description: Page de résultats.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransformationDefinitionList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+    post:
+      operationId: createTransformationDefinition
+      summary: Créer TransformationDefinition
+      tags:
+      - TransformationDefinition
+      security:
+      - oauth2:
+        - core_int_01.configure
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      responses:
+        '201':
+          description: Ressource créée ou réponse idempotente rejouée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransformationDefinition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransformationDefinitionCreate'
+      x-idempotency-policy: Idempotency-Key obligatoire ; unicité métier et/ou magasin de déduplication durable à confirmer
+        avant GATE-E.
+  /api/v1/transformation-definitions/{id}:
+    get:
+      operationId: getTransformationDefinition
+      summary: Lire TransformationDefinition
+      tags:
+      - TransformationDefinition
+      security:
+      - oauth2:
+        - core_int_01.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Ressource trouvée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransformationDefinition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-status: PROPOSED
+    patch:
+      operationId: updateTransformationDefinition
+      summary: Modifier TransformationDefinition
+      tags:
+      - TransformationDefinition
+      security:
+      - oauth2:
+        - core_int_01.configure
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Ressource mise à jour.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransformationDefinition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransformationDefinitionUpdate'
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: OAuth 2.0 Client Credentials / JWT court. URL Keycloak non opérationnelle, à remplacer après configuration
+        (RES-03).
+      flows:
+        clientCredentials:
+          tokenUrl: https://keycloak.agrikonnect.invalid/realms/agrikonnect/protocol/openid-connect/token
+          scopes:
+            core_int_01.read: Lire définitions, configurations, exécutions et erreurs.
+            core_int_01.configure: Gérer définitions, configurations et transformations.
+            core_int_01.execute: Déclencher, reprendre ou annuler une exécution.
+    oidc:
+      type: openIdConnect
+      description: Découverte OIDC proposée ; URL non opérationnelle.
+      openIdConnectUrl: https://keycloak.agrikonnect.invalid/realms/agrikonnect/.well-known/openid-configuration
+    mutualTLS:
+      type: mutualTLS
+      description: mTLS lorsque pertinent, supporté et confirmé (D05/D20).
+  schemas:
+    UuidV7:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+      description: UUIDv7 canonique en minuscules.
+    Uuid:
+      type: string
+      format: uuid
+      description: UUID de corrélation, sans contrainte de version.
+    Timestamp:
+      type: string
+      format: date-time
+      description: Instant RFC 3339 ; stockage et échanges en UTC.
+      examples:
+      - '2026-12-08T12:00:00Z'
+    DecimalAmount:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,14})(\.[0-9]{1,4})?$
+      description: Montant non négatif sérialisé en chaîne, NUMERIC(19,4) PROPOSED ; RES-17 à arbitrer.
+      examples:
+      - '1250.0000'
+    Money:
+      type: object
+      additionalProperties: false
+      properties:
+        amount:
+          $ref: '#/components/schemas/DecimalAmount'
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+      required:
+      - amount
+      - currency
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        field:
+          type:
+          - string
+          - 'null'
+        code:
+          type: string
+        message:
+          type: string
+        rejectedValue:
+          description: Valeur non sensible uniquement ; ne jamais retourner un secret.
+      required:
+      - code
+      - message
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          description: Code stable, lisible par machine.
+          examples:
+          - VALIDATION_FAILED
+        message:
+          type: string
+          description: Message exploitable, sans secret ni payload sensible.
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+        timestamp:
+          $ref: '#/components/schemas/Timestamp'
+        retryable:
+          type: boolean
+        traceId:
+          type:
+          - string
+          - 'null'
+        spanId:
+          type:
+          - string
+          - 'null'
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+      required:
+      - code
+      - message
+      - correlationId
+      - timestamp
+      - retryable
+      x-decision: D08
+    PageInfo:
+      type: object
+      additionalProperties: false
+      properties:
+        nextCursor:
+          type:
+          - string
+          - 'null'
+        hasMore:
+          type: boolean
+      required:
+      - nextCursor
+      - hasMore
+    LifecycleAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type:
+          - string
+          - 'null'
+        expectedCurrentStatus:
+          type:
+          - string
+          - 'null'
+      required:
+      - reason
+    RevocationAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+        effectiveAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+      required:
+      - reason
+    RetryAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+        notBefore:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+      required:
+      - reason
+      x-thresholds: RES-12 TBD
+    CancellationAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
+    ReconciliationAction:
+      type: object
+      additionalProperties: false
+      properties:
+        outcome:
+          type: string
+          enum:
+          - MATCHED
+          - NOT_FOUND
+          - STILL_UNKNOWN
+        externalOperationReference:
+          type:
+          - string
+          - 'null'
+        evidenceReference:
+          type:
+          - string
+          - 'null'
+        note:
+          type:
+          - string
+          - 'null'
+      required:
+      - outcome
+      - note
+    ReprocessingAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
+      x-preservation: Le reçu initial reste inchangé ; chaque tentative est historisée.
+    PublicationRetryAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
+    ReferenceVersionTransition:
+      type: object
+      additionalProperties: false
+      properties:
+        targetStatus:
+          type: string
+          enum:
+          - VALIDATED
+          - PUBLISHED
+          - DEPRECATED
+          - RETIRED
+        reason:
+          type:
+          - string
+          - 'null'
+        expectedCurrentStatus:
+          type:
+          - string
+          - 'null'
+      required:
+      - targetStatus
+    MappingResolutionAction:
+      type: object
+      additionalProperties: false
+      properties:
+        resolution:
+          type: string
+          enum:
+          - CONFIRMED
+          - REJECTED
+          - CONFLICT_RESOLVED
+        targetIdentifier:
+          type:
+          - string
+          - 'null'
+        justification:
+          type: string
+          minLength: 1
+        evidenceReference:
+          type:
+          - string
+          - 'null'
+      required:
+      - resolution
+      - justification
+      x-no-automatic-merge: true
+    WebhookPayload:
+      type: object
+      additionalProperties: true
+      description: Payload fournisseur reçu puis persisté en stockage protégé ; taille et contrat fournisseur TBD (RES-16/RES-18).
+    AcceptedResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+        resource:
+          type: object
+          additionalProperties: true
+      required:
+      - status
+      - correlationId
+    IntegrationDefinition:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV7'
+          readOnly: true
+        integrationCode:
+          type: string
+        integrationName:
+          type: string
+        integrationType:
+          type: string
+        externalSystem:
+          type: string
+        direction:
+          type: string
+        status:
+          type: string
+          x-status-catalog: PENDING_APPROVAL
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+      required:
+      - createdAt
+      - direction
+      - externalSystem
+      - id
+      - integrationCode
+      - integrationName
+      - integrationType
+      - status
+      - updatedAt
+      x-persistence:
+        logicalDatabase: core_external_integration
+        table: integration_definition
+        classification: Interne
+        status: PROPOSED
+      x-excluded-sensitive-fields: []
+    IntegrationDefinitionList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntegrationDefinition'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+      required:
+      - items
+      - page
+    IntegrationDefinitionCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        integrationCode:
+          type: string
+        integrationName:
+          type: string
+        integrationType:
+          type: string
+        externalSystem:
+          type: string
+        direction:
+          type: string
+      x-status: PROPOSED
+      required:
+      - direction
+      - externalSystem
+      - integrationCode
+      - integrationName
+      - integrationType
+    IntegrationDefinitionUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        integrationName:
+          type:
+          - string
+          - 'null'
+        integrationType:
+          type:
+          - string
+          - 'null'
+        externalSystem:
+          type:
+          - string
+          - 'null'
+        direction:
+          type:
+          - string
+          - 'null'
+        status:
+          type:
+          - string
+          - 'null'
+      x-status: PROPOSED
+      minProperties: 1
+    ConnectorConfiguration:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV7'
+          readOnly: true
+        integrationDefinitionId:
+          $ref: '#/components/schemas/UuidV7'
+        configurationCode:
+          type: string
+        configurationVersion:
+          type: integer
+          format: int32
+          description: Ajout PROPOSED pour versionner la configuration exacte.
+        environment:
+          type: string
+        endpointReference:
+          type: string
+          minLength: 1
+        credentialsReference:
+          type: string
+          minLength: 1
+        configurationParameters:
+          type: object
+          additionalProperties: true
+          writeOnly: true
+          x-data-minimisation: PROPOSED — non retourné par défaut ; habilitation et justification requises.
+        status:
+          type: string
+          x-status-catalog: PENDING_APPROVAL
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+      required:
+      - configurationCode
+      - configurationParameters
+      - configurationVersion
+      - createdAt
+      - credentialsReference
+      - endpointReference
+      - environment
+      - id
+      - integrationDefinitionId
+      - status
+      - updatedAt
+      x-persistence:
+        logicalDatabase: core_external_integration
+        table: connector_configuration
+        classification: Secret
+        status: PROPOSED
+      x-excluded-sensitive-fields: []
+    ConnectorConfigurationList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnectorConfiguration'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+      required:
+      - items
+      - page
+    ConnectorConfigurationCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        integrationDefinitionId:
+          $ref: '#/components/schemas/UuidV7'
+        configurationCode:
+          type: string
+        configurationVersion:
+          type: integer
+          format: int32
+          description: Ajout PROPOSED pour versionner la configuration exacte.
+        environment:
+          type: string
+        endpointReference:
+          type: string
+          minLength: 1
+        credentialsReference:
+          type: string
+          minLength: 1
+        configurationParameters:
+          type: object
+          additionalProperties: true
+          writeOnly: true
+      x-status: PROPOSED
+      required:
+      - configurationCode
+      - configurationParameters
+      - configurationVersion
+      - credentialsReference
+      - endpointReference
+      - environment
+      - integrationDefinitionId
+    ConnectorConfigurationUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type:
+          - string
+          - 'null'
+      x-status: PROPOSED
+      minProperties: 1
+    TransformationDefinition:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV7'
+          readOnly: true
+        integrationDefinitionId:
+          $ref: '#/components/schemas/UuidV7'
+        transformationCode:
+          type: string
+        transformationVersion:
+          type: string
+        sourceFormat:
+          type: string
+        targetFormat:
+          type: string
+        transformationRules:
+          type: object
+          additionalProperties: true
+          writeOnly: true
+          x-data-minimisation: PROPOSED — non retourné par défaut ; habilitation et justification requises.
+        status:
+          type: string
+          x-status-catalog: PENDING_APPROVAL
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+      required:
+      - createdAt
+      - id
+      - integrationDefinitionId
+      - sourceFormat
+      - status
+      - targetFormat
+      - transformationCode
+      - transformationRules
+      - transformationVersion
+      x-persistence:
+        logicalDatabase: core_external_integration
+        table: transformation_definition
+        classification: Confidentiel
+        status: PROPOSED
+      x-excluded-sensitive-fields: []
+    TransformationDefinitionList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransformationDefinition'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+      required:
+      - items
+      - page
+    TransformationDefinitionCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        integrationDefinitionId:
+          $ref: '#/components/schemas/UuidV7'
+        transformationCode:
+          type: string
+        transformationVersion:
+          type: string
+        sourceFormat:
+          type: string
+        targetFormat:
+          type: string
+        transformationRules:
+          type: object
+          additionalProperties: true
+          writeOnly: true
+      x-status: PROPOSED
+      required:
+      - integrationDefinitionId
+      - sourceFormat
+      - targetFormat
+      - transformationCode
+      - transformationRules
+      - transformationVersion
+    TransformationDefinitionUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type:
+          - string
+          - 'null'
+      x-status: PROPOSED
+      minProperties: 1
+    IntegrationExecution:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV7'
+          readOnly: true
+        integrationDefinitionId:
+          $ref: '#/components/schemas/UuidV7'
+        connectorConfigurationId:
+          $ref: '#/components/schemas/UuidV7'
+        transformationDefinitionId:
+          oneOf:
+          - $ref: '#/components/schemas/UuidV7'
+          - type: 'null'
+          description: Ajout PROPOSED pour matérialiser la relation ERD optionnelle.
+        executionReference:
+          type: string
+          minLength: 1
+        executionStatus:
+          type: string
+          x-status-catalog: PENDING_APPROVAL
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+        requestingService:
+          type: string
+        resultSummary:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+          description: 'Ajout PROPOSED : résumé minimisé, sans payload métier sensible.'
+        queuedAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+          description: Ajout PROPOSED pour matérialiser l'état QUEUED.
+        startedAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+          readOnly: true
+        completedAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+          readOnly: true
+      required:
+      - connectorConfigurationId
+      - correlationId
+      - executionReference
+      - executionStatus
+      - id
+      - integrationDefinitionId
+      - queuedAt
+      - requestingService
+      x-persistence:
+        logicalDatabase: core_external_integration
+        table: integration_execution
+        classification: Confidentiel
+        status: PROPOSED
+      x-excluded-sensitive-fields:
+      - configurationSnapshot
+      - transformationRulesSnapshot
+    IntegrationExecutionList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntegrationExecution'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+      required:
+      - items
+      - page
+    IntegrationExecutionCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        integrationDefinitionId:
+          $ref: '#/components/schemas/UuidV7'
+        connectorConfigurationId:
+          $ref: '#/components/schemas/UuidV7'
+        transformationDefinitionId:
+          oneOf:
+          - $ref: '#/components/schemas/UuidV7'
+          - type: 'null'
+          description: Ajout PROPOSED pour matérialiser la relation ERD optionnelle.
+        executionReference:
+          type: string
+          minLength: 1
+        requestingService:
+          type: string
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+      x-status: PROPOSED
+      required:
+      - connectorConfigurationId
+      - correlationId
+      - executionReference
+      - integrationDefinitionId
+      - requestingService
+    IntegrationError:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV7'
+          readOnly: true
+        integrationExecutionId:
+          $ref: '#/components/schemas/UuidV7'
+        errorCode:
+          type: string
+        errorCategory:
+          type: string
+        errorMessage:
+          type: string
+          description: Message masqué et minimisé, sans secret.
+        retryable:
+          type: boolean
+        occurredAt:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - errorCategory
+      - errorCode
+      - errorMessage
+      - id
+      - integrationExecutionId
+      - occurredAt
+      - retryable
+      x-persistence:
+        logicalDatabase: core_external_integration
+        table: integration_error
+        classification: Confidentiel
+        status: PROPOSED
+      x-excluded-sensitive-fields: []
+    IntegrationErrorList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntegrationError'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+      required:
+      - items
+      - page
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      description: UUIDv7 de la ressource ciblée ou de la ressource parente selon le chemin.
+      schema:
+        $ref: '#/components/schemas/UuidV7'
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Curseur opaque retourné par la page précédente.
+      schema:
+        type: string
+        minLength: 1
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Nombre maximal demandé. La borne effective du serveur reste configurable et TBD (RES-10).
+      schema:
+        type: integer
+        minimum: 1
+    CorrelationHeader:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Corrélation de bout en bout ; générée par le serveur si absente.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    CausationHeader:
+      name: X-Causation-Id
+      in: header
+      required: false
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    IdempotencyHeader:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Clé opaque de répétition sûre. Même clé + même contenu = même résultat ; même clé + contenu différent =
+        409.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: ETag de la représentation lue, pour éviter les mises à jour concurrentes perdues.
+      schema:
+        type: string
+        minLength: 1
+    ProviderCode:
+      name: providerCode
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    ProviderEnvironment:
+      name: environment
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    ProviderNotificationId:
+      name: X-Provider-Notification-Id
+      in: header
+      required: false
+      description: Identifiant externe facultatif selon le fournisseur ; clé de déduplication privilégiée.
+      schema:
+        type: string
+        minLength: 1
+  headers:
+    X-Correlation-Id:
+      description: Corrélation de la réponse.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    ETag:
+      description: Version de représentation pour contrôle de concurrence.
+      schema:
+        type: string
+    Idempotency-Replayed:
+      description: true si la réponse persistée est rejouée.
+      schema:
+        type: boolean
+    Retry-After:
+      description: Délai ou date de nouvelle tentative ; valeur déterminée par la politique RES-12.
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Requête invalide.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Authentification ou signature invalide.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Scope ou habilitation insuffisant.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Ressource introuvable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflit d'état, d'unicité ou de réutilisation d'Idempotency-Key.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    PreconditionFailed:
+      description: ETag ou précondition d'état non satisfaite.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UnprocessableEntity:
+      description: Validation métier ou contrat non satisfait.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Limite de débit atteinte ; politique RES-10/RES-12 à configurer.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Erreur interne sans fuite d'information sensible.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServiceUnavailable:
+      description: Dépendance indisponible ; répétition seulement si sûre.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+x-contract-limits:
+- Aucune implémentation, aucun déploiement et aucune migration.
+- 'Pagination : borne effective TBD (RES-10).'
+- 'Idempotence durable : couverture par unicité métier ou complément technique à confirmer avant GATE-E.'
+- Les catalogues de statuts restent PROPOSED/PENDING_APPROVAL.

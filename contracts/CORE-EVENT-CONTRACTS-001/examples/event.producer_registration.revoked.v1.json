@@ -1,0 +1,23 @@
+{
+  "eventId": "018f0f2e-7c1a-737b-885d-00000000037b",
+  "eventType": "event.producer_registration.revoked.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-EVT-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-737c-8864-00000000037c",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7321-85e7-000000000321:2026-12-08T12:00:02Z",
+  "partitionKey": "018f0f2e-7c1a-7322-85ee-000000000322",
+  "dataClassification": "interne",
+  "payload": {
+    "registrationId": "018f0f2e-7c1a-7321-85e7-000000000321",
+    "eventDefinitionId": "018f0f2e-7c1a-7322-85ee-000000000322",
+    "producerService": "example-producerservice",
+    "status": "REVOKED",
+    "registeredAt": "2026-12-08T12:00:00Z",
+    "revokedAt": "2026-12-08T12:00:02Z"
+  }
+}

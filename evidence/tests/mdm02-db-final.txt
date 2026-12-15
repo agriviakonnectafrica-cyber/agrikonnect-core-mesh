@@ -1,0 +1,54 @@
+# CORE-MDM-02 — état final de la base (2026-12-09T14:04:16.376Z)
+# base=AGRIKONNECT_DB_01 schéma=core_identifier_mapping role=core_mdm_02_runtime
+
+## 1. Volumétrie métier
+  identifier_namespace               37
+  identifier_mapping                 124
+  identifier_mapping_history         289
+  identifier_mapping_validation      65
+  technical_outbox_event             227
+  technical_idempotency_record       243
+
+## 2. Statuts de correspondance observés
+  ACTIVE               57
+  CONFLICT             17
+  PENDING_VALIDATION   43
+  REVOKED              4
+  SUSPENDED            3
+
+## 3. Événements Outbox par type
+  identifier.mapping.conflict_detected.v1      23
+  identifier.mapping.created.v1                124
+  identifier.mapping.deactivated.v1            10
+  identifier.mapping.reactivated.v1            3
+  identifier.mapping.resolved.v1               6
+  identifier.mapping.validated.v1              61
+
+## 4. Conformité Outbox — JSON Schema Phase 4 (AJV 2020-12)
+  événements analysés              227
+  enveloppes conformes             227
+  payloads conformes               227
+  types hors catalogue MDM-02      0
+  total conforme                   OUI
+
+## 5. Chaîne append-only — immutabilité vérifiée par le moteur
+  traces d'historique altérées     0 (attendu 0)
+
+## 6. Privilèges (has_table_privilege)
+  table                            runtime S/I/U/D        readonly S
+  identifier_namespace             1/1/1/0                    0
+  identifier_mapping               1/1/1/0                    0
+  identifier_mapping_history       1/1/0/0                    0
+  identifier_mapping_validation    1/1/0/0                    0
+  technical_outbox_event           1/1/1/0                    0
+  technical_idempotency_record     1/1/1/0                    1
+  technical_inbox_receipt          1/1/1/0                    1
+  technical_schema_migration       0/0/0/0                    1
+
+  ASSERTION aucun DELETE runtime           OK
+  ASSERTION pas d'UPDATE historique        OK
+  ASSERTION pas d'UPDATE validation        OK
+  ASSERTION readonly sans tables Confid.   OK
+  ASSERTION outbox 100% conforme           OK
+
+VERDICT : PASS (5/5 assertions)

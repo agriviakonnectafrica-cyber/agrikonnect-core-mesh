@@ -1,0 +1,25 @@
+{
+  "eventId": "018f0f2e-7c1a-7703-8115-000000001703",
+  "eventType": "audit.integrity_check.completed.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-OBS-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7704-811c-000000001704",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-76a9-8e9f-0000000016a9",
+  "partitionKey": "018f0f2e-7c1a-76a9-8e9f-0000000016a9",
+  "dataClassification": "secret",
+  "payload": {
+    "integrityCheckId": "018f0f2e-7c1a-76a9-8e9f-0000000016a9",
+    "checkScopeType": "RECORD",
+    "checkType": "example-checktype",
+    "checkStatus": "COMPLETED",
+    "checkedAt": "2026-12-08T12:00:00Z",
+    "checkerReference": "example-checkerreference",
+    "correlationId": "018f0f2e-7c1a-76aa-8ea6-0000000016aa",
+    "auditRecordId": "018f0f2e-7c1a-7702-810e-000000001702"
+  }
+}

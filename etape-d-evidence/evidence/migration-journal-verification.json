@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "services": [
+    {
+      "service": "CORE-OBS-01",
+      "schema": "core_audit_event",
+      "history": "flyway_schema_history_obs_01",
+      "rows": 4,
+      "status": "VERIFIED"
+    },
+    {
+      "service": "CORE-MDM-01",
+      "schema": "core_reference_data",
+      "history": "flyway_schema_history_mdm_01",
+      "rows": 4,
+      "status": "VERIFIED"
+    },
+    {
+      "service": "CORE-MDM-02",
+      "schema": "core_identifier_mapping",
+      "history": "flyway_schema_history_mdm_02",
+      "rows": 4,
+      "status": "VERIFIED"
+    },
+    {
+      "service": "CORE-EVT-01",
+      "schema": "core_event_registry",
+      "history": "flyway_schema_history_evt_01",
+      "rows": 4,
+      "status": "VERIFIED"
+    },
+    {
+      "service": "CORE-EVT-02",
+      "schema": "core_event_relay",
+      "history": "flyway_schema_history_evt_02",
+      "rows": 4,
+      "status": "VERIFIED"
+    },
+    {
+      "service": "CORE-PAY-01",
+      "schema": "core_payment_connector",
+      "history": "flyway_schema_history_pay_01",
+      "rows": 4,
+      "status": "VERIFIED"
+    },
+    {
+      "service": "CORE-PAY-02",
+      "schema": "core_payment_webhook",
+      "history": "flyway_schema_history_pay_02",
+      "rows": 4,
+      "status": "VERIFIED"
+    },
+    {
+      "service": "CORE-INT-01",
+      "schema": "core_external_integration",
+      "history": "flyway_schema_history_int_01",
+      "rows": 4,
+      "status": "VERIFIED"
+    }
+  ],
+  "custom_journal_rows": 32,
+  "flyway_version": "10.22.0"
+}

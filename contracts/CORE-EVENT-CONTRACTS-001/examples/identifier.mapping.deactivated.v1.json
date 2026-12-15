@@ -1,0 +1,27 @@
+{
+  "eventId": "018f0f2e-7c1a-71ef-8d89-0000000011ef",
+  "eventType": "identifier.mapping.deactivated.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-MDM-02",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-71f0-8d90-0000000011f0",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7195-8b13-000000001195:DEACTIVATED",
+  "partitionKey": "018f0f2e-7c1a-7195-8b13-000000001195",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "mappingId": "018f0f2e-7c1a-7195-8b13-000000001195",
+    "sourceNamespaceId": "018f0f2e-7c1a-7196-8b1a-000000001196",
+    "targetNamespaceId": "018f0f2e-7c1a-7197-8b21-000000001197",
+    "sourceIdentifier": "example-sourceidentifier",
+    "targetIdentifier": "example-targetidentifier",
+    "mappingStatus": "INACTIVE",
+    "mappingMethod": "example-mappingmethod",
+    "createdBy": "example-createdby",
+    "createdAt": "2026-12-08T12:00:00Z",
+    "updatedAt": "2026-12-08T12:00:00Z"
+  }
+}

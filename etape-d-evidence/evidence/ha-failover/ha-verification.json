@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "ha01": {
+    "rpo_seconds": 0.123,
+    "rto_seconds": 0.225,
+    "unreplicated_bytes": 0,
+    "pre_markers_present": true,
+    "new_primary_writes": true,
+    "old_primary_fenced": true
+  },
+  "ha02": {
+    "old_primary": "ISOLATED_READ_ONLY",
+    "runtime_denials": {
+      "DB_01": "TCP_CONNECTION_REFUSED",
+      "DB_02": "TCP_CONNECTION_REFUSED"
+    },
+    "new_primary_write": {
+      "id": "01a256c3-f36b-7446-8b45-22916bea4d9d",
+      "idempotency_key": "ha-split-01a256c3-f077-7027-863c-934c83e22c2d",
+      "committed_at": "2026-12-08T17:46:52.139779Z",
+      "lsn": "0/6005770"
+    },
+    "double_write": false,
+    "tested_at": "2026-12-08T17:46:52.141487Z"
+  },
+  "res03_rb04": {
+    "rebuilt_from": "promoted-55443",
+    "replication_state": "STREAMING_CATCHUP",
+    "rebuild_rto_seconds": 1.501,
+    "replayed_lsn": "0/8001AE0",
+    "marker_replicated": true,
+    "tested_at": "2026-12-08T17:46:53.934401Z"
+  }
+}

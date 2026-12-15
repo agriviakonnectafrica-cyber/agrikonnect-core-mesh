@@ -1,0 +1,106 @@
+BEGIN
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+DO
+DO
+DO
+DO
+psql:/home/user/core-mesh-etape-d/runtime/secrets/bootstrap-roles.sql:23: NOTICE:  role "core_obs_01_migrator" has already been granted membership in role "core_obs_01_owner" by role "postgres"
+GRANT ROLE
+GRANT
+GRANT
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+DO
+DO
+DO
+DO
+psql:/home/user/core-mesh-etape-d/runtime/secrets/bootstrap-roles.sql:33: NOTICE:  role "core_mdm_01_migrator" has already been granted membership in role "core_mdm_01_owner" by role "postgres"
+GRANT ROLE
+GRANT
+GRANT
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+DO
+DO
+DO
+DO
+psql:/home/user/core-mesh-etape-d/runtime/secrets/bootstrap-roles.sql:43: NOTICE:  role "core_mdm_02_migrator" has already been granted membership in role "core_mdm_02_owner" by role "postgres"
+GRANT ROLE
+GRANT
+GRANT
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+DO
+DO
+DO
+DO
+psql:/home/user/core-mesh-etape-d/runtime/secrets/bootstrap-roles.sql:53: NOTICE:  role "core_evt_01_migrator" has already been granted membership in role "core_evt_01_owner" by role "postgres"
+GRANT ROLE
+GRANT
+GRANT
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+DO
+DO
+DO
+DO
+psql:/home/user/core-mesh-etape-d/runtime/secrets/bootstrap-roles.sql:63: NOTICE:  role "core_evt_02_migrator" has already been granted membership in role "core_evt_02_owner" by role "postgres"
+GRANT ROLE
+GRANT
+GRANT
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+DO
+DO
+DO
+DO
+psql:/home/user/core-mesh-etape-d/runtime/secrets/bootstrap-roles.sql:73: NOTICE:  role "core_pay_01_migrator" has already been granted membership in role "core_pay_01_owner" by role "postgres"
+GRANT ROLE
+GRANT
+GRANT
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+DO
+DO
+DO
+DO
+psql:/home/user/core-mesh-etape-d/runtime/secrets/bootstrap-roles.sql:83: NOTICE:  role "core_pay_02_migrator" has already been granted membership in role "core_pay_02_owner" by role "postgres"
+GRANT ROLE
+GRANT
+GRANT
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+DO
+DO
+DO
+DO
+psql:/home/user/core-mesh-etape-d/runtime/secrets/bootstrap-roles.sql:93: NOTICE:  role "core_int_01_migrator" has already been granted membership in role "core_int_01_owner" by role "postgres"
+GRANT ROLE
+GRANT
+GRANT
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+COMMIT

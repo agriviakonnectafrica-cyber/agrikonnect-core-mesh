@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/identifier.mapping.updated.v1/1.0.0",
+  "title": "Correspondance d'identifiants modifiée",
+  "description": "Correspondance d'identifiants modifiée — contrat proposé.",
+  "allOf": [
+    {
+      "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/envelope.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "const": "identifier.mapping.updated.v1"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "schemaVersion": {
+          "const": "1.0.0"
+        }
+      },
+      "required": [
+        "eventType",
+        "eventVersion",
+        "schemaVersion"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "payload": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "payload"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payloads.schema.json#/$defs/IdentifierMapping"
+          }
+        }
+      }
+    }
+  ],
+  "x-status": "PROPOSED",
+  "x-compatibility": "BACKWARD",
+  "x-producer": "CORE-MDM-02",
+  "x-consumers": [
+    "CORE-OBS-01"
+  ],
+  "x-partition-key": "payload.mappingId",
+  "x-idempotency-key": "mappingId + updatedAt",
+  "x-data-classification": "confidentiel",
+  "x-stream": "core-mesh.identifier.mapping.v1",
+  "x-payload-definition": "IdentifierMapping",
+  "x-retry-thresholds": "TBD (RES-12)",
+  "x-max-payload-size": "TBD (RES-16)"
+}

@@ -1,0 +1,4765 @@
+{
+  "reference": "CORE-SQL-REVIEW-001 — static evidence",
+  "date": "2026-12-08",
+  "mode": "STATIQUE / DOCUMENTAIRE — DDL NON EXÉCUTÉ",
+  "schemas": 8,
+  "logical_tables": 30,
+  "technical_tables": 16,
+  "total_tables": 46,
+  "foreign_keys": 29,
+  "checks_total": 791,
+  "checks_pass": 791,
+  "checks_fail": 0,
+  "sql_executed": false,
+  "postgresql_test_executed": false,
+  "sql_parser": "pglast/libpg_query",
+  "sql_statements_parsed_without_execution": 460,
+  "checks": [
+    {
+      "id": "STR-001",
+      "controle": "Exactement huit dossiers de base logique",
+      "resultat": "PASS",
+      "details": "8"
+    },
+    {
+      "id": "STR-002",
+      "controle": "Placement DB_01 = cinq schémas",
+      "resultat": "PASS",
+      "details": "['core_payment_connector', 'core_payment_webhook', 'core_reference_data', 'core_identifier_mapping', 'core_audit_event']"
+    },
+    {
+      "id": "STR-003",
+      "controle": "Placement DB_02 = trois schémas",
+      "resultat": "PASS",
+      "details": "['core_event_registry', 'core_event_relay', 'core_external_integration']"
+    },
+    {
+      "id": "STR-004",
+      "controle": "Aucune troisième base déclarée",
+      "resultat": "PASS",
+      "details": "{'AGRIKONNECT_DB_02', 'AGRIKONNECT_DB_01'}"
+    },
+    {
+      "id": "FIL-01-01",
+      "controle": "core_event_registry : DDL présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/01-core-event-registry/DDL_PROPOSITION.sql"
+    },
+    {
+      "id": "FIL-01-02",
+      "controle": "core_event_registry : dossier présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/01-core-event-registry/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "ENT-01",
+      "controle": "core_event_registry : entités logiques exactes",
+      "resultat": "PASS",
+      "details": "['EVENT_CONSUMER_REGISTRATION', 'EVENT_DEFINITION', 'EVENT_PRODUCER_REGISTRATION', 'EVENT_SCHEMA_VERSION']"
+    },
+    {
+      "id": "TBL-01",
+      "controle": "core_event_registry : tables DDL = modèle",
+      "resultat": "PASS",
+      "details": "{'ddl': 6, 'modele': 6}"
+    },
+    {
+      "id": "PK-01-event_definition",
+      "controle": "core_event_registry.event_definition : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "event_definition"
+    },
+    {
+      "id": "UTC-01-event_definition-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-01-event_definition-updated_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-01-pk_event_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "19"
+    },
+    {
+      "id": "LEN-01-uq_event_definition_event_code",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "30"
+    },
+    {
+      "id": "LEN-01-ck_event_definition_event_code_not_blank",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-01-ck_event_definition_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "26"
+    },
+    {
+      "id": "LEN-01-idx_event_definition_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "27"
+    },
+    {
+      "id": "LEN-01-idx_event_definition_owning_service",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "35"
+    },
+    {
+      "id": "GOV-01-event_definition",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-01-event_schema_version",
+      "controle": "core_event_registry.event_schema_version : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "event_schema_version"
+    },
+    {
+      "id": "UTC-01-event_schema_version-published_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-01-event_schema_version-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-01-fk_event_schema_version_event_definition",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "event_definition"
+    },
+    {
+      "id": "FKREF-01-fk_event_schema_version_event_definition",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'event_definition', 'colonnes': ['id'], 'uniques': [['id'], ['event_code']]}"
+    },
+    {
+      "id": "LEN-01-pk_event_schema_version",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "23"
+    },
+    {
+      "id": "LEN-01-fk_event_schema_version_event_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-01-uq_event_schema_version_definition_version",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-01-ck_event_schema_version_version_not_blank",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "LEN-01-ck_event_schema_version_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "30"
+    },
+    {
+      "id": "LEN-01-ck_event_schema_version_publication_instant",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "43"
+    },
+    {
+      "id": "LEN-01-idx_event_schema_version_active",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "31"
+    },
+    {
+      "id": "LEN-01-idx_event_schema_version_definition_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "GOV-01-event_schema_version",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-01-event_producer_registration",
+      "controle": "core_event_registry.event_producer_registration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "event_producer_registration"
+    },
+    {
+      "id": "UTC-01-event_producer_registration-registered_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-01-event_producer_registration-revoked_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-01-fk_event_producer_registration_event_definition",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "event_definition"
+    },
+    {
+      "id": "FKREF-01-fk_event_producer_registration_event_definition",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'event_definition', 'colonnes': ['id'], 'uniques': [['id'], ['event_code']]}"
+    },
+    {
+      "id": "LEN-01-pk_event_producer_registration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "30"
+    },
+    {
+      "id": "LEN-01-fk_event_producer_registration_event_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "47"
+    },
+    {
+      "id": "LEN-01-uq_event_producer_registration_active",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-01-ck_event_producer_registration_revocation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "GOV-01-event_producer_registration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-01-event_consumer_registration",
+      "controle": "core_event_registry.event_consumer_registration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "event_consumer_registration"
+    },
+    {
+      "id": "UTC-01-event_consumer_registration-registered_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-01-event_consumer_registration-revoked_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-01-fk_event_consumer_registration_event_definition",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "event_definition"
+    },
+    {
+      "id": "FKREF-01-fk_event_consumer_registration_event_definition",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'event_definition', 'colonnes': ['id'], 'uniques': [['id'], ['event_code']]}"
+    },
+    {
+      "id": "LEN-01-pk_event_consumer_registration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "30"
+    },
+    {
+      "id": "LEN-01-fk_event_consumer_registration_event_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "47"
+    },
+    {
+      "id": "LEN-01-uq_event_consumer_registration_active",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-01-ck_event_consumer_registration_revocation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "GOV-01-event_consumer_registration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-01-technical_outbox_event",
+      "controle": "core_event_registry.technical_outbox_event : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_outbox_event"
+    },
+    {
+      "id": "UTC-01-technical_outbox_event-occurred_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-01-technical_outbox_event-available_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-01-technical_outbox_event-next_retry_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-01-technical_outbox_event-published_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-01-technical_outbox_event-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-01-pk_technical_outbox_event",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-01-uq_technical_outbox_event_idempotency",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-01-ck_technical_outbox_event_version_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-01-ck_technical_outbox_event_payload_choice",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-01-ck_technical_outbox_event_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-01-ck_technical_outbox_event_attempt_count",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-01-ck_technical_outbox_event_publication",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-01-idx_technical_outbox_event_ready",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-01-idx_technical_outbox_event_aggregate",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-01-idx_technical_outbox_event_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-01-idx_technical_outbox_event_payload_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "GOV-01-technical_outbox_event",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-01-technical_schema_migration",
+      "controle": "core_event_registry.technical_schema_migration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_schema_migration"
+    },
+    {
+      "id": "UTC-01-technical_schema_migration-applied_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-01-pk_technical_schema_migration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-01-uq_technical_schema_migration_version_success",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "45"
+    },
+    {
+      "id": "LEN-01-ck_technical_schema_migration_checksum",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-01-ck_technical_schema_migration_execution_time",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-01-idx_technical_schema_migration_applied",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "GOV-01-technical_schema_migration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "SEC-01-tenant_id",
+      "controle": "core_event_registry : absence tenant_id",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-01-RLS",
+      "controle": "core_event_registry : absence RLS",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-01-CREATE DATABASE",
+      "controle": "core_event_registry : absence CREATE DATABASE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-01-DROP TABLE",
+      "controle": "core_event_registry : absence DROP TABLE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-01-TRUNCATE",
+      "controle": "core_event_registry : absence TRUNCATE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-01-DELETE DML",
+      "controle": "core_event_registry : absence DELETE DML",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-01-TIMESTAMP sans TZ",
+      "controle": "core_event_registry : absence TIMESTAMP sans TZ",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-01-Mot de passe littéral",
+      "controle": "core_event_registry : absence Mot de passe littéral",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-01-GRANT PUBLIC",
+      "controle": "core_event_registry : absence GRANT PUBLIC",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "XSCHEMA-01",
+      "controle": "core_event_registry : aucune cible REFERENCES hors schéma",
+      "resultat": "PASS",
+      "details": "['core_event_registry']"
+    },
+    {
+      "id": "ROLE-01",
+      "controle": "core_event_registry : rôles isolés et sans secret",
+      "resultat": "PASS",
+      "details": "core_evt_01"
+    },
+    {
+      "id": "PRIV-01-01",
+      "controle": "core_event_registry : aucun DELETE runtime",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'event_definition'), ('SELECT, INSERT, UPDATE', 'event_schema_version'), ('SELECT, INSERT, UPDATE', 'event_producer_registration'), ('SELECT, INSERT, UPDATE', 'event_consumer_registration'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-01-02",
+      "controle": "core_event_registry : runtime sans droit sur journal de migration",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'event_definition'), ('SELECT, INSERT, UPDATE', 'event_schema_version'), ('SELECT, INSERT, UPDATE', 'event_producer_registration'), ('SELECT, INSERT, UPDATE', 'event_consumer_registration'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-01-03",
+      "controle": "core_event_registry : lecture par défaut limitée aux données Public/Interne",
+      "resultat": "PASS",
+      "details": "{'lecture': ['event_definition', 'event_schema_version', 'event_producer_registration', 'event_consumer_registration', 'technical_outbox_event', 'technical_schema_migration'], 'sensibles_sans_grant': []}"
+    },
+    {
+      "id": "DOC-01",
+      "controle": "core_event_registry : dossier complet et statut PROPOSED",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/01-core-event-registry/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "FIL-02-01",
+      "controle": "core_event_relay : DDL présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/02-core-event-relay/DDL_PROPOSITION.sql"
+    },
+    {
+      "id": "FIL-02-02",
+      "controle": "core_event_relay : dossier présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/02-core-event-relay/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "ENT-02",
+      "controle": "core_event_relay : entités logiques exactes",
+      "resultat": "PASS",
+      "details": "['EVENT_DELIVERY_ATTEMPT', 'EVENT_RELAY_CHECKPOINT', 'EVENT_RELAY_JOB']"
+    },
+    {
+      "id": "TBL-02",
+      "controle": "core_event_relay : tables DDL = modèle",
+      "resultat": "PASS",
+      "details": "{'ddl': 5, 'modele': 5}"
+    },
+    {
+      "id": "PK-02-event_relay_job",
+      "controle": "core_event_relay.event_relay_job : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "event_relay_job"
+    },
+    {
+      "id": "UTC-02-event_relay_job-occurred_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-02-event_relay_job-available_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-02-event_relay_job-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-02-event_relay_job-delivered_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-02-pk_event_relay_job",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "18"
+    },
+    {
+      "id": "LEN-02-uq_event_relay_job_delivery_key",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "31"
+    },
+    {
+      "id": "LEN-02-ck_event_relay_job_delivery_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "34"
+    },
+    {
+      "id": "LEN-02-ck_event_relay_job_payload_choice",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "33"
+    },
+    {
+      "id": "LEN-02-ck_event_relay_job_delivery_instant",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "35"
+    },
+    {
+      "id": "LEN-02-idx_event_relay_job_ready",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-02-idx_event_relay_job_event_reference",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "35"
+    },
+    {
+      "id": "LEN-02-idx_event_relay_job_destination",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "31"
+    },
+    {
+      "id": "LEN-02-idx_event_relay_job_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "31"
+    },
+    {
+      "id": "LEN-02-idx_event_relay_job_payload_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "33"
+    },
+    {
+      "id": "GOV-02-event_relay_job",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-02-event_delivery_attempt",
+      "controle": "core_event_relay.event_delivery_attempt : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "event_delivery_attempt"
+    },
+    {
+      "id": "UTC-02-event_delivery_attempt-started_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-02-event_delivery_attempt-completed_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-02-event_delivery_attempt-next_retry_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-02-fk_event_delivery_attempt_relay_job",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "event_relay_job"
+    },
+    {
+      "id": "FKREF-02-fk_event_delivery_attempt_relay_job",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'event_relay_job', 'colonnes': ['id'], 'uniques': [['id'], ['delivery_key']]}"
+    },
+    {
+      "id": "LEN-02-pk_event_delivery_attempt",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-02-fk_event_delivery_attempt_relay_job",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "35"
+    },
+    {
+      "id": "LEN-02-uq_event_delivery_attempt_job_number",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-02-ck_event_delivery_attempt_number_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "LEN-02-ck_event_delivery_attempt_completion",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-02-idx_event_delivery_attempt_retry",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "GOV-02-event_delivery_attempt",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-02-event_relay_checkpoint",
+      "controle": "core_event_relay.event_relay_checkpoint : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "event_relay_checkpoint"
+    },
+    {
+      "id": "UTC-02-event_relay_checkpoint-checkpoint_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-02-event_relay_checkpoint-updated_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-02-pk_event_relay_checkpoint",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-02-uq_event_relay_checkpoint_source_partition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "GOV-02-event_relay_checkpoint",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-02-technical_outbox_event",
+      "controle": "core_event_relay.technical_outbox_event : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_outbox_event"
+    },
+    {
+      "id": "UTC-02-technical_outbox_event-occurred_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-02-technical_outbox_event-available_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-02-technical_outbox_event-next_retry_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-02-technical_outbox_event-published_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-02-technical_outbox_event-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-02-pk_technical_outbox_event",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-02-uq_technical_outbox_event_idempotency",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-02-ck_technical_outbox_event_version_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-02-ck_technical_outbox_event_payload_choice",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-02-ck_technical_outbox_event_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-02-ck_technical_outbox_event_attempt_count",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-02-ck_technical_outbox_event_publication",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-02-idx_technical_outbox_event_ready",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-02-idx_technical_outbox_event_aggregate",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-02-idx_technical_outbox_event_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-02-idx_technical_outbox_event_payload_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "GOV-02-technical_outbox_event",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-02-technical_schema_migration",
+      "controle": "core_event_relay.technical_schema_migration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_schema_migration"
+    },
+    {
+      "id": "UTC-02-technical_schema_migration-applied_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-02-pk_technical_schema_migration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-02-uq_technical_schema_migration_version_success",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "45"
+    },
+    {
+      "id": "LEN-02-ck_technical_schema_migration_checksum",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-02-ck_technical_schema_migration_execution_time",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-02-idx_technical_schema_migration_applied",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "GOV-02-technical_schema_migration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "SEC-02-tenant_id",
+      "controle": "core_event_relay : absence tenant_id",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-02-RLS",
+      "controle": "core_event_relay : absence RLS",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-02-CREATE DATABASE",
+      "controle": "core_event_relay : absence CREATE DATABASE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-02-DROP TABLE",
+      "controle": "core_event_relay : absence DROP TABLE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-02-TRUNCATE",
+      "controle": "core_event_relay : absence TRUNCATE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-02-DELETE DML",
+      "controle": "core_event_relay : absence DELETE DML",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-02-TIMESTAMP sans TZ",
+      "controle": "core_event_relay : absence TIMESTAMP sans TZ",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-02-Mot de passe littéral",
+      "controle": "core_event_relay : absence Mot de passe littéral",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-02-GRANT PUBLIC",
+      "controle": "core_event_relay : absence GRANT PUBLIC",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "XSCHEMA-02",
+      "controle": "core_event_relay : aucune cible REFERENCES hors schéma",
+      "resultat": "PASS",
+      "details": "['core_event_relay']"
+    },
+    {
+      "id": "ROLE-02",
+      "controle": "core_event_relay : rôles isolés et sans secret",
+      "resultat": "PASS",
+      "details": "core_evt_02"
+    },
+    {
+      "id": "PRIV-02-01",
+      "controle": "core_event_relay : aucun DELETE runtime",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'event_relay_job'), ('SELECT, INSERT', 'event_delivery_attempt'), ('SELECT, INSERT, UPDATE', 'event_relay_checkpoint'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-02-02",
+      "controle": "core_event_relay : runtime sans droit sur journal de migration",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'event_relay_job'), ('SELECT, INSERT', 'event_delivery_attempt'), ('SELECT, INSERT, UPDATE', 'event_relay_checkpoint'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-02-03",
+      "controle": "core_event_relay : lecture par défaut limitée aux données Public/Interne",
+      "resultat": "PASS",
+      "details": "{'lecture': ['event_relay_checkpoint', 'technical_schema_migration'], 'sensibles_sans_grant': ['event_delivery_attempt', 'event_relay_job', 'technical_outbox_event']}"
+    },
+    {
+      "id": "DOC-02",
+      "controle": "core_event_relay : dossier complet et statut PROPOSED",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/02-core-event-relay/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "FIL-03-01",
+      "controle": "core_payment_connector : DDL présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/03-core-payment-connector/DDL_PROPOSITION.sql"
+    },
+    {
+      "id": "FIL-03-02",
+      "controle": "core_payment_connector : dossier présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/03-core-payment-connector/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "ENT-03",
+      "controle": "core_payment_connector : entités logiques exactes",
+      "resultat": "PASS",
+      "details": "['PAYMENT_CONNECTOR_CONFIGURATION', 'PAYMENT_PROVIDER', 'PAYMENT_PROVIDER_INTERACTION', 'PAYMENT_PROVIDER_OPERATION']"
+    },
+    {
+      "id": "TBL-03",
+      "controle": "core_payment_connector : tables DDL = modèle",
+      "resultat": "PASS",
+      "details": "{'ddl': 6, 'modele': 6}"
+    },
+    {
+      "id": "PK-03-payment_provider",
+      "controle": "core_payment_connector.payment_provider : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "payment_provider"
+    },
+    {
+      "id": "UTC-03-payment_provider-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-03-payment_provider-updated_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-03-pk_payment_provider",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "19"
+    },
+    {
+      "id": "LEN-03-uq_payment_provider_provider_code",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "33"
+    },
+    {
+      "id": "LEN-03-ck_payment_provider_country_code",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "GOV-03-payment_provider",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-03-payment_connector_configuration",
+      "controle": "core_payment_connector.payment_connector_configuration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "payment_connector_configuration"
+    },
+    {
+      "id": "UTC-03-payment_connector_configuration-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-03-payment_connector_configuration-updated_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-03-fk_payment_connector_configuration_provider",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "payment_provider"
+    },
+    {
+      "id": "FKREF-03-fk_payment_connector_configuration_provider",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'payment_provider', 'colonnes': ['id'], 'uniques': [['id'], ['provider_code']]}"
+    },
+    {
+      "id": "LEN-03-pk_payment_connector_configuration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "34"
+    },
+    {
+      "id": "LEN-03-fk_payment_connector_configuration_provider",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "43"
+    },
+    {
+      "id": "LEN-03-uq_payment_connector_configuration_version",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-03-uq_payment_connector_configuration_id_provider",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "46"
+    },
+    {
+      "id": "LEN-03-ck_payment_connector_configuration_version_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "51"
+    },
+    {
+      "id": "LEN-03-ck_payment_connector_configuration_no_inline_secret",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "51"
+    },
+    {
+      "id": "GOV-03-payment_connector_configuration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Secret"
+    },
+    {
+      "id": "PK-03-payment_provider_operation",
+      "controle": "core_payment_connector.payment_provider_operation : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "payment_provider_operation"
+    },
+    {
+      "id": "NUM-03-payment_provider_operation",
+      "controle": "Montant en NUMERIC",
+      "resultat": "PASS",
+      "details": "numeric(19,4)"
+    },
+    {
+      "id": "UTC-03-payment_provider_operation-requested_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-03-payment_provider_operation-completed_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-03-fk_payment_provider_operation_provider",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "payment_provider"
+    },
+    {
+      "id": "FKREF-03-fk_payment_provider_operation_provider",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'payment_provider', 'colonnes': ['id'], 'uniques': [['id'], ['provider_code']]}"
+    },
+    {
+      "id": "FKSCOPE-03-fk_payment_provider_operation_configuration_provider",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "payment_connector_configuration"
+    },
+    {
+      "id": "FKREF-03-fk_payment_provider_operation_configuration_provider",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'payment_connector_configuration', 'colonnes': ['id', 'provider_id'], 'uniques': [['id'], ['provider_id', 'configuration_code', 'environment', 'configuration_version'], ['id', 'provider_id']]}"
+    },
+    {
+      "id": "LEN-03-pk_payment_provider_operation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-03-fk_payment_provider_operation_provider",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-03-fk_payment_provider_operation_configuration_provider",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "52"
+    },
+    {
+      "id": "LEN-03-uq_payment_provider_operation_reference",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-03-uq_payment_provider_operation_idempotency_scope",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "47"
+    },
+    {
+      "id": "LEN-03-ck_payment_provider_operation_amount_pair",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "LEN-03-ck_payment_provider_operation_currency",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-03-ck_payment_provider_operation_completion",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-03-ck_payment_provider_operation_snapshot_no_inline_secret",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "55"
+    },
+    {
+      "id": "LEN-03-idx_payment_provider_operation_external_reference",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "49"
+    },
+    {
+      "id": "LEN-03-idx_payment_provider_operation_status_requested",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "47"
+    },
+    {
+      "id": "LEN-03-idx_payment_provider_operation_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-03-idx_payment_provider_operation_snapshot_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "45"
+    },
+    {
+      "id": "GOV-03-payment_provider_operation",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-03-payment_provider_interaction",
+      "controle": "core_payment_connector.payment_provider_interaction : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "payment_provider_interaction"
+    },
+    {
+      "id": "UTC-03-payment_provider_interaction-started_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-03-payment_provider_interaction-completed_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-03-fk_payment_provider_interaction_operation",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "payment_provider_operation"
+    },
+    {
+      "id": "FKREF-03-fk_payment_provider_interaction_operation",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'payment_provider_operation', 'colonnes': ['id'], 'uniques': [['id'], ['operation_reference'], ['provider_id', 'requesting_service', 'operation_type', 'idempotency_key']]}"
+    },
+    {
+      "id": "LEN-03-pk_payment_provider_interaction",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "31"
+    },
+    {
+      "id": "LEN-03-fk_payment_provider_interaction_operation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "LEN-03-uq_payment_provider_interaction_operation_number",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "48"
+    },
+    {
+      "id": "LEN-03-ck_payment_provider_interaction_number_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "47"
+    },
+    {
+      "id": "LEN-03-ck_payment_provider_interaction_completion",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "GOV-03-payment_provider_interaction",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-03-technical_outbox_event",
+      "controle": "core_payment_connector.technical_outbox_event : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_outbox_event"
+    },
+    {
+      "id": "UTC-03-technical_outbox_event-occurred_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-03-technical_outbox_event-available_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-03-technical_outbox_event-next_retry_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-03-technical_outbox_event-published_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-03-technical_outbox_event-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-03-pk_technical_outbox_event",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-03-uq_technical_outbox_event_idempotency",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-03-ck_technical_outbox_event_version_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-03-ck_technical_outbox_event_payload_choice",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-03-ck_technical_outbox_event_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-03-ck_technical_outbox_event_attempt_count",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-03-ck_technical_outbox_event_publication",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-03-idx_technical_outbox_event_ready",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-03-idx_technical_outbox_event_aggregate",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-03-idx_technical_outbox_event_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-03-idx_technical_outbox_event_payload_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "GOV-03-technical_outbox_event",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-03-technical_schema_migration",
+      "controle": "core_payment_connector.technical_schema_migration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_schema_migration"
+    },
+    {
+      "id": "UTC-03-technical_schema_migration-applied_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-03-pk_technical_schema_migration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-03-uq_technical_schema_migration_version_success",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "45"
+    },
+    {
+      "id": "LEN-03-ck_technical_schema_migration_checksum",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-03-ck_technical_schema_migration_execution_time",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-03-idx_technical_schema_migration_applied",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "GOV-03-technical_schema_migration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "SEC-03-tenant_id",
+      "controle": "core_payment_connector : absence tenant_id",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-03-RLS",
+      "controle": "core_payment_connector : absence RLS",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-03-CREATE DATABASE",
+      "controle": "core_payment_connector : absence CREATE DATABASE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-03-DROP TABLE",
+      "controle": "core_payment_connector : absence DROP TABLE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-03-TRUNCATE",
+      "controle": "core_payment_connector : absence TRUNCATE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-03-DELETE DML",
+      "controle": "core_payment_connector : absence DELETE DML",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-03-TIMESTAMP sans TZ",
+      "controle": "core_payment_connector : absence TIMESTAMP sans TZ",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-03-Mot de passe littéral",
+      "controle": "core_payment_connector : absence Mot de passe littéral",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-03-GRANT PUBLIC",
+      "controle": "core_payment_connector : absence GRANT PUBLIC",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "XSCHEMA-03",
+      "controle": "core_payment_connector : aucune cible REFERENCES hors schéma",
+      "resultat": "PASS",
+      "details": "['core_payment_connector']"
+    },
+    {
+      "id": "ROLE-03",
+      "controle": "core_payment_connector : rôles isolés et sans secret",
+      "resultat": "PASS",
+      "details": "core_pay_01"
+    },
+    {
+      "id": "PRIV-03-01",
+      "controle": "core_payment_connector : aucun DELETE runtime",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'payment_provider'), ('SELECT, INSERT, UPDATE', 'payment_connector_configuration'), ('SELECT, INSERT, UPDATE', 'payment_provider_operation'), ('SELECT, INSERT', 'payment_provider_interaction'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-03-02",
+      "controle": "core_payment_connector : runtime sans droit sur journal de migration",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'payment_provider'), ('SELECT, INSERT, UPDATE', 'payment_connector_configuration'), ('SELECT, INSERT, UPDATE', 'payment_provider_operation'), ('SELECT, INSERT', 'payment_provider_interaction'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-03-03",
+      "controle": "core_payment_connector : lecture par défaut limitée aux données Public/Interne",
+      "resultat": "PASS",
+      "details": "{'lecture': ['technical_schema_migration'], 'sensibles_sans_grant': ['payment_connector_configuration', 'payment_provider', 'payment_provider_interaction', 'payment_provider_operation', 'technical_outbox_event']}"
+    },
+    {
+      "id": "LEN-AUTO-03-idx_payment_provider_operation_connector_configuration__b69c9a8",
+      "controle": "Index automatique <= 63 octets",
+      "resultat": "PASS",
+      "details": "idx_payment_provider_operation_connector_configuration__b69c9a8"
+    },
+    {
+      "id": "DOC-03",
+      "controle": "core_payment_connector : dossier complet et statut PROPOSED",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/03-core-payment-connector/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "FIL-04-01",
+      "controle": "core_payment_webhook : DDL présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/04-core-payment-webhook/DDL_PROPOSITION.sql"
+    },
+    {
+      "id": "FIL-04-02",
+      "controle": "core_payment_webhook : dossier présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/04-core-payment-webhook/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "ENT-04",
+      "controle": "core_payment_webhook : entités logiques exactes",
+      "resultat": "PASS",
+      "details": "['PAYMENT_WEBHOOK_EVENT_REFERENCE', 'PAYMENT_WEBHOOK_PROCESSING', 'PAYMENT_WEBHOOK_RECEIPT']"
+    },
+    {
+      "id": "TBL-04",
+      "controle": "core_payment_webhook : tables DDL = modèle",
+      "resultat": "PASS",
+      "details": "{'ddl': 5, 'modele': 5}"
+    },
+    {
+      "id": "PK-04-payment_webhook_receipt",
+      "controle": "core_payment_webhook.payment_webhook_receipt : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "payment_webhook_receipt"
+    },
+    {
+      "id": "UTC-04-payment_webhook_receipt-received_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-04-payment_webhook_receipt-verified_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-04-pk_payment_webhook_receipt",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "26"
+    },
+    {
+      "id": "LEN-04-uq_payment_webhook_receipt_provider_notification",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "48"
+    },
+    {
+      "id": "LEN-04-ck_payment_webhook_receipt_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "33"
+    },
+    {
+      "id": "LEN-04-ck_payment_webhook_receipt_verification",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-04-idx_payment_webhook_receipt_payload_hash",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-04-idx_payment_webhook_receipt_status_received",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "43"
+    },
+    {
+      "id": "LEN-04-idx_payment_webhook_receipt_provider_type",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "GOV-04-payment_webhook_receipt",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Secret"
+    },
+    {
+      "id": "PK-04-payment_webhook_processing",
+      "controle": "core_payment_webhook.payment_webhook_processing : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "payment_webhook_processing"
+    },
+    {
+      "id": "UTC-04-payment_webhook_processing-started_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-04-payment_webhook_processing-completed_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-04-payment_webhook_processing-next_retry_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-04-fk_payment_webhook_processing_receipt",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "payment_webhook_receipt"
+    },
+    {
+      "id": "FKREF-04-fk_payment_webhook_processing_receipt",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'payment_webhook_receipt', 'colonnes': ['id'], 'uniques': [['id'], ['provider_code', 'provider_environment', 'external_notification_id']]}"
+    },
+    {
+      "id": "LEN-04-pk_payment_webhook_processing",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-04-fk_payment_webhook_processing_receipt",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-04-uq_payment_webhook_processing_receipt_attempt",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "45"
+    },
+    {
+      "id": "LEN-04-ck_payment_webhook_processing_attempt_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "46"
+    },
+    {
+      "id": "LEN-04-ck_payment_webhook_processing_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-04-ck_payment_webhook_processing_completion",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-04-idx_payment_webhook_processing_retry",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-04-idx_payment_webhook_processing_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "GOV-04-payment_webhook_processing",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-04-payment_webhook_event_reference",
+      "controle": "core_payment_webhook.payment_webhook_event_reference : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "payment_webhook_event_reference"
+    },
+    {
+      "id": "UTC-04-payment_webhook_event_reference-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-04-payment_webhook_event_reference-published_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-04-fk_payment_webhook_event_reference_receipt",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "payment_webhook_receipt"
+    },
+    {
+      "id": "FKREF-04-fk_payment_webhook_event_reference_receipt",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'payment_webhook_receipt', 'colonnes': ['id'], 'uniques': [['id'], ['provider_code', 'provider_environment', 'external_notification_id']]}"
+    },
+    {
+      "id": "LEN-04-pk_payment_webhook_event_reference",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "34"
+    },
+    {
+      "id": "LEN-04-fk_payment_webhook_event_reference_receipt",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-04-ck_payment_webhook_event_reference_operation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-04-ck_payment_webhook_event_reference_publication",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "46"
+    },
+    {
+      "id": "LEN-04-idx_payment_webhook_event_reference_external",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-04-idx_payment_webhook_event_reference_internal",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-04-idx_payment_webhook_event_reference_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "GOV-04-payment_webhook_event_reference",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-04-technical_outbox_event",
+      "controle": "core_payment_webhook.technical_outbox_event : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_outbox_event"
+    },
+    {
+      "id": "UTC-04-technical_outbox_event-occurred_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-04-technical_outbox_event-available_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-04-technical_outbox_event-next_retry_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-04-technical_outbox_event-published_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-04-technical_outbox_event-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-04-pk_technical_outbox_event",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-04-uq_technical_outbox_event_idempotency",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-04-ck_technical_outbox_event_version_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-04-ck_technical_outbox_event_payload_choice",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-04-ck_technical_outbox_event_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-04-ck_technical_outbox_event_attempt_count",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-04-ck_technical_outbox_event_publication",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-04-idx_technical_outbox_event_ready",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-04-idx_technical_outbox_event_aggregate",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-04-idx_technical_outbox_event_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-04-idx_technical_outbox_event_payload_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "GOV-04-technical_outbox_event",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Secret"
+    },
+    {
+      "id": "PK-04-technical_schema_migration",
+      "controle": "core_payment_webhook.technical_schema_migration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_schema_migration"
+    },
+    {
+      "id": "UTC-04-technical_schema_migration-applied_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-04-pk_technical_schema_migration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-04-uq_technical_schema_migration_version_success",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "45"
+    },
+    {
+      "id": "LEN-04-ck_technical_schema_migration_checksum",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-04-ck_technical_schema_migration_execution_time",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-04-idx_technical_schema_migration_applied",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "GOV-04-technical_schema_migration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "SEC-04-tenant_id",
+      "controle": "core_payment_webhook : absence tenant_id",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-04-RLS",
+      "controle": "core_payment_webhook : absence RLS",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-04-CREATE DATABASE",
+      "controle": "core_payment_webhook : absence CREATE DATABASE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-04-DROP TABLE",
+      "controle": "core_payment_webhook : absence DROP TABLE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-04-TRUNCATE",
+      "controle": "core_payment_webhook : absence TRUNCATE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-04-DELETE DML",
+      "controle": "core_payment_webhook : absence DELETE DML",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-04-TIMESTAMP sans TZ",
+      "controle": "core_payment_webhook : absence TIMESTAMP sans TZ",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-04-Mot de passe littéral",
+      "controle": "core_payment_webhook : absence Mot de passe littéral",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-04-GRANT PUBLIC",
+      "controle": "core_payment_webhook : absence GRANT PUBLIC",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "XSCHEMA-04",
+      "controle": "core_payment_webhook : aucune cible REFERENCES hors schéma",
+      "resultat": "PASS",
+      "details": "['core_payment_webhook']"
+    },
+    {
+      "id": "ROLE-04",
+      "controle": "core_payment_webhook : rôles isolés et sans secret",
+      "resultat": "PASS",
+      "details": "core_pay_02"
+    },
+    {
+      "id": "PRIV-04-01",
+      "controle": "core_payment_webhook : aucun DELETE runtime",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'payment_webhook_receipt'), ('SELECT, INSERT, UPDATE', 'payment_webhook_processing'), ('SELECT, INSERT, UPDATE', 'payment_webhook_event_reference'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-04-02",
+      "controle": "core_payment_webhook : runtime sans droit sur journal de migration",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'payment_webhook_receipt'), ('SELECT, INSERT, UPDATE', 'payment_webhook_processing'), ('SELECT, INSERT, UPDATE', 'payment_webhook_event_reference'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-04-03",
+      "controle": "core_payment_webhook : lecture par défaut limitée aux données Public/Interne",
+      "resultat": "PASS",
+      "details": "{'lecture': ['technical_schema_migration'], 'sensibles_sans_grant': ['payment_webhook_event_reference', 'payment_webhook_processing', 'payment_webhook_receipt', 'technical_outbox_event']}"
+    },
+    {
+      "id": "LEN-AUTO-04-idx_payment_webhook_event_reference_webhook_receipt_id",
+      "controle": "Index automatique <= 63 octets",
+      "resultat": "PASS",
+      "details": "idx_payment_webhook_event_reference_webhook_receipt_id"
+    },
+    {
+      "id": "DOC-04",
+      "controle": "core_payment_webhook : dossier complet et statut PROPOSED",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/04-core-payment-webhook/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "FIL-05-01",
+      "controle": "core_reference_data : DDL présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/05-core-reference-data/DDL_PROPOSITION.sql"
+    },
+    {
+      "id": "FIL-05-02",
+      "controle": "core_reference_data : dossier présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/05-core-reference-data/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "ENT-05",
+      "controle": "core_reference_data : entités logiques exactes",
+      "resultat": "PASS",
+      "details": "['REFERENCE_CHANGE_HISTORY', 'REFERENCE_DOMAIN', 'REFERENCE_ITEM', 'REFERENCE_VERSION']"
+    },
+    {
+      "id": "TBL-05",
+      "controle": "core_reference_data : tables DDL = modèle",
+      "resultat": "PASS",
+      "details": "{'ddl': 6, 'modele': 6}"
+    },
+    {
+      "id": "PK-05-reference_domain",
+      "controle": "core_reference_data.reference_domain : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "reference_domain"
+    },
+    {
+      "id": "UTC-05-reference_domain-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-05-reference_domain-updated_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-05-pk_reference_domain",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "19"
+    },
+    {
+      "id": "LEN-05-uq_reference_domain_domain_code",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "31"
+    },
+    {
+      "id": "GOV-05-reference_domain",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-05-reference_version",
+      "controle": "core_reference_data.reference_version : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "reference_version"
+    },
+    {
+      "id": "UTC-05-reference_version-published_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-05-reference_version-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-05-fk_reference_version_domain",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "reference_domain"
+    },
+    {
+      "id": "FKREF-05-fk_reference_version_domain",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'reference_domain', 'colonnes': ['id'], 'uniques': [['id'], ['domain_code']]}"
+    },
+    {
+      "id": "LEN-05-pk_reference_version",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "20"
+    },
+    {
+      "id": "LEN-05-fk_reference_version_domain",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "27"
+    },
+    {
+      "id": "LEN-05-uq_reference_version_domain_number",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "34"
+    },
+    {
+      "id": "LEN-05-uq_reference_version_id_domain",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "30"
+    },
+    {
+      "id": "LEN-05-ck_reference_version_number_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-05-ck_reference_version_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "27"
+    },
+    {
+      "id": "LEN-05-ck_reference_version_effective_period",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-05-ck_reference_version_publication_instant",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-05-idx_reference_version_status_effective",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "GOV-05-reference_version",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-05-reference_item",
+      "controle": "core_reference_data.reference_item : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "reference_item"
+    },
+    {
+      "id": "UTC-05-reference_item-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-05-reference_item-updated_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-05-fk_reference_item_version_domain",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "reference_version"
+    },
+    {
+      "id": "FKREF-05-fk_reference_item_version_domain",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'reference_version', 'colonnes': ['id', 'domain_id'], 'uniques': [['id'], ['domain_id', 'version_number'], ['id', 'domain_id']]}"
+    },
+    {
+      "id": "FKSCOPE-05-fk_reference_item_parent_same_version",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "reference_item"
+    },
+    {
+      "id": "FKREF-05-fk_reference_item_parent_same_version",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'reference_item', 'colonnes': ['id', 'reference_version_id'], 'uniques': [['id'], ['reference_version_id', 'item_code'], ['id', 'reference_version_id']]}"
+    },
+    {
+      "id": "FKSCOPE-05-fk_reference_item_domain",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "reference_domain"
+    },
+    {
+      "id": "FKREF-05-fk_reference_item_domain",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'reference_domain', 'colonnes': ['id'], 'uniques': [['id'], ['domain_code']]}"
+    },
+    {
+      "id": "LEN-05-pk_reference_item",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "17"
+    },
+    {
+      "id": "LEN-05-fk_reference_item_version_domain",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-05-fk_reference_item_parent_same_version",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-05-fk_reference_item_domain",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "24"
+    },
+    {
+      "id": "LEN-05-uq_reference_item_version_code",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "30"
+    },
+    {
+      "id": "LEN-05-uq_reference_item_id_version",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "28"
+    },
+    {
+      "id": "LEN-05-ck_reference_item_not_own_parent",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-05-ck_reference_item_attributes_is_object",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-05-idx_reference_item_parent",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-05-idx_reference_item_attributes_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "35"
+    },
+    {
+      "id": "GOV-05-reference_item",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-05-reference_change_history",
+      "controle": "core_reference_data.reference_change_history : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "reference_change_history"
+    },
+    {
+      "id": "UTC-05-reference_change_history-changed_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-05-fk_reference_change_history_domain",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "reference_domain"
+    },
+    {
+      "id": "FKREF-05-fk_reference_change_history_domain",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'reference_domain', 'colonnes': ['id'], 'uniques': [['id'], ['domain_code']]}"
+    },
+    {
+      "id": "FKSCOPE-05-fk_reference_change_history_version_domain",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "reference_version"
+    },
+    {
+      "id": "FKREF-05-fk_reference_change_history_version_domain",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'reference_version', 'colonnes': ['id', 'domain_id'], 'uniques': [['id'], ['domain_id', 'version_number'], ['id', 'domain_id']]}"
+    },
+    {
+      "id": "FKSCOPE-05-fk_reference_change_history_item_version",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "reference_item"
+    },
+    {
+      "id": "FKREF-05-fk_reference_change_history_item_version",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'reference_item', 'colonnes': ['id', 'reference_version_id'], 'uniques': [['id'], ['reference_version_id', 'item_code'], ['id', 'reference_version_id']]}"
+    },
+    {
+      "id": "LEN-05-pk_reference_change_history",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "27"
+    },
+    {
+      "id": "LEN-05-fk_reference_change_history_domain",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "34"
+    },
+    {
+      "id": "LEN-05-fk_reference_change_history_version_domain",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-05-fk_reference_change_history_item_version",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-05-ck_reference_change_history_item_requires_version",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "49"
+    },
+    {
+      "id": "LEN-05-idx_reference_change_history_domain_changed",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "43"
+    },
+    {
+      "id": "LEN-05-idx_reference_change_history_item_changed",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "LEN-05-idx_reference_change_history_version_changed",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "GOV-05-reference_change_history",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-05-technical_outbox_event",
+      "controle": "core_reference_data.technical_outbox_event : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_outbox_event"
+    },
+    {
+      "id": "UTC-05-technical_outbox_event-occurred_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-05-technical_outbox_event-available_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-05-technical_outbox_event-next_retry_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-05-technical_outbox_event-published_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-05-technical_outbox_event-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-05-pk_technical_outbox_event",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-05-uq_technical_outbox_event_idempotency",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-05-ck_technical_outbox_event_version_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-05-ck_technical_outbox_event_payload_choice",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-05-ck_technical_outbox_event_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-05-ck_technical_outbox_event_attempt_count",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-05-ck_technical_outbox_event_publication",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-05-idx_technical_outbox_event_ready",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-05-idx_technical_outbox_event_aggregate",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-05-idx_technical_outbox_event_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-05-idx_technical_outbox_event_payload_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "GOV-05-technical_outbox_event",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-05-technical_schema_migration",
+      "controle": "core_reference_data.technical_schema_migration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_schema_migration"
+    },
+    {
+      "id": "UTC-05-technical_schema_migration-applied_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-05-pk_technical_schema_migration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-05-uq_technical_schema_migration_version_success",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "45"
+    },
+    {
+      "id": "LEN-05-ck_technical_schema_migration_checksum",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-05-ck_technical_schema_migration_execution_time",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-05-idx_technical_schema_migration_applied",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "GOV-05-technical_schema_migration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "SEC-05-tenant_id",
+      "controle": "core_reference_data : absence tenant_id",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-05-RLS",
+      "controle": "core_reference_data : absence RLS",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-05-CREATE DATABASE",
+      "controle": "core_reference_data : absence CREATE DATABASE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-05-DROP TABLE",
+      "controle": "core_reference_data : absence DROP TABLE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-05-TRUNCATE",
+      "controle": "core_reference_data : absence TRUNCATE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-05-DELETE DML",
+      "controle": "core_reference_data : absence DELETE DML",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-05-TIMESTAMP sans TZ",
+      "controle": "core_reference_data : absence TIMESTAMP sans TZ",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-05-Mot de passe littéral",
+      "controle": "core_reference_data : absence Mot de passe littéral",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-05-GRANT PUBLIC",
+      "controle": "core_reference_data : absence GRANT PUBLIC",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "XSCHEMA-05",
+      "controle": "core_reference_data : aucune cible REFERENCES hors schéma",
+      "resultat": "PASS",
+      "details": "['core_reference_data']"
+    },
+    {
+      "id": "ROLE-05",
+      "controle": "core_reference_data : rôles isolés et sans secret",
+      "resultat": "PASS",
+      "details": "core_mdm_01"
+    },
+    {
+      "id": "PRIV-05-01",
+      "controle": "core_reference_data : aucun DELETE runtime",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'reference_domain'), ('SELECT, INSERT, UPDATE', 'reference_version'), ('SELECT, INSERT, UPDATE', 'reference_item'), ('SELECT, INSERT', 'reference_change_history'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-05-02",
+      "controle": "core_reference_data : runtime sans droit sur journal de migration",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'reference_domain'), ('SELECT, INSERT, UPDATE', 'reference_version'), ('SELECT, INSERT, UPDATE', 'reference_item'), ('SELECT, INSERT', 'reference_change_history'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-05-03",
+      "controle": "core_reference_data : lecture par défaut limitée aux données Public/Interne",
+      "resultat": "PASS",
+      "details": "{'lecture': ['reference_domain', 'reference_version', 'reference_item', 'reference_change_history', 'technical_outbox_event', 'technical_schema_migration'], 'sensibles_sans_grant': []}"
+    },
+    {
+      "id": "LEN-AUTO-05-idx_reference_item_reference_version_id_domain_id",
+      "controle": "Index automatique <= 63 octets",
+      "resultat": "PASS",
+      "details": "idx_reference_item_reference_version_id_domain_id"
+    },
+    {
+      "id": "LEN-AUTO-05-idx_reference_item_domain_id",
+      "controle": "Index automatique <= 63 octets",
+      "resultat": "PASS",
+      "details": "idx_reference_item_domain_id"
+    },
+    {
+      "id": "LEN-AUTO-05-idx_reference_change_history_reference_version_id_domain_id",
+      "controle": "Index automatique <= 63 octets",
+      "resultat": "PASS",
+      "details": "idx_reference_change_history_reference_version_id_domain_id"
+    },
+    {
+      "id": "LEN-AUTO-05-idx_reference_change_history_reference_item_id_referenc_0299a44",
+      "controle": "Index automatique <= 63 octets",
+      "resultat": "PASS",
+      "details": "idx_reference_change_history_reference_item_id_referenc_0299a44"
+    },
+    {
+      "id": "DOC-05",
+      "controle": "core_reference_data : dossier complet et statut PROPOSED",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/05-core-reference-data/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "FIL-06-01",
+      "controle": "core_identifier_mapping : DDL présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/06-core-identifier-mapping/DDL_PROPOSITION.sql"
+    },
+    {
+      "id": "FIL-06-02",
+      "controle": "core_identifier_mapping : dossier présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/06-core-identifier-mapping/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "ENT-06",
+      "controle": "core_identifier_mapping : entités logiques exactes",
+      "resultat": "PASS",
+      "details": "['IDENTIFIER_MAPPING', 'IDENTIFIER_MAPPING_HISTORY', 'IDENTIFIER_MAPPING_VALIDATION', 'IDENTIFIER_NAMESPACE']"
+    },
+    {
+      "id": "TBL-06",
+      "controle": "core_identifier_mapping : tables DDL = modèle",
+      "resultat": "PASS",
+      "details": "{'ddl': 6, 'modele': 6}"
+    },
+    {
+      "id": "PK-06-identifier_namespace",
+      "controle": "core_identifier_mapping.identifier_namespace : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "identifier_namespace"
+    },
+    {
+      "id": "UTC-06-identifier_namespace-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-06-pk_identifier_namespace",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "23"
+    },
+    {
+      "id": "LEN-06-uq_identifier_namespace_namespace_code",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "GOV-06-identifier_namespace",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-06-identifier_mapping",
+      "controle": "core_identifier_mapping.identifier_mapping : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "identifier_mapping"
+    },
+    {
+      "id": "UTC-06-identifier_mapping-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-06-identifier_mapping-updated_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-06-fk_identifier_mapping_source_namespace",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "identifier_namespace"
+    },
+    {
+      "id": "FKREF-06-fk_identifier_mapping_source_namespace",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'identifier_namespace', 'colonnes': ['id'], 'uniques': [['id'], ['namespace_code']]}"
+    },
+    {
+      "id": "FKSCOPE-06-fk_identifier_mapping_target_namespace",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "identifier_namespace"
+    },
+    {
+      "id": "FKREF-06-fk_identifier_mapping_target_namespace",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'identifier_namespace', 'colonnes': ['id'], 'uniques': [['id'], ['namespace_code']]}"
+    },
+    {
+      "id": "LEN-06-pk_identifier_mapping",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "21"
+    },
+    {
+      "id": "LEN-06-fk_identifier_mapping_source_namespace",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-06-fk_identifier_mapping_target_namespace",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-06-ck_identifier_mapping_confidence_range",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-06-idx_identifier_mapping_source_lookup",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-06-idx_identifier_mapping_target_lookup",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-06-idx_identifier_mapping_status_updated",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "GOV-06-identifier_mapping",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-06-identifier_mapping_history",
+      "controle": "core_identifier_mapping.identifier_mapping_history : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "identifier_mapping_history"
+    },
+    {
+      "id": "UTC-06-identifier_mapping_history-changed_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-06-fk_identifier_mapping_history_mapping",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "identifier_mapping"
+    },
+    {
+      "id": "FKREF-06-fk_identifier_mapping_history_mapping",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'identifier_mapping', 'colonnes': ['id'], 'uniques': [['id']]}"
+    },
+    {
+      "id": "LEN-06-pk_identifier_mapping_history",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-06-fk_identifier_mapping_history_mapping",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-06-idx_identifier_mapping_history_mapping_changed",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "46"
+    },
+    {
+      "id": "LEN-06-idx_identifier_mapping_history_actor",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "GOV-06-identifier_mapping_history",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-06-identifier_mapping_validation",
+      "controle": "core_identifier_mapping.identifier_mapping_validation : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "identifier_mapping_validation"
+    },
+    {
+      "id": "UTC-06-identifier_mapping_validation-validated_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-06-fk_identifier_mapping_validation_mapping",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "identifier_mapping"
+    },
+    {
+      "id": "FKREF-06-fk_identifier_mapping_validation_mapping",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'identifier_mapping', 'colonnes': ['id'], 'uniques': [['id']]}"
+    },
+    {
+      "id": "LEN-06-pk_identifier_mapping_validation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-06-fk_identifier_mapping_validation_mapping",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-06-ck_identifier_mapping_validation_completion",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "43"
+    },
+    {
+      "id": "LEN-06-idx_identifier_mapping_validation_mapping",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "LEN-06-idx_identifier_mapping_validation_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "GOV-06-identifier_mapping_validation",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-06-technical_outbox_event",
+      "controle": "core_identifier_mapping.technical_outbox_event : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_outbox_event"
+    },
+    {
+      "id": "UTC-06-technical_outbox_event-occurred_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-06-technical_outbox_event-available_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-06-technical_outbox_event-next_retry_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-06-technical_outbox_event-published_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-06-technical_outbox_event-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-06-pk_technical_outbox_event",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-06-uq_technical_outbox_event_idempotency",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-06-ck_technical_outbox_event_version_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-06-ck_technical_outbox_event_payload_choice",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-06-ck_technical_outbox_event_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-06-ck_technical_outbox_event_attempt_count",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-06-ck_technical_outbox_event_publication",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-06-idx_technical_outbox_event_ready",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-06-idx_technical_outbox_event_aggregate",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-06-idx_technical_outbox_event_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-06-idx_technical_outbox_event_payload_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "GOV-06-technical_outbox_event",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-06-technical_schema_migration",
+      "controle": "core_identifier_mapping.technical_schema_migration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_schema_migration"
+    },
+    {
+      "id": "UTC-06-technical_schema_migration-applied_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-06-pk_technical_schema_migration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-06-uq_technical_schema_migration_version_success",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "45"
+    },
+    {
+      "id": "LEN-06-ck_technical_schema_migration_checksum",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-06-ck_technical_schema_migration_execution_time",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-06-idx_technical_schema_migration_applied",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "GOV-06-technical_schema_migration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "SEC-06-tenant_id",
+      "controle": "core_identifier_mapping : absence tenant_id",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-06-RLS",
+      "controle": "core_identifier_mapping : absence RLS",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-06-CREATE DATABASE",
+      "controle": "core_identifier_mapping : absence CREATE DATABASE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-06-DROP TABLE",
+      "controle": "core_identifier_mapping : absence DROP TABLE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-06-TRUNCATE",
+      "controle": "core_identifier_mapping : absence TRUNCATE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-06-DELETE DML",
+      "controle": "core_identifier_mapping : absence DELETE DML",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-06-TIMESTAMP sans TZ",
+      "controle": "core_identifier_mapping : absence TIMESTAMP sans TZ",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-06-Mot de passe littéral",
+      "controle": "core_identifier_mapping : absence Mot de passe littéral",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-06-GRANT PUBLIC",
+      "controle": "core_identifier_mapping : absence GRANT PUBLIC",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "XSCHEMA-06",
+      "controle": "core_identifier_mapping : aucune cible REFERENCES hors schéma",
+      "resultat": "PASS",
+      "details": "['core_identifier_mapping']"
+    },
+    {
+      "id": "ROLE-06",
+      "controle": "core_identifier_mapping : rôles isolés et sans secret",
+      "resultat": "PASS",
+      "details": "core_mdm_02"
+    },
+    {
+      "id": "PRIV-06-01",
+      "controle": "core_identifier_mapping : aucun DELETE runtime",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'identifier_namespace'), ('SELECT, INSERT, UPDATE', 'identifier_mapping'), ('SELECT, INSERT', 'identifier_mapping_history'), ('SELECT, INSERT', 'identifier_mapping_validation'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-06-02",
+      "controle": "core_identifier_mapping : runtime sans droit sur journal de migration",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'identifier_namespace'), ('SELECT, INSERT, UPDATE', 'identifier_mapping'), ('SELECT, INSERT', 'identifier_mapping_history'), ('SELECT, INSERT', 'identifier_mapping_validation'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-06-03",
+      "controle": "core_identifier_mapping : lecture par défaut limitée aux données Public/Interne",
+      "resultat": "PASS",
+      "details": "{'lecture': ['technical_schema_migration'], 'sensibles_sans_grant': ['identifier_mapping', 'identifier_mapping_history', 'identifier_mapping_validation', 'identifier_namespace', 'technical_outbox_event']}"
+    },
+    {
+      "id": "DOC-06",
+      "controle": "core_identifier_mapping : dossier complet et statut PROPOSED",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/06-core-identifier-mapping/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "FIL-07-01",
+      "controle": "core_external_integration : DDL présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/07-core-external-integration/DDL_PROPOSITION.sql"
+    },
+    {
+      "id": "FIL-07-02",
+      "controle": "core_external_integration : dossier présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/07-core-external-integration/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "ENT-07",
+      "controle": "core_external_integration : entités logiques exactes",
+      "resultat": "PASS",
+      "details": "['CONNECTOR_CONFIGURATION', 'INTEGRATION_DEFINITION', 'INTEGRATION_ERROR', 'INTEGRATION_EXECUTION', 'TRANSFORMATION_DEFINITION']"
+    },
+    {
+      "id": "TBL-07",
+      "controle": "core_external_integration : tables DDL = modèle",
+      "resultat": "PASS",
+      "details": "{'ddl': 7, 'modele': 7}"
+    },
+    {
+      "id": "PK-07-integration_definition",
+      "controle": "core_external_integration.integration_definition : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "integration_definition"
+    },
+    {
+      "id": "UTC-07-integration_definition-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-07-integration_definition-updated_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-07-pk_integration_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-07-uq_integration_definition_integration_code",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-07-ck_integration_definition_direction",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "35"
+    },
+    {
+      "id": "GOV-07-integration_definition",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "PK-07-connector_configuration",
+      "controle": "core_external_integration.connector_configuration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "connector_configuration"
+    },
+    {
+      "id": "UTC-07-connector_configuration-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-07-connector_configuration-updated_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-07-fk_connector_configuration_integration_definition",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "integration_definition"
+    },
+    {
+      "id": "FKREF-07-fk_connector_configuration_integration_definition",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'integration_definition', 'colonnes': ['id'], 'uniques': [['id'], ['integration_code']]}"
+    },
+    {
+      "id": "LEN-07-pk_connector_configuration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "26"
+    },
+    {
+      "id": "LEN-07-fk_connector_configuration_integration_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "49"
+    },
+    {
+      "id": "LEN-07-uq_connector_configuration_version",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "34"
+    },
+    {
+      "id": "LEN-07-uq_connector_configuration_id_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-07-ck_connector_configuration_version_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "43"
+    },
+    {
+      "id": "LEN-07-ck_connector_configuration_no_inline_secret",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "43"
+    },
+    {
+      "id": "GOV-07-connector_configuration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Secret"
+    },
+    {
+      "id": "PK-07-transformation_definition",
+      "controle": "core_external_integration.transformation_definition : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "transformation_definition"
+    },
+    {
+      "id": "UTC-07-transformation_definition-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-07-fk_transformation_definition_integration_definition",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "integration_definition"
+    },
+    {
+      "id": "FKREF-07-fk_transformation_definition_integration_definition",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'integration_definition', 'colonnes': ['id'], 'uniques': [['id'], ['integration_code']]}"
+    },
+    {
+      "id": "LEN-07-pk_transformation_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "28"
+    },
+    {
+      "id": "LEN-07-fk_transformation_definition_integration_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "51"
+    },
+    {
+      "id": "LEN-07-uq_transformation_definition_code_version",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "LEN-07-uq_transformation_definition_id_integration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "43"
+    },
+    {
+      "id": "LEN-07-ck_transformation_definition_rules_object",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "LEN-07-idx_transformation_definition_rules_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "GOV-07-transformation_definition",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-07-integration_execution",
+      "controle": "core_external_integration.integration_execution : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "integration_execution"
+    },
+    {
+      "id": "UTC-07-integration_execution-queued_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-07-integration_execution-started_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-07-integration_execution-completed_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-07-fk_integration_execution_definition",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "integration_definition"
+    },
+    {
+      "id": "FKREF-07-fk_integration_execution_definition",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'integration_definition', 'colonnes': ['id'], 'uniques': [['id'], ['integration_code']]}"
+    },
+    {
+      "id": "FKSCOPE-07-fk_integration_execution_configuration_definition",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "connector_configuration"
+    },
+    {
+      "id": "FKREF-07-fk_integration_execution_configuration_definition",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'connector_configuration', 'colonnes': ['id', 'integration_definition_id'], 'uniques': [['id'], ['integration_definition_id', 'configuration_code', 'environment', 'configuration_version'], ['id', 'integration_definition_id']]}"
+    },
+    {
+      "id": "FKSCOPE-07-fk_integration_execution_transformation_definition",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "transformation_definition"
+    },
+    {
+      "id": "FKREF-07-fk_integration_execution_transformation_definition",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'transformation_definition', 'colonnes': ['id', 'integration_definition_id'], 'uniques': [['id'], ['integration_definition_id', 'transformation_code', 'transformation_version'], ['id', 'integration_definition_id']]}"
+    },
+    {
+      "id": "LEN-07-pk_integration_execution",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "24"
+    },
+    {
+      "id": "LEN-07-fk_integration_execution_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "35"
+    },
+    {
+      "id": "LEN-07-fk_integration_execution_configuration_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "49"
+    },
+    {
+      "id": "LEN-07-fk_integration_execution_transformation_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "50"
+    },
+    {
+      "id": "LEN-07-uq_integration_execution_reference",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "34"
+    },
+    {
+      "id": "LEN-07-ck_integration_execution_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "31"
+    },
+    {
+      "id": "LEN-07-ck_integration_execution_transformation_pair",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-07-ck_integration_execution_times",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "30"
+    },
+    {
+      "id": "LEN-07-ck_integration_execution_snapshot_no_inline_secret",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "50"
+    },
+    {
+      "id": "LEN-07-idx_integration_execution_status_queued",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-07-idx_integration_execution_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-07-idx_integration_execution_definition",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-07-idx_integration_execution_configuration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-07-idx_integration_execution_transformation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-07-idx_integration_execution_result_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "GOV-07-integration_execution",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-07-integration_error",
+      "controle": "core_external_integration.integration_error : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "integration_error"
+    },
+    {
+      "id": "UTC-07-integration_error-occurred_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-07-fk_integration_error_execution",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "integration_execution"
+    },
+    {
+      "id": "FKREF-07-fk_integration_error_execution",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'integration_execution', 'colonnes': ['id'], 'uniques': [['id'], ['execution_reference']]}"
+    },
+    {
+      "id": "LEN-07-pk_integration_error",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "20"
+    },
+    {
+      "id": "LEN-07-fk_integration_error_execution",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "30"
+    },
+    {
+      "id": "LEN-07-idx_integration_error_execution_occurred",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-07-idx_integration_error_retryable",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "31"
+    },
+    {
+      "id": "GOV-07-integration_error",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-07-technical_outbox_event",
+      "controle": "core_external_integration.technical_outbox_event : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_outbox_event"
+    },
+    {
+      "id": "UTC-07-technical_outbox_event-occurred_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-07-technical_outbox_event-available_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-07-technical_outbox_event-next_retry_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-07-technical_outbox_event-published_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-07-technical_outbox_event-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-07-pk_technical_outbox_event",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-07-uq_technical_outbox_event_idempotency",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-07-ck_technical_outbox_event_version_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-07-ck_technical_outbox_event_payload_choice",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-07-ck_technical_outbox_event_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-07-ck_technical_outbox_event_attempt_count",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-07-ck_technical_outbox_event_publication",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-07-idx_technical_outbox_event_ready",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-07-idx_technical_outbox_event_aggregate",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-07-idx_technical_outbox_event_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-07-idx_technical_outbox_event_payload_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "GOV-07-technical_outbox_event",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Confidentiel"
+    },
+    {
+      "id": "PK-07-technical_schema_migration",
+      "controle": "core_external_integration.technical_schema_migration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_schema_migration"
+    },
+    {
+      "id": "UTC-07-technical_schema_migration-applied_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-07-pk_technical_schema_migration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-07-uq_technical_schema_migration_version_success",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "45"
+    },
+    {
+      "id": "LEN-07-ck_technical_schema_migration_checksum",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-07-ck_technical_schema_migration_execution_time",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-07-idx_technical_schema_migration_applied",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "GOV-07-technical_schema_migration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "SEC-07-tenant_id",
+      "controle": "core_external_integration : absence tenant_id",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-07-RLS",
+      "controle": "core_external_integration : absence RLS",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-07-CREATE DATABASE",
+      "controle": "core_external_integration : absence CREATE DATABASE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-07-DROP TABLE",
+      "controle": "core_external_integration : absence DROP TABLE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-07-TRUNCATE",
+      "controle": "core_external_integration : absence TRUNCATE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-07-DELETE DML",
+      "controle": "core_external_integration : absence DELETE DML",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-07-TIMESTAMP sans TZ",
+      "controle": "core_external_integration : absence TIMESTAMP sans TZ",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-07-Mot de passe littéral",
+      "controle": "core_external_integration : absence Mot de passe littéral",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-07-GRANT PUBLIC",
+      "controle": "core_external_integration : absence GRANT PUBLIC",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "XSCHEMA-07",
+      "controle": "core_external_integration : aucune cible REFERENCES hors schéma",
+      "resultat": "PASS",
+      "details": "['core_external_integration']"
+    },
+    {
+      "id": "ROLE-07",
+      "controle": "core_external_integration : rôles isolés et sans secret",
+      "resultat": "PASS",
+      "details": "core_int_01"
+    },
+    {
+      "id": "PRIV-07-01",
+      "controle": "core_external_integration : aucun DELETE runtime",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'integration_definition'), ('SELECT, INSERT, UPDATE', 'connector_configuration'), ('SELECT, INSERT, UPDATE', 'transformation_definition'), ('SELECT, INSERT, UPDATE', 'integration_execution'), ('SELECT, INSERT', 'integration_error'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-07-02",
+      "controle": "core_external_integration : runtime sans droit sur journal de migration",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT, UPDATE', 'integration_definition'), ('SELECT, INSERT, UPDATE', 'connector_configuration'), ('SELECT, INSERT, UPDATE', 'transformation_definition'), ('SELECT, INSERT, UPDATE', 'integration_execution'), ('SELECT, INSERT', 'integration_error'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-07-03",
+      "controle": "core_external_integration : lecture par défaut limitée aux données Public/Interne",
+      "resultat": "PASS",
+      "details": "{'lecture': ['integration_definition', 'technical_schema_migration'], 'sensibles_sans_grant': ['connector_configuration', 'integration_error', 'integration_execution', 'technical_outbox_event', 'transformation_definition']}"
+    },
+    {
+      "id": "LEN-AUTO-07-idx_integration_execution_connector_configuration_id_in_8cf5a2b",
+      "controle": "Index automatique <= 63 octets",
+      "resultat": "PASS",
+      "details": "idx_integration_execution_connector_configuration_id_in_8cf5a2b"
+    },
+    {
+      "id": "LEN-AUTO-07-idx_integration_execution_transformation_definition_id__212d322",
+      "controle": "Index automatique <= 63 octets",
+      "resultat": "PASS",
+      "details": "idx_integration_execution_transformation_definition_id__212d322"
+    },
+    {
+      "id": "DOC-07",
+      "controle": "core_external_integration : dossier complet et statut PROPOSED",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/07-core-external-integration/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "FIL-08-01",
+      "controle": "core_audit_event : DDL présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/08-core-audit-event/DDL_PROPOSITION.sql"
+    },
+    {
+      "id": "FIL-08-02",
+      "controle": "core_audit_event : dossier présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/08-core-audit-event/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "ENT-08",
+      "controle": "core_audit_event : entités logiques exactes",
+      "resultat": "PASS",
+      "details": "['AUDIT_CONTEXT', 'AUDIT_INTEGRITY_CHECK', 'AUDIT_RECORD']"
+    },
+    {
+      "id": "TBL-08",
+      "controle": "core_audit_event : tables DDL = modèle",
+      "resultat": "PASS",
+      "details": "{'ddl': 5, 'modele': 5}"
+    },
+    {
+      "id": "PK-08-audit_record",
+      "controle": "core_audit_event.audit_record : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "audit_record"
+    },
+    {
+      "id": "UTC-08-audit_record-occurred_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-08-audit_record-recorded_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-08-pk_audit_record",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "15"
+    },
+    {
+      "id": "LEN-08-ck_audit_record_recorded_after_occurrence",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "41"
+    },
+    {
+      "id": "LEN-08-ck_audit_record_event_data_object",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "33"
+    },
+    {
+      "id": "LEN-08-idx_audit_record_occurred",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-08-idx_audit_record_recorded",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-08-idx_audit_record_source_action",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "30"
+    },
+    {
+      "id": "LEN-08-idx_audit_record_resource",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-08-idx_audit_record_actor",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "22"
+    },
+    {
+      "id": "LEN-08-idx_audit_record_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "28"
+    },
+    {
+      "id": "LEN-08-idx_audit_record_causation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "26"
+    },
+    {
+      "id": "LEN-08-idx_audit_record_event_data_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "33"
+    },
+    {
+      "id": "GOV-08-audit_record",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Secret"
+    },
+    {
+      "id": "PK-08-audit_context",
+      "controle": "core_audit_event.audit_context : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "audit_context"
+    },
+    {
+      "id": "UTC-08-audit_context-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-08-fk_audit_context_audit_record",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "audit_record"
+    },
+    {
+      "id": "FKREF-08-fk_audit_context_audit_record",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'audit_record', 'colonnes': ['id'], 'uniques': [['id']]}"
+    },
+    {
+      "id": "LEN-08-pk_audit_context",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "16"
+    },
+    {
+      "id": "LEN-08-fk_audit_context_audit_record",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-08-ck_audit_context_data_object",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "28"
+    },
+    {
+      "id": "LEN-08-idx_audit_context_record_created",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-08-idx_audit_context_type",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "22"
+    },
+    {
+      "id": "LEN-08-idx_audit_context_data_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "28"
+    },
+    {
+      "id": "GOV-08-audit_context",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Secret"
+    },
+    {
+      "id": "PK-08-audit_integrity_check",
+      "controle": "core_audit_event.audit_integrity_check : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "audit_integrity_check"
+    },
+    {
+      "id": "UTC-08-audit_integrity_check-checked_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "FKSCOPE-08-fk_audit_integrity_check_audit_record",
+      "controle": "FK intra-schéma",
+      "resultat": "PASS",
+      "details": "audit_record"
+    },
+    {
+      "id": "FKREF-08-fk_audit_integrity_check_audit_record",
+      "controle": "Cible de FK couverte par une unicité",
+      "resultat": "PASS",
+      "details": "{'cible': 'audit_record', 'colonnes': ['id'], 'uniques': [['id']]}"
+    },
+    {
+      "id": "LEN-08-pk_audit_integrity_check",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "24"
+    },
+    {
+      "id": "LEN-08-fk_audit_integrity_check_audit_record",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-08-ck_audit_integrity_check_scope",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "30"
+    },
+    {
+      "id": "LEN-08-idx_audit_integrity_check_record",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-08-idx_audit_integrity_check_scope",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "31"
+    },
+    {
+      "id": "LEN-08-idx_audit_integrity_check_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-08-idx_audit_integrity_check_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "GOV-08-audit_integrity_check",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Secret"
+    },
+    {
+      "id": "PK-08-technical_outbox_event",
+      "controle": "core_audit_event.technical_outbox_event : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_outbox_event"
+    },
+    {
+      "id": "UTC-08-technical_outbox_event-occurred_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-08-technical_outbox_event-available_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-08-technical_outbox_event-next_retry_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-08-technical_outbox_event-published_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "UTC-08-technical_outbox_event-created_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-08-pk_technical_outbox_event",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "25"
+    },
+    {
+      "id": "LEN-08-uq_technical_outbox_event_idempotency",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-08-ck_technical_outbox_event_version_positive",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "42"
+    },
+    {
+      "id": "LEN-08-ck_technical_outbox_event_payload_choice",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "LEN-08-ck_technical_outbox_event_status",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-08-ck_technical_outbox_event_attempt_count",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "39"
+    },
+    {
+      "id": "LEN-08-ck_technical_outbox_event_publication",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "37"
+    },
+    {
+      "id": "LEN-08-idx_technical_outbox_event_ready",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "32"
+    },
+    {
+      "id": "LEN-08-idx_technical_outbox_event_aggregate",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "36"
+    },
+    {
+      "id": "LEN-08-idx_technical_outbox_event_correlation",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-08-idx_technical_outbox_event_payload_jsonb",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "40"
+    },
+    {
+      "id": "GOV-08-technical_outbox_event",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Secret"
+    },
+    {
+      "id": "PK-08-technical_schema_migration",
+      "controle": "core_audit_event.technical_schema_migration : id uuid PK sans défaut",
+      "resultat": "PASS",
+      "details": "technical_schema_migration"
+    },
+    {
+      "id": "UTC-08-technical_schema_migration-applied_at",
+      "controle": "Type d'instant TIMESTAMPTZ",
+      "resultat": "PASS",
+      "details": "timestamptz"
+    },
+    {
+      "id": "LEN-08-pk_technical_schema_migration",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "LEN-08-uq_technical_schema_migration_version_success",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "45"
+    },
+    {
+      "id": "LEN-08-ck_technical_schema_migration_checksum",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "LEN-08-ck_technical_schema_migration_execution_time",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "44"
+    },
+    {
+      "id": "LEN-08-idx_technical_schema_migration_applied",
+      "controle": "Identifiant PostgreSQL <= 63 octets",
+      "resultat": "PASS",
+      "details": "38"
+    },
+    {
+      "id": "GOV-08-technical_schema_migration",
+      "controle": "Classification et rétention renseignées",
+      "resultat": "PASS",
+      "details": "Interne"
+    },
+    {
+      "id": "SEC-08-tenant_id",
+      "controle": "core_audit_event : absence tenant_id",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-08-RLS",
+      "controle": "core_audit_event : absence RLS",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-08-CREATE DATABASE",
+      "controle": "core_audit_event : absence CREATE DATABASE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-08-DROP TABLE",
+      "controle": "core_audit_event : absence DROP TABLE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-08-TRUNCATE",
+      "controle": "core_audit_event : absence TRUNCATE",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-08-DELETE DML",
+      "controle": "core_audit_event : absence DELETE DML",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-08-TIMESTAMP sans TZ",
+      "controle": "core_audit_event : absence TIMESTAMP sans TZ",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-08-Mot de passe littéral",
+      "controle": "core_audit_event : absence Mot de passe littéral",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "SEC-08-GRANT PUBLIC",
+      "controle": "core_audit_event : absence GRANT PUBLIC",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "XSCHEMA-08",
+      "controle": "core_audit_event : aucune cible REFERENCES hors schéma",
+      "resultat": "PASS",
+      "details": "['core_audit_event']"
+    },
+    {
+      "id": "ROLE-08",
+      "controle": "core_audit_event : rôles isolés et sans secret",
+      "resultat": "PASS",
+      "details": "core_obs_01"
+    },
+    {
+      "id": "PRIV-08-01",
+      "controle": "core_audit_event : aucun DELETE runtime",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT', 'audit_record'), ('SELECT, INSERT', 'audit_context'), ('SELECT, INSERT', 'audit_integrity_check'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-08-02",
+      "controle": "core_audit_event : runtime sans droit sur journal de migration",
+      "resultat": "PASS",
+      "details": "[('SELECT, INSERT', 'audit_record'), ('SELECT, INSERT', 'audit_context'), ('SELECT, INSERT', 'audit_integrity_check'), ('SELECT, INSERT, UPDATE', 'technical_outbox_event')]"
+    },
+    {
+      "id": "PRIV-08-03",
+      "controle": "core_audit_event : lecture par défaut limitée aux données Public/Interne",
+      "resultat": "PASS",
+      "details": "{'lecture': ['technical_schema_migration'], 'sensibles_sans_grant': ['audit_context', 'audit_integrity_check', 'audit_record', 'technical_outbox_event']}"
+    },
+    {
+      "id": "DOC-08",
+      "controle": "core_audit_event : dossier complet et statut PROPOSED",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001/08-core-audit-event/CORE-PHYSICAL-DESIGN-001.md"
+    },
+    {
+      "id": "TOT-001",
+      "controle": "30 entités/tables logiques",
+      "resultat": "PASS",
+      "details": "30"
+    },
+    {
+      "id": "TOT-002",
+      "controle": "16 tables techniques séparées",
+      "resultat": "PASS",
+      "details": "16"
+    },
+    {
+      "id": "TOT-003",
+      "controle": "46 tables physiques proposées au total",
+      "resultat": "PASS",
+      "details": "46"
+    },
+    {
+      "id": "TOT-004",
+      "controle": "FK toutes intra-schéma au niveau modèle",
+      "resultat": "PASS",
+      "details": "29"
+    },
+    {
+      "id": "UNIQ-001",
+      "controle": "Noms de contraintes/index uniques par schéma",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "AUD-001",
+      "controle": "AUDIT_RECORD.PK = id",
+      "resultat": "PASS",
+      "details": "['audit_event_code', 'event_version', 'source_service_code', 'source_system_code', 'actor_type', 'actor_reference', 'action_code', 'resource_type', 'resource_reference', 'result', 'reason_code', 'correlation_id', 'causation_id', 'event_data', 'occurred_at', 'recorded_at', 'integrity_hash']"
+    },
+    {
+      "id": "AUD-002",
+      "controle": "AUDIT_INTEGRITY_CHECK.audit_record_id nullable",
+      "resultat": "PASS",
+      "details": "nullable"
+    },
+    {
+      "id": "AUD-003",
+      "controle": "AUDIT_RECORD 1:N AUDIT_INTEGRITY_CHECK",
+      "resultat": "PASS",
+      "details": "[{'name': 'fk_audit_integrity_check_audit_record', 'columns': ['audit_record_id'], 'ref_table': 'audit_record', 'ref_columns': ['id'], 'note': ''}]"
+    },
+    {
+      "id": "AUD-004",
+      "controle": "Contrôle de scope enregistrement/lot",
+      "resultat": "PASS",
+      "details": "[{'name': 'ck_audit_integrity_check_scope', 'expression': \"(check_scope_type = 'RECORD' AND audit_record_id IS NOT NULL) OR (check_scope_type = 'BATCH' AND scope_reference IS NOT NULL)\", 'note': 'Structure 1:N conditionnelle GATE-A ; valeurs de scope proposées, RES-22 non fermé.'}]"
+    },
+    {
+      "id": "STAT-core_event_registry",
+      "controle": "Aucune auto-approbation du DDL",
+      "resultat": "PASS",
+      "details": "core_event_registry"
+    },
+    {
+      "id": "STAT-core_event_relay",
+      "controle": "Aucune auto-approbation du DDL",
+      "resultat": "PASS",
+      "details": "core_event_relay"
+    },
+    {
+      "id": "STAT-core_payment_connector",
+      "controle": "Aucune auto-approbation du DDL",
+      "resultat": "PASS",
+      "details": "core_payment_connector"
+    },
+    {
+      "id": "STAT-core_payment_webhook",
+      "controle": "Aucune auto-approbation du DDL",
+      "resultat": "PASS",
+      "details": "core_payment_webhook"
+    },
+    {
+      "id": "STAT-core_reference_data",
+      "controle": "Aucune auto-approbation du DDL",
+      "resultat": "PASS",
+      "details": "core_reference_data"
+    },
+    {
+      "id": "STAT-core_identifier_mapping",
+      "controle": "Aucune auto-approbation du DDL",
+      "resultat": "PASS",
+      "details": "core_identifier_mapping"
+    },
+    {
+      "id": "STAT-core_external_integration",
+      "controle": "Aucune auto-approbation du DDL",
+      "resultat": "PASS",
+      "details": "core_external_integration"
+    },
+    {
+      "id": "STAT-core_audit_event",
+      "controle": "Aucune auto-approbation du DDL",
+      "resultat": "PASS",
+      "details": "core_audit_event"
+    },
+    {
+      "id": "LEX-core_event_registry-01",
+      "controle": "Parenthèses équilibrées (analyse lexicale simple)",
+      "resultat": "PASS",
+      "details": "{'ouvrantes': 72, 'fermantes': 72}"
+    },
+    {
+      "id": "LEX-core_event_registry-02",
+      "controle": "Blocs dollar-quote équilibrés",
+      "resultat": "PASS",
+      "details": "4"
+    },
+    {
+      "id": "LEX-core_event_registry-03",
+      "controle": "Aucune instruction psql \\connect",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "LEX-core_event_relay-01",
+      "controle": "Parenthèses équilibrées (analyse lexicale simple)",
+      "resultat": "PASS",
+      "details": "{'ouvrantes': 58, 'fermantes': 58}"
+    },
+    {
+      "id": "LEX-core_event_relay-02",
+      "controle": "Blocs dollar-quote équilibrés",
+      "resultat": "PASS",
+      "details": "4"
+    },
+    {
+      "id": "LEX-core_event_relay-03",
+      "controle": "Aucune instruction psql \\connect",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "LEX-core_payment_connector-01",
+      "controle": "Parenthèses équilibrées (analyse lexicale simple)",
+      "resultat": "PASS",
+      "details": "{'ouvrantes': 72, 'fermantes': 72}"
+    },
+    {
+      "id": "LEX-core_payment_connector-02",
+      "controle": "Blocs dollar-quote équilibrés",
+      "resultat": "PASS",
+      "details": "4"
+    },
+    {
+      "id": "LEX-core_payment_connector-03",
+      "controle": "Aucune instruction psql \\connect",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "LEX-core_payment_webhook-01",
+      "controle": "Parenthèses équilibrées (analyse lexicale simple)",
+      "resultat": "PASS",
+      "details": "{'ouvrantes': 57, 'fermantes': 57}"
+    },
+    {
+      "id": "LEX-core_payment_webhook-02",
+      "controle": "Blocs dollar-quote équilibrés",
+      "resultat": "PASS",
+      "details": "2"
+    },
+    {
+      "id": "LEX-core_payment_webhook-03",
+      "controle": "Aucune instruction psql \\connect",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "LEX-core_reference_data-01",
+      "controle": "Parenthèses équilibrées (analyse lexicale simple)",
+      "resultat": "PASS",
+      "details": "{'ouvrantes': 97, 'fermantes': 97}"
+    },
+    {
+      "id": "LEX-core_reference_data-02",
+      "controle": "Blocs dollar-quote équilibrés",
+      "resultat": "PASS",
+      "details": "8"
+    },
+    {
+      "id": "LEX-core_reference_data-03",
+      "controle": "Aucune instruction psql \\connect",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "LEX-core_identifier_mapping-01",
+      "controle": "Parenthèses équilibrées (analyse lexicale simple)",
+      "resultat": "PASS",
+      "details": "{'ouvrantes': 65, 'fermantes': 65}"
+    },
+    {
+      "id": "LEX-core_identifier_mapping-02",
+      "controle": "Blocs dollar-quote équilibrés",
+      "resultat": "PASS",
+      "details": "6"
+    },
+    {
+      "id": "LEX-core_identifier_mapping-03",
+      "controle": "Aucune instruction psql \\connect",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "LEX-core_external_integration-01",
+      "controle": "Parenthèses équilibrées (analyse lexicale simple)",
+      "resultat": "PASS",
+      "details": "{'ouvrantes': 87, 'fermantes': 87}"
+    },
+    {
+      "id": "LEX-core_external_integration-02",
+      "controle": "Blocs dollar-quote équilibrés",
+      "resultat": "PASS",
+      "details": "4"
+    },
+    {
+      "id": "LEX-core_external_integration-03",
+      "controle": "Aucune instruction psql \\connect",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "LEX-core_audit_event-01",
+      "controle": "Parenthèses équilibrées (analyse lexicale simple)",
+      "resultat": "PASS",
+      "details": "{'ouvrantes': 72, 'fermantes': 72}"
+    },
+    {
+      "id": "LEX-core_audit_event-02",
+      "controle": "Blocs dollar-quote équilibrés",
+      "resultat": "PASS",
+      "details": "8"
+    },
+    {
+      "id": "LEX-core_audit_event-03",
+      "controle": "Aucune instruction psql \\connect",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "PARSE-core_event_registry",
+      "controle": "Syntaxe PostgreSQL analysée sans exécution",
+      "resultat": "PASS",
+      "details": "{'instructions': 57, 'parseur': 'pglast/libpg_query'}"
+    },
+    {
+      "id": "PARSE-core_event_relay",
+      "controle": "Syntaxe PostgreSQL analysée sans exécution",
+      "resultat": "PASS",
+      "details": "{'instructions': 50, 'parseur': 'pglast/libpg_query'}"
+    },
+    {
+      "id": "PARSE-core_payment_connector",
+      "controle": "Syntaxe PostgreSQL analysée sans exécution",
+      "resultat": "PASS",
+      "details": "{'instructions': 51, 'parseur': 'pglast/libpg_query'}"
+    },
+    {
+      "id": "PARSE-core_payment_webhook",
+      "controle": "Syntaxe PostgreSQL analysée sans exécution",
+      "resultat": "PASS",
+      "details": "{'instructions': 49, 'parseur': 'pglast/libpg_query'}"
+    },
+    {
+      "id": "PARSE-core_reference_data",
+      "controle": "Syntaxe PostgreSQL analysée sans exécution",
+      "resultat": "PASS",
+      "details": "{'instructions': 69, 'parseur': 'pglast/libpg_query'}"
+    },
+    {
+      "id": "PARSE-core_identifier_mapping",
+      "controle": "Syntaxe PostgreSQL analysée sans exécution",
+      "resultat": "PASS",
+      "details": "{'instructions': 57, 'parseur': 'pglast/libpg_query'}"
+    },
+    {
+      "id": "PARSE-core_external_integration",
+      "controle": "Syntaxe PostgreSQL analysée sans exécution",
+      "resultat": "PASS",
+      "details": "{'instructions': 61, 'parseur': 'pglast/libpg_query'}"
+    },
+    {
+      "id": "PARSE-core_audit_event",
+      "controle": "Syntaxe PostgreSQL analysée sans exécution",
+      "resultat": "PASS",
+      "details": "{'instructions': 66, 'parseur': 'pglast/libpg_query'}"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.schema_version.published.v1/1.0.0",
+  "title": "Version de schéma publiée",
+  "description": "Version de schéma publiée — contrat proposé.",
+  "allOf": [
+    {
+      "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/envelope.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "const": "event.schema_version.published.v1"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "schemaVersion": {
+          "const": "1.0.0"
+        }
+      },
+      "required": [
+        "eventType",
+        "eventVersion",
+        "schemaVersion"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "payload": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "payload"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payloads.schema.json#/$defs/EventSchemaVersion"
+          }
+        }
+      }
+    }
+  ],
+  "x-status": "PROPOSED",
+  "x-compatibility": "BACKWARD",
+  "x-producer": "CORE-EVT-01",
+  "x-consumers": [
+    "CORE-EVT-02",
+    "CORE-OBS-01"
+  ],
+  "x-partition-key": "payload.eventDefinitionId",
+  "x-idempotency-key": "eventSchemaVersionId + PUBLISHED",
+  "x-data-classification": "interne",
+  "x-stream": "core-mesh.event.schema_version.v1",
+  "x-payload-definition": "EventSchemaVersion",
+  "x-retry-thresholds": "TBD (RES-12)",
+  "x-max-payload-size": "TBD (RES-16)"
+}

@@ -1,0 +1,21 @@
+{
+  "eventId": "018f0f2e-7c1a-7f33-8a65-000000000f33",
+  "eventType": "reference.version.deprecated.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-MDM-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7f34-8a6c-000000000f34",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7ed9-87ef-000000000ed9:DEPRECATED",
+  "partitionKey": "018f0f2e-7c1a-7ed9-87ef-000000000ed9",
+  "dataClassification": "interne",
+  "payload": {
+    "referenceVersionId": "018f0f2e-7c1a-7ed9-87ef-000000000ed9",
+    "domainId": "018f0f2e-7c1a-7eda-87f6-000000000eda",
+    "versionNumber": 1,
+    "versionStatus": "DEPRECATED"
+  }
+}

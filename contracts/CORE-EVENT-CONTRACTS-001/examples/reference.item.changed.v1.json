@@ -1,0 +1,28 @@
+{
+  "eventId": "018f0f2e-7c1a-7ffb-8fdd-000000000ffb",
+  "eventType": "reference.item.changed.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-MDM-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7ffc-8fe4-000000000ffc",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7fa1-8d67-000000000fa1",
+  "partitionKey": "018f0f2e-7c1a-7fa3-8d75-000000000fa3",
+  "dataClassification": "interne",
+  "payload": {
+    "changeHistoryId": "018f0f2e-7c1a-7fa1-8d67-000000000fa1",
+    "domainId": "018f0f2e-7c1a-7fa2-8d6e-000000000fa2",
+    "referenceVersionId": "018f0f2e-7c1a-7fa3-8d75-000000000fa3",
+    "referenceItemId": "018f0f2e-7c1a-7fa4-8d7c-000000000fa4",
+    "itemCode": "example-itemcode",
+    "itemLabel": "example-itemlabel",
+    "attributes": {},
+    "status": "example-status",
+    "changeType": "example-changetype",
+    "changedBy": "example-changedby",
+    "changedAt": "2026-12-08T12:00:00Z"
+  }
+}

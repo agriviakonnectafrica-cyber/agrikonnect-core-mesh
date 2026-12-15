@@ -1,0 +1,15 @@
+{
+  "eventId": "018f0f2e-7c1a-7001-8001-000000000001",
+  "eventType": "payment.operation.requested.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-PAY-01",
+  "correlationId": "018f0f2e-7c1a-7002-8002-000000000002",
+  "causationId": null,
+  "idempotencyKey": "reference-example-001",
+  "partitionKey": "operation-example-001",
+  "dataClassification": "confidentiel",
+  "payloadReference": "https://objects.agrikonnect.invalid/example/payload-001"
+}

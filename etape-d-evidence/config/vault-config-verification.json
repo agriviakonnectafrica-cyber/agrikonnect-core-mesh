@@ -1,0 +1,8 @@
+{
+  "status": "VERIFIED",
+  "verified_at": "2026-12-08T18:15:53.984267Z",
+  "count": 81,
+  "source": "Vault KV v2",
+  "production_values_arbitrated": false,
+  "note": "Valeurs approuvées pour TEST_ETAPE_D uniquement ; aucune valeur de production n'est arbitrée."
+}

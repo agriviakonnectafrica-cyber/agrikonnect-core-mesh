@@ -1,0 +1,23 @@
+{
+  "eventId": "018f0f2e-7c1a-7957-8161-000000000957",
+  "eventType": "payment.provider_interaction.recorded.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-PAY-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7958-8168-000000000958",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-78fd-8eeb-0000000008fd",
+  "partitionKey": "018f0f2e-7c1a-78fe-8ef2-0000000008fe",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "interactionId": "018f0f2e-7c1a-78fd-8eeb-0000000008fd",
+    "providerOperationId": "018f0f2e-7c1a-78fe-8ef2-0000000008fe",
+    "interactionNumber": 1,
+    "interactionType": "example-interactiontype",
+    "interactionStatus": "example-interactionstatus",
+    "startedAt": "2026-12-08T12:00:00Z"
+  }
+}

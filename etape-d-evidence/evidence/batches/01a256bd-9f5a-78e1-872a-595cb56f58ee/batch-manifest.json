@@ -1,0 +1,71 @@
+{
+  "formatVersion": 1,
+  "domain": "AGRIKONNECT_CORE_AUDIT_BATCH_HMAC_SHA256_V1",
+  "canonicalization": "AGRIKONNECT-AUDIT-JCS-1",
+  "batchId": "01a256bd-9f5a-78e1-872a-595cb56f58ee",
+  "periodStart": "2026-12-08T14:00:00.000000Z",
+  "periodEnd": "2026-12-08T15:00:00.000000Z",
+  "createdAt": "2026-12-08T17:39:57.412800Z",
+  "previousBatchId": "01a256bd-9ef5-7722-8e92-4464a07db20c",
+  "previousBatchRootHmac": "0l4D11nR_K7o4a8p8csasDs4F7SVdJLhMZ17v4B6DLo",
+  "chains": [
+    {
+      "partition": "CORE-BOUNDARY",
+      "fromSequence": 3,
+      "toSequence": 3,
+      "previousHmac": "W86NsjbyGNP5etydgXivT_J7I_dDOXhfmVHRqS0y2Bk",
+      "lastHmac": "cHCiBFK_WzhDoSO1M_Io_vZ-44X8JMtpKSe75HwEvSw",
+      "recordCount": 1,
+      "keyVersions": [
+        1
+      ],
+      "recordIndexSha256": "ca3c09064011f48e48ec1af7f26dd24d367ad66de9189be1744c7ba92f289f9f"
+    },
+    {
+      "partition": "CORE-CONCURRENT",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "partition": "CORE-EMPTY-PARTITION",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "partition": "CORE-MDM-01",
+      "fromSequence": 7,
+      "toSequence": 7,
+      "previousHmac": "ms1DsomA33JN21aoShbVkhh65oMuv-7ig0QzWfYQ1oE",
+      "lastHmac": "Er8ilkzC0FaQMrhEfDHfFLVgDU7Dp8oiqzpq1N2h80k",
+      "recordCount": 1,
+      "keyVersions": [
+        2
+      ],
+      "recordIndexSha256": "af06fa50508c0820aaf77c8a2afb7350ce5878d5627e134b87aec717e630a284"
+    },
+    {
+      "partition": "CORE-ROTATION",
+      "fromSequence": 1,
+      "toSequence": 2,
+      "previousHmac": null,
+      "lastHmac": "UvUNbl-huhAAoAiYVNUq5GLZm6yIJonTLSct8K8hJCs",
+      "recordCount": 2,
+      "keyVersions": [
+        2,
+        3
+      ],
+      "recordIndexSha256": "4a6b005395f4eef7dd005de3f136a54f6f2d593ffbbb4e09f17be53ea22afe39"
+    }
+  ],
+  "recordCountTotal": 4
+}

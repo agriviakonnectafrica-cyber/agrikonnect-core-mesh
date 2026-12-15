@@ -1,0 +1,20 @@
+{
+  "status": "TESTED",
+  "captured_at": "2026-12-08T18:15:54.527301Z",
+  "postgresql": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "flyway": "ERROR: Invalid flag: -version",
+  "vault": "Vault v1.18.3 (7ae4eca5403bf574f142cd8f987b8d83bafcd1de), built 2024-12-16T14:00:53Z",
+  "redis": "Redis server v=8.0.2 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=b843bbd074c0e1da",
+  "database_port": 55432,
+  "databases": {
+    "AGRIKONNECT_DB_01": {
+      "schemas": 5
+    },
+    "AGRIKONNECT_DB_02": {
+      "schemas": 3
+    }
+  },
+  "tables_including_flyway_journals": 72,
+  "schema_roles": 32,
+  "limitations": "Hôte unique de test, clusters temporaires isolés, données synthétiques ; aucune production."
+}

@@ -1,0 +1,23 @@
+{
+  "eventId": "018f0f2e-7c1a-763b-8b9d-00000000163b",
+  "eventType": "integration.error.recorded.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-INT-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-763c-8ba4-00000000163c",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-75e1-8927-0000000015e1",
+  "partitionKey": "018f0f2e-7c1a-75e2-892e-0000000015e2",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "integrationErrorId": "018f0f2e-7c1a-75e1-8927-0000000015e1",
+    "integrationExecutionId": "018f0f2e-7c1a-75e2-892e-0000000015e2",
+    "errorCode": "example-errorcode",
+    "errorCategory": "example-errorcategory",
+    "retryable": true,
+    "occurredAt": "2026-12-08T12:00:00Z"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "eventId": "018f0f2e-7c1a-7e6b-84ed-000000000e6b",
+  "eventType": "reference.version.validated.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-MDM-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7e6c-84f4-000000000e6c",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7e11-8277-000000000e11:VALIDATED",
+  "partitionKey": "018f0f2e-7c1a-7e11-8277-000000000e11",
+  "dataClassification": "interne",
+  "payload": {
+    "referenceVersionId": "018f0f2e-7c1a-7e11-8277-000000000e11",
+    "domainId": "018f0f2e-7c1a-7e12-827e-000000000e12",
+    "versionNumber": 1,
+    "versionStatus": "VALIDATED"
+  }
+}

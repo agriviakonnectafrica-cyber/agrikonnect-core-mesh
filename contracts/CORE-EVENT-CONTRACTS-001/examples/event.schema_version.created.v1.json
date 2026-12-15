@@ -1,0 +1,22 @@
+{
+  "eventId": "018f0f2e-7c1a-7123-87f5-000000000123",
+  "eventType": "event.schema_version.created.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-EVT-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7124-87fc-000000000124",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-70c9-857f-0000000000c9:CREATED",
+  "partitionKey": "018f0f2e-7c1a-70ca-8586-0000000000ca",
+  "dataClassification": "interne",
+  "payload": {
+    "eventSchemaVersionId": "018f0f2e-7c1a-70c9-857f-0000000000c9",
+    "eventDefinitionId": "018f0f2e-7c1a-70ca-8586-0000000000ca",
+    "version": "example-version",
+    "schemaFormat": "JSON_SCHEMA",
+    "versionStatus": "DRAFT"
+  }
+}

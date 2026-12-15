@@ -1,0 +1,4852 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: AGRIKONNECT CORE-MESH — CORE-INT-01 Communication API (addendum CORE-API-CONTRACTS-ADD-COM-01)
+  version: 0.1.0-proposal
+  description: 'Push, appels audio seuls, messagerie et pièces jointes, statuts 24 h, profil de communication, SMS, synchronisation
+    hors ligne et intégration inter-blocs V1..V10, implantés NATIVEMENT dans CORE-INT-01 (aucune passerelle vers un service
+    externe).
+
+
+    Statut PROPOSED : aucun endpoint n''est implémenté ni déployé. Le temps réel (/realtime) est décrit dans `x-realtime`
+    (WebSocket, hors périmètre OpenAPI).'
+  x-status: PROPOSED
+  x-gate: Revue architecte de l'addendum puis ouverture du Lot 8
+  x-service-code: CORE-INT-01
+  x-component: COMP-05
+  x-logical-database: core_communication
+  x-physical-database: AGRIKONNECT_DB_02
+  x-identity: 'Identité humaine en V1 (Supabase Auth) : JWT V1 validé par IdentityContextPort, cache par empreinte SHA-256,
+    503 IDENTITY_UNAVAILABLE en panne. Aucune authentification parallèle.'
+  x-sensitive-data-policy: Aucun secret en clair. Jetons Push en écriture seule ; numéros masqués en lecture ; secrets LiveKit/Twilio/FCM/APNs/stockage
+    lus dans Vault KV v2.
+  x-supersedes: CORE-COM-CONTRACT-PROPOSAL-001 (surface d'intégration reprise et réconciliée, § 4 de l'addendum).
+servers:
+- url: /
+  description: Serveur relatif ; routage APISIX vers CORE-INT-01.
+security:
+- v1UserJwt: []
+tags:
+- name: Santé
+- name: Session
+- name: Push
+- name: Notifications
+- name: Messagerie
+- name: Hors ligne
+- name: Appels audio
+- name: Statuts 24 h
+- name: Profil de communication
+- name: SMS
+- name: Webhooks
+- name: Intégration V1-V10
+paths:
+  /api/v1/health:
+    get:
+      operationId: getHealth
+      summary: État du module de communication
+      description: État du module de communication.
+      tags:
+      - Santé
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Health'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+  /api/v1/me:
+    get:
+      operationId: getCommSession
+      summary: Session de communication (IdentityContext + permissions)
+      description: 'Écho de l''IdentityContext résolu (jeton V1 validé) et des permissions de communication. Aucune donnée
+        d''identité n''est stockée hors de l''annuaire de communication. Isolation : ressource d''une autre organisation =
+        404.'
+      tags:
+      - Session
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CommSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+  /api/v1/me/push-devices:
+    get:
+      operationId: listPushDevices
+      summary: Lister mes appareils Push
+      description: Lister mes appareils Push.
+      tags:
+      - Push
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/PushDevice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+    post:
+      operationId: registerPushDevice
+      summary: Enregistrer un appareil Push (FCM, APNs, VoIP)
+      description: Enregistrer un appareil Push (FCM, APNs, VoIP).
+      tags:
+      - Push
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterPushDevice'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/PushDevice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+  /api/v1/me/push-devices/{id}:
+    delete:
+      operationId: removePushDevice
+      summary: Retirer un appareil Push
+      description: Retirer un appareil Push.
+      tags:
+      - Push
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - name: id
+        in: path
+        required: true
+        schema: &id004
+          type: string
+          minLength: 10
+          maxLength: 60
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/PushDevice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+  /api/v1/notifications:
+    get:
+      operationId: listNotifications
+      summary: Lister mes notifications
+      description: 'Lister mes notifications. Permission requise : `notifications.read`.'
+      tags:
+      - Notifications
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: unread
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - 'true'
+          - 'false'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Notification'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: notifications.read
+      x-idempotency: aucune
+  /api/v1/notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      summary: Tout marquer comme lu
+      description: 'Tout marquer comme lu. Permission requise : `notifications.write`.'
+      tags:
+      - Notifications
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: notifications.write
+      x-idempotency: aucune
+  /api/v1/notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      summary: Marquer une notification comme lue
+      description: 'Marquer une notification comme lue. Permission requise : `notifications.write`.'
+      tags:
+      - Notifications
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 5
+          maxLength: 60
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Notification'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: notifications.write
+      x-idempotency: aucune
+  /api/v1/notifications/preferences:
+    get:
+      operationId: getNotificationPreferences
+      summary: Lire mes préférences granulaires
+      description: 'Lire mes préférences granulaires. Permission requise : `notifications.read`.'
+      tags:
+      - Notifications
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/NotificationPreference'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: notifications.read
+      x-idempotency: aucune
+    put:
+      operationId: setNotificationPreferences
+      summary: Enregistrer mes préférences granulaires
+      description: 'Enregistrer mes préférences granulaires. Permission requise : `notifications.write`.'
+      tags:
+      - Notifications
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPreferencesUpdate'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/NotificationPreference'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: notifications.write
+      x-idempotency: aucune
+  /api/v1/notifications/register-token:
+    post:
+      operationId: registerFcmToken
+      summary: Enregistrer un jeton FCM (forme historique)
+      description: Enregistrer un jeton FCM (forme historique).
+      tags:
+      - Push
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterFcmToken'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/PushDevice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+  /api/v1/notifications/send-test:
+    post:
+      operationId: sendTestNotification
+      summary: Envoyer une notification de test à mes appareils
+      description: Envoyer une notification de test à mes appareils.
+      tags:
+      - Push
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendTestNotification'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/PushDispatchSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+  /api/v1/messaging/blocks:
+    get:
+      operationId: listBlocks
+      summary: Lister les personnes que j'ai bloquées
+      description: 'Lister les personnes que j''ai bloquées. Permission requise : `messages.read`.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Block'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.read
+      x-idempotency: aucune
+    post:
+      operationId: blockUser
+      summary: Bloquer une personne
+      description: 'Bloquer une personne. Permission requise : `messages.write`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlockUser'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema: &id001
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Block'
+        '200':
+          description: 'Rejeu idempotent : ressource existante renvoyée.'
+          content:
+            application/json:
+              schema: *id001
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: aucune
+  /api/v1/messaging/blocks/{userId}:
+    delete:
+      operationId: unblockUser
+      summary: Débloquer une personne
+      description: 'Débloquer une personne. Permission requise : `messages.write`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 60
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Block'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: aucune
+  /api/v1/messaging/conversations:
+    post:
+      operationId: startConversation
+      summary: Ouvrir une discussion directe ou de groupe
+      description: 'Ouvrir une discussion directe ou de groupe. Permission requise : `messages.write`. Isolation : ressource
+        d''une autre organisation = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartConversation'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema: &id002
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Conversation'
+        '200':
+          description: 'Rejeu idempotent : ressource existante renvoyée.'
+          content:
+            application/json:
+              schema: *id002
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: Idempotency-Key facultative
+    get:
+      operationId: listConversations
+      summary: Lister mes conversations
+      description: 'Lister mes conversations. Permission requise : `messages.read`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.read
+      x-idempotency: aucune
+  /api/v1/messaging/contacts:
+    get:
+      operationId: listContacts
+      summary: Annuaire des contacts joignables
+      description: 'Annuaire des contacts joignables. Permission requise : `messages.read`. Isolation : ressource d''une autre
+        organisation = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.read
+      x-idempotency: aucune
+  /api/v1/messaging/groups:
+    post:
+      operationId: createGroup
+      summary: Créer un groupe
+      description: 'Créer un groupe. Permission requise : `messages.write`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGroup'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema: &id003
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Conversation'
+        '200':
+          description: 'Rejeu idempotent : ressource existante renvoyée.'
+          content:
+            application/json:
+              schema: *id003
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: Idempotency-Key facultative
+  /api/v1/messaging/conversations/{id}/members:
+    post:
+      operationId: addGroupMember
+      summary: Ajouter une organisation à un groupe
+      description: 'Ajouter une organisation à un groupe. Permission requise : `messages.write`. Isolation : ressource d''une
+        autre organisation = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddGroupMember'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: aucune
+  /api/v1/messaging/conversations/{id}/members/{orgId}:
+    delete:
+      operationId: removeGroupMember
+      summary: Retirer une organisation d'un groupe
+      description: 'Retirer une organisation d''un groupe. Permission requise : `messages.write`. Isolation : ressource d''une
+        autre organisation = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 60
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: aucune
+  /api/v1/messaging/attachments/upload-url:
+    post:
+      operationId: prepareAttachmentUpload
+      summary: Préparer le dépôt d'une pièce jointe (photo, note vocale, document ; jamais de vidéo)
+      description: 'Préparer le dépôt d''une pièce jointe (photo, note vocale, document ; jamais de vidéo). Permission requise
+        : `messages.write`. Isolation : ressource d''une autre organisation = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachmentUploadRequest'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/UploadTarget'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: aucune
+  /api/v1/messaging/sync:
+    post:
+      operationId: syncMessages
+      summary: Synchronisation différentielle des fils (lecture en POST)
+      description: 'Synchronisation différentielle des fils (lecture en POST). Permission requise : `messages.read`. Isolation
+        : ressource d''une autre organisation = 404.'
+      tags:
+      - Hors ligne
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeltaSyncRequest'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/SyncResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.read
+      x-idempotency: aucune
+  /api/v1/messaging/conversations/{id}/peers:
+    get:
+      operationId: getConversationPeers
+      summary: Participants d'une conversation
+      description: 'Participants d''une conversation. Permission requise : `messages.read`. Isolation : ressource d''une autre
+        organisation = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.read
+      x-idempotency: aucune
+  /api/v1/messaging/conversations/{id}/messages:
+    get:
+      operationId: listMessages
+      summary: Lire un fil (pagination par curseur)
+      description: 'Lire un fil (pagination par curseur). Permission requise : `messages.read`. Isolation : ressource d''une
+        autre organisation = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      - name: before
+        in: query
+        required: false
+        schema: &id010
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.read
+      x-idempotency: aucune
+    post:
+      operationId: postMessage
+      summary: Envoyer un message (rejeu idempotent par localTempId)
+      description: 'Envoyer un message (rejeu idempotent par localTempId). Permission requise : `messages.write`. Isolation
+        : ressource d''une autre organisation = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostMessage'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: aucune
+  /api/v1/messaging/conversations/{id}/archive:
+    post:
+      operationId: archiveConversation
+      summary: Archiver une conversation
+      description: 'Archiver une conversation. Permission requise : `messages.write`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: aucune
+  /api/v1/messaging/conversations/{id}/block:
+    post:
+      operationId: blockConversation
+      summary: Bloquer une conversation (modération)
+      description: 'Bloquer une conversation (modération). Permission requise : `messages.moderate`. Isolation : ressource
+        d''une autre organisation = 404.'
+      tags:
+      - Messagerie
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlockConversation'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.moderate
+      x-idempotency: aucune
+  /api/v1/calls/config:
+    get:
+      operationId: getCallConfig
+      summary: Configuration des appels (audio seul)
+      description: 'Configuration des appels (audio seul). Permission requise : `calls.join`. Isolation : ressource d''une
+        autre organisation = 404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CallConfig'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: calls.join
+      x-idempotency: aucune
+  /api/v1/calls:
+    get:
+      operationId: listCalls
+      summary: Mes appels en cours
+      description: 'Mes appels en cours. Permission requise : `calls.join`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/CallSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: calls.join
+      x-idempotency: aucune
+    post:
+      operationId: startCall
+      summary: Lancer un appel audio (sonnerie)
+      description: 'Lancer un appel audio (sonnerie). Permission requise : `calls.start`. Isolation : ressource d''une autre
+        organisation = 404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartCall'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CallSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: calls.start
+      x-idempotency: Idempotency-Key facultative
+  /api/v1/calls/eligible:
+    get:
+      operationId: listEligibleInvitees
+      summary: Personnes invitables dans une conversation
+      description: 'Personnes invitables dans une conversation. Permission requise : `calls.start`. Isolation : ressource
+        d''une autre organisation = 404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: conversationId
+        in: query
+        required: true
+        schema: &id005
+          type: string
+          minLength: 10
+          maxLength: 60
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: calls.start
+      x-idempotency: aucune
+  /api/v1/calls/history:
+    get:
+      operationId: getCallHistory
+      summary: Historique des appels d'une conversation
+      description: 'Historique des appels d''une conversation. Permission requise : `messages.read`. Isolation : ressource
+        d''une autre organisation = 404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: conversationId
+        in: query
+        required: true
+        schema: *id005
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/CallSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.read
+      x-idempotency: aucune
+  /api/v1/calls/{id}:
+    get:
+      operationId: getCall
+      summary: Lire un appel
+      description: 'Lire un appel. Permission requise : `calls.join`. Isolation : ressource d''une autre organisation = 404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CallSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: calls.join
+      x-idempotency: aucune
+  /api/v1/calls/{id}/accept:
+    post:
+      operationId: acceptCall
+      summary: Accepter un appel
+      description: 'Accepter un appel. Permission requise : `calls.join`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CallSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: calls.join
+      x-idempotency: aucune
+  /api/v1/calls/{id}/decline:
+    post:
+      operationId: declineCall
+      summary: Refuser un appel
+      description: 'Refuser un appel. Permission requise : `calls.join`. Isolation : ressource d''une autre organisation =
+        404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CallSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: calls.join
+      x-idempotency: aucune
+  /api/v1/calls/{id}/cancel:
+    post:
+      operationId: cancelCall
+      summary: Annuler un appel sortant
+      description: 'Annuler un appel sortant. Permission requise : `calls.join`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CallSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: calls.join
+      x-idempotency: aucune
+  /api/v1/calls/{id}/leave:
+    post:
+      operationId: leaveCall
+      summary: Quitter un appel
+      description: 'Quitter un appel. Permission requise : `calls.join`. Isolation : ressource d''une autre organisation =
+        404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CallSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: calls.join
+      x-idempotency: aucune
+  /api/v1/calls/{id}/end:
+    post:
+      operationId: endCall
+      summary: Terminer un appel
+      description: 'Terminer un appel. Permission requise : `calls.join`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CallSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: calls.join
+      x-idempotency: aucune
+  /api/v1/calls/{id}/token:
+    post:
+      operationId: issueCallToken
+      summary: Délivrer un jeton LiveKit AUDIO SEUL
+      description: 'Délivrer un jeton LiveKit AUDIO SEUL. Permission requise : `calls.join`. Isolation : ressource d''une
+        autre organisation = 404.'
+      tags:
+      - Appels audio
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CallToken'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: calls.join
+      x-idempotency: aucune
+  /api/v1/statuses:
+    get:
+      operationId: listStatuses
+      summary: Fil des statuts non expirés de mes contacts
+      description: 'Fil des statuts non expirés de mes contacts. Permission requise : `messages.read`. Isolation : ressource
+        d''une autre organisation = 404.'
+      tags:
+      - Statuts 24 h
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Status'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.read
+      x-idempotency: aucune
+    post:
+      operationId: publishStatus
+      summary: Publier un statut (expire à + 24 h)
+      description: 'Publier un statut (expire à + 24 h). Permission requise : `messages.write`. Isolation : ressource d''une
+        autre organisation = 404.'
+      tags:
+      - Statuts 24 h
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishStatus'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema: &id006
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Status'
+        '200':
+          description: 'Rejeu idempotent : ressource existante renvoyée.'
+          content:
+            application/json:
+              schema: *id006
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: Idempotency-Key facultative
+  /api/v1/statuses/media/upload-url:
+    post:
+      operationId: prepareStatusMediaUpload
+      summary: Préparer le dépôt d'un média de statut (image ou audio)
+      description: 'Préparer le dépôt d''un média de statut (image ou audio). Permission requise : `messages.write`. Isolation
+        : ressource d''une autre organisation = 404.'
+      tags:
+      - Statuts 24 h
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaUploadRequest'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/UploadTarget'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: aucune
+  /api/v1/statuses/{id}/view:
+    post:
+      operationId: markStatusViewed
+      summary: Marquer un statut comme vu (idempotent)
+      description: 'Marquer un statut comme vu (idempotent). Permission requise : `messages.read`. Isolation : ressource d''une
+        autre organisation = 404.'
+      tags:
+      - Statuts 24 h
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: &id007
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.read
+      x-idempotency: aucune
+  /api/v1/statuses/{id}/viewers:
+    get:
+      operationId: listStatusViewers
+      summary: Spectateurs de mon statut
+      description: 'Spectateurs de mon statut. Permission requise : `messages.write`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - Statuts 24 h
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id007
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: aucune
+  /api/v1/statuses/{id}:
+    delete:
+      operationId: deleteStatus
+      summary: Supprimer mon statut
+      description: 'Supprimer mon statut. Permission requise : `messages.write`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - Statuts 24 h
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id007
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: messages.write
+      x-idempotency: aucune
+  /api/v1/comm-profile:
+    get:
+      operationId: getCommProfile
+      summary: Lire mon profil de communication
+      description: 'Lire mon profil de communication. Isolation : ressource d''une autre organisation = 404.'
+      tags:
+      - Profil de communication
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CommProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+    put:
+      operationId: updateCommProfile
+      summary: Modifier mon profil (nom, avatar, humeur, confidentialité, heures silencieuses)
+      description: 'Modifier mon profil (nom, avatar, humeur, confidentialité, heures silencieuses). Isolation : ressource
+        d''une autre organisation = 404.'
+      tags:
+      - Profil de communication
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommProfileUpdate'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CommProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+  /api/v1/comm-profile/avatar/upload-url:
+    post:
+      operationId: prepareAvatarUpload
+      summary: Préparer le dépôt de mon avatar
+      description: 'Préparer le dépôt de mon avatar. Isolation : ressource d''une autre organisation = 404.'
+      tags:
+      - Profil de communication
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaUploadRequest'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/UploadTarget'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+  /api/v1/sms/consent:
+    get:
+      operationId: listSmsConsents
+      summary: Lire mes consentements SMS
+      description: 'Lire mes consentements SMS. Permission requise : `sms.consent`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - SMS
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: sms.consent
+      x-idempotency: aucune
+    post:
+      operationId: grantSmsConsent
+      summary: Donner mon consentement SMS (opt-in explicite)
+      description: 'Donner mon consentement SMS (opt-in explicite). Permission requise : `sms.consent`. Isolation : ressource
+        d''une autre organisation = 404.'
+      tags:
+      - SMS
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmsConsentRequest'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/SmsConsent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: sms.consent
+      x-idempotency: aucune
+    delete:
+      operationId: withdrawSmsConsent
+      summary: Retirer mon consentement SMS
+      description: 'Retirer mon consentement SMS. Permission requise : `sms.consent`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - SMS
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmsConsentRequest'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/SmsConsent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: sms.consent
+      x-idempotency: aucune
+  /api/v1/sms/settings:
+    get:
+      operationId: getSmsSettings
+      summary: Réglages SMS publics (expéditeur, heures silencieuses, plafonds)
+      description: 'Réglages SMS publics (expéditeur, heures silencieuses, plafonds). Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - SMS
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+  /api/v1/sms/messages:
+    get:
+      operationId: listSmsMessages
+      summary: Journal des SMS de l'organisation
+      description: 'Journal des SMS de l''organisation. Permission requise : `sms.read`. Isolation : ressource d''une autre
+        organisation = 404.'
+      tags:
+      - SMS
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: userId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 60
+      - name: status
+        in: query
+        required: false
+        schema: &id013
+          type: string
+          enum:
+          - QUEUED_LOCALLY
+          - QUEUED
+          - SENT
+          - DELIVERED
+          - UNDELIVERED
+          - FAILED
+          - UNKNOWN
+      - name: batchId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 60
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/SmsMessage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: sms.read
+      x-idempotency: aucune
+  /api/v1/sms/messages/{id}:
+    get:
+      operationId: getSmsMessage
+      summary: Lire un SMS et son statut de remise
+      description: 'Lire un SMS et son statut de remise. Permission requise : `sms.read`. Isolation : ressource d''une autre
+        organisation = 404.'
+      tags:
+      - SMS
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      - name: id
+        in: path
+        required: true
+        schema: *id004
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/SmsMessage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: sms.read
+      x-idempotency: aucune
+  /api/v1/sms/batches:
+    get:
+      operationId: listSmsBatches
+      summary: Bilans des envois groupés
+      description: 'Bilans des envois groupés. Permission requise : `sms.read`. Isolation : ressource d''une autre organisation
+        = 404.'
+      tags:
+      - SMS
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: sms.read
+      x-idempotency: aucune
+  /api/v1/sms/test-send:
+    post:
+      operationId: testSendSms
+      summary: Envoi SMS de test (garde-fous appliqués)
+      description: 'Envoi SMS de test (garde-fous appliqués). Permission requise : `sms.send`. Isolation : ressource d''une
+        autre organisation = 404.'
+      tags:
+      - SMS
+      security:
+      - v1UserJwt: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/OrganizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmsTestSend'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/SmsTestSendResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-permission: sms.send
+      x-idempotency: aucune
+  /api/v1/webhooks/twilio/status:
+    post:
+      operationId: receiveTwilioStatus
+      summary: Rappel de statut de remise Twilio (signé)
+      description: Rappel de statut de remise Twilio (signé).
+      tags:
+      - Webhooks
+      security:
+      - twilioSignature: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwilioStatusCallback'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TwilioStatusCallback'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/WebhookAck'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+  /api/v1/webhooks/livekit:
+    post:
+      operationId: receiveLiveKitEvent
+      summary: Événement LiveKit (fin de salle, participants) signé
+      description: Événement LiveKit (fin de salle, participants) signé.
+      tags:
+      - Webhooks
+      security:
+      - livekitWebhook: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      requestBody:
+        required: true
+        content:
+          application/webhook+json:
+            schema:
+              $ref: '#/components/schemas/LiveKitWebhookEvent'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/WebhookAck'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: aucune
+  /api/v1/integration/conversations:
+    post:
+      operationId: integrationOpenConversation
+      summary: Ouvrir (ou retrouver) la conversation d'un sujet métier
+      description: Ouvrir (ou retrouver) la conversation d'un sujet métier. Jeton de service Keycloak (client credentials)
+        porteur de la portée et des revendications `agk_bloc` / `agk_version` (V1..V10). Un jeton de service n'ouvre aucune
+        route utilisateur.
+      tags:
+      - Intégration V1-V10
+      security:
+      - oauth2:
+        - comm.integration.conversations
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationConversationRequest'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema: &id008
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/IntegrationConversationResult'
+        '200':
+          description: 'Rejeu idempotent : ressource existante renvoyée.'
+          content:
+            application/json:
+              schema: *id008
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: Idempotency-Key obligatoire
+  /api/v1/integration/notifications:
+    post:
+      operationId: integrationNotify
+      summary: Notifier N personnes (in-app, push, SMS)
+      description: Notifier N personnes (in-app, push, SMS). Jeton de service Keycloak (client credentials) porteur de la
+        portée et des revendications `agk_bloc` / `agk_version` (V1..V10). Un jeton de service n'ouvre aucune route utilisateur.
+      tags:
+      - Intégration V1-V10
+      security:
+      - oauth2:
+        - comm.integration.notifications
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationNotificationRequest'
+      responses:
+        '201':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/IntegrationNotificationResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: Idempotency-Key obligatoire
+  /api/v1/integration/sms:
+    post:
+      operationId: integrationSendSms
+      summary: Acheminer un SMS (alerte ou vérification du téléphone)
+      description: Acheminer un SMS (alerte ou vérification du téléphone). Jeton de service Keycloak (client credentials)
+        porteur de la portée et des revendications `agk_bloc` / `agk_version` (V1..V10). Un jeton de service n'ouvre aucune
+        route utilisateur.
+      tags:
+      - Intégration V1-V10
+      security:
+      - oauth2:
+        - comm.integration.sms
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationSmsRequest'
+      responses:
+        '202':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/IntegrationSmsResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: Idempotency-Key obligatoire
+  /api/v1/integration/directory:
+    post:
+      operationId: integrationSyncDirectory
+      summary: Projeter l'annuaire V1 (portée réservée à V1)
+      description: Projeter l'annuaire V1 (portée réservée à V1). Jeton de service Keycloak (client credentials) porteur de
+        la portée et des revendications `agk_bloc` / `agk_version` (V1..V10). Un jeton de service n'ouvre aucune route utilisateur.
+      tags:
+      - Intégration V1-V10
+      security:
+      - oauth2:
+        - comm.integration.directory
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationDirectoryRequest'
+      responses:
+        '200':
+          description: Succès (enveloppe CDC A.5).
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/IntegrationDirectoryResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+      x-lot: Lot 8 — CORE-INT-01
+      x-idempotency: Idempotency-Key obligatoire
+components:
+  securitySchemes:
+    v1UserJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Jeton d'accès V1 (Supabase Auth) relayé tel quel ; validé par IdentityContextPort (signature, expiration,
+        révocation).
+    oauth2:
+      type: oauth2
+      description: Jeton de service Keycloak (client credentials), court, porteur de agk_bloc et agk_version.
+      flows:
+        clientCredentials:
+          tokenUrl: https://keycloak.agrikonnect.invalid/realms/agrikonnect/protocol/openid-connect/token
+          scopes:
+            comm.integration.conversations: Ouvrir des conversations de sujet métier (V1..V10).
+            comm.integration.notifications: Notifier des personnes (V1..V10).
+            comm.integration.sms: Acheminer des SMS (V1..V10).
+            comm.integration.directory: Projeter l'annuaire de communication (V1 uniquement).
+    twilioSignature:
+      type: apiKey
+      in: header
+      name: X-Twilio-Signature
+      description: Signature HMAC-SHA1 Twilio vérifiée avec le jeton d'authentification lu dans Vault.
+    livekitWebhook:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: JWT signé par LiveKit (clé et secret API lus dans Vault).
+  parameters:
+    OrganizationId:
+      name: X-Organization-Id
+      in: header
+      required: false
+      description: Organisation active (contexte V1). CORE-MESH vérifie l'adhésion dans son annuaire ; sinon 404.
+      schema: &id009
+        type: string
+        minLength: 1
+        maxLength: 128
+    IdempotencyKeyOptional:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: 'Facultatif : rejoue la réponse d''une création déjà traitée (réseau mobile instable).'
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 255
+    IdempotencyKeyRequired:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: 'Obligatoire sur l''intégration inter-blocs : même clé = même effet, réponse rejouée.'
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 255
+    CorrelationHeader:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Corrélation de bout en bout (propagée dans les événements comm.*).
+      schema: *id007
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit100:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    BadRequest:
+      description: Requête invalide (validation).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Unauthorized:
+      description: Identité absente ou invalide.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Forbidden:
+      description: Permission ou portée insuffisante.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: Ressource absente ou hors de l'organisation active (isolation).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Conflict:
+      description: Conflit d'état ou d'idempotence.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    PayloadTooLarge:
+      description: Corps trop volumineux.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    UnprocessableEntity:
+      description: Règle métier non satisfaite.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    TooManyRequests:
+      description: Limite de débit atteinte.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    ServiceUnavailable:
+      description: Dépendance indisponible (IDENTITY_UNAVAILABLE, fournisseur…).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+  schemas:
+    UuidV7:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+      description: UUIDv7 canonique en minuscules, généré par CORE-MESH.
+    Uuid:
+      type: string
+      format: uuid
+      description: UUID (identifiant de personne V1 / Supabase Auth).
+    Timestamp:
+      type: string
+      format: date-time
+      description: Instant RFC 3339 en UTC.
+    OrganizationRef:
+      type: string
+      minLength: 1
+      maxLength: 128
+      description: Identifiant logique d'organisation V1 (sans clé étrangère).
+    SuccessEnvelope:
+      type: object
+      properties:
+        success:
+          const: true
+        message:
+          type: string
+        data: {}
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+              minimum: 1
+            limit:
+              type: integer
+              minimum: 1
+            total:
+              type: integer
+              minimum: 0
+            totalPages:
+              type: integer
+              minimum: 0
+            hasMore:
+              type: boolean
+            nextCursor:
+              type:
+              - string
+              - 'null'
+            count:
+              type: integer
+              minimum: 0
+      required:
+      - success
+      - data
+    ErrorDetail:
+      type: object
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+    ErrorEnvelope:
+      type: object
+      properties:
+        success:
+          const: false
+        message:
+          type: string
+        code:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+        requestId:
+          type: string
+      required:
+      - success
+      - message
+    RegisterPushDevice:
+      type: object
+      properties:
+        provider:
+          type: string
+          enum:
+          - FCM
+          - APNS
+          - APNS_VOIP
+        token:
+          type: string
+          minLength: 32
+          maxLength: 4096
+          writeOnly: true
+          description: 'Jeton FCM/APNs : écrit seulement, jamais renvoyé ni journalisé (seule l''empreinte SHA-256 et les
+            6 derniers caractères le sont).'
+        installationId:
+          type: string
+          minLength: 8
+          maxLength: 128
+          pattern: ^[A-Za-z0-9._:-]+$
+        appVersion:
+          type: string
+          maxLength: 40
+        locale:
+          type: string
+          enum:
+          - fr
+          - en
+      required:
+      - provider
+      - token
+      - installationId
+      additionalProperties: false
+    RegisterFcmToken:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 32
+          maxLength: 4096
+          writeOnly: true
+        platform:
+          type: string
+          enum:
+          - android
+          - ios
+        installationId:
+          type: string
+          minLength: 8
+          maxLength: 128
+          pattern: ^[A-Za-z0-9._:-]+$
+        appVersion:
+          type: string
+          maxLength: 40
+        locale:
+          type: string
+          enum:
+          - fr
+          - en
+      required:
+      - token
+      - platform
+      additionalProperties: false
+      deprecated: true
+      description: Forme historique (FCM seul). Conservée pour les clients Mobile existants ; préférer POST /me/push-devices.
+    SendTestNotification:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body:
+          type: string
+          minLength: 1
+          maxLength: 500
+        data:
+          type: object
+          maxProperties: 20
+          propertyNames:
+            minLength: 1
+            maxLength: 64
+            not:
+              pattern: ^(from|notification|message_type|collapse_key)$|^(google|gcm)
+          additionalProperties:
+            type:
+            - string
+            - number
+            - boolean
+            maxLength: 1000
+        userId: *id007
+      additionalProperties: false
+    NotificationPreferencesUpdate:
+      type: object
+      properties:
+        preferences:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                minLength: 2
+                maxLength: 80
+              channel: &id012
+                type: string
+                enum:
+                - IN_APP
+                - EMAIL
+                - PUSH
+                - SMS
+              enabled:
+                type: boolean
+            required:
+            - type
+            - channel
+            - enabled
+            additionalProperties: false
+          minItems: 1
+          maxItems: 100
+      required:
+      - preferences
+      additionalProperties: false
+    BlockUser:
+      type: object
+      properties:
+        userId: *id007
+      required:
+      - userId
+      additionalProperties: false
+    StartConversation:
+      type: object
+      properties:
+        subjectType:
+          type: string
+          enum:
+          - DIRECT
+          - GROUP
+        subjectId:
+          type: string
+          minLength: 10
+          maxLength: 80
+        participantOrgIds:
+          type: array
+          items:
+            type: string
+            minLength: 10
+            maxLength: 60
+          maxItems: 5
+          default: []
+        targetUserId: *id007
+        firstMessage:
+          type: string
+          maxLength: 3000
+      required:
+      - subjectType
+      - subjectId
+      description: 'Discussion directe (y compris entre indépendants sans organisation via targetUserId) ou groupe. Règle
+        : participantOrgIds non vide OU targetUserId présent.'
+      anyOf:
+      - required:
+        - targetUserId
+      - properties:
+          participantOrgIds:
+            minItems: 1
+        required:
+        - participantOrgIds
+    CreateGroup:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 300
+        participantOrgIds:
+          type: array
+          items:
+            type: string
+            minLength: 10
+            maxLength: 60
+          minItems: 1
+          maxItems: 30
+      required:
+      - name
+      - participantOrgIds
+    AddGroupMember:
+      type: object
+      properties:
+        organizationId:
+          type: string
+          minLength: 10
+          maxLength: 60
+      required:
+      - organizationId
+    AttachmentUploadRequest:
+      type: object
+      properties:
+        filename:
+          type: string
+          minLength: 1
+          maxLength: 200
+        mimeType:
+          type: string
+          minLength: 3
+          maxLength: 120
+          description: Type MIME déclaré ; tout type video/* est refusé (pièces jointes sans vidéo).
+        sizeBytes:
+          type: integer
+          minimum: 1
+        kind:
+          type: string
+          enum:
+          - IMAGE
+          - AUDIO
+          - DOCUMENT
+        conversationId:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - mimeType
+      - sizeBytes
+      additionalProperties: false
+    DeltaSyncRequest:
+      type: object
+      properties:
+        lastPulledAt:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Horodatage serveur (ms) du dernier tirage ; 0 = premier tirage.
+        roomIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          maxItems: 200
+    PostMessage:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 3000
+        attachments:
+          type: array
+          items:
+            type: string
+            maxLength: 500
+          maxItems: 5
+          default: []
+        localTempId:
+          type: string
+          minLength: 20
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
+          description: 'Identifiant local du client hors ligne : un renvoi avec la même valeur rejoue le message existant
+            (aucun doublon).'
+      required:
+      - body
+    BlockConversation:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 500
+      required:
+      - reason
+    StartCall:
+      type: object
+      properties:
+        conversationId:
+          type: string
+          minLength: 10
+          maxLength: 60
+        inviteeUserIds:
+          type: array
+          items: *id007
+          minItems: 1
+          maxItems: 49
+      required:
+      - conversationId
+      - inviteeUserIds
+      additionalProperties: false
+    MediaUploadRequest:
+      type: object
+      properties:
+        mimeType:
+          type: string
+          minLength: 3
+          maxLength: 120
+        sizeBytes:
+          type: integer
+          minimum: 1
+      required:
+      - mimeType
+      - sizeBytes
+      additionalProperties: false
+    PublishStatus:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - TEXT
+          - IMAGE
+          - AUDIO
+        text:
+          type: string
+          maxLength: 1400
+          description: Texte (700 caractères après normalisation).
+        backgroundColor:
+          type: string
+          pattern: ^#[0-9A-Fa-f]{6}$
+        font:
+          type: string
+          enum:
+          - SANS
+          - SERIF
+          - MONO
+          - MANUSCRITE
+        mediaKey:
+          type: string
+          maxLength: 500
+        mediaMimeType:
+          type: string
+          maxLength: 120
+          description: image/* ou audio/* ; video/* refusé.
+        durationMs:
+          type: integer
+          minimum: 1
+          maximum: 60000
+        caption:
+          type: string
+          maxLength: 600
+          description: Légende (300 caractères après normalisation).
+        privacy:
+          type: string
+          enum:
+          - ALL_CONTACTS
+          - SELECTED
+        audienceOrgIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          maxItems: 256
+        localTempId:
+          type: string
+          minLength: 20
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
+      required:
+      - kind
+      additionalProperties: false
+    CommProfileUpdate:
+      type: object
+      properties:
+        displayName:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+        avatarKey:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+        mood:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+        visibility:
+          type: object
+          properties:
+            lastSeen:
+              type: string
+              enum:
+              - EVERYONE
+              - CONTACTS
+              - NOBODY
+            readReceipts:
+              type: boolean
+            statusPrivacy:
+              type: string
+              enum:
+              - ALL_CONTACTS
+              - SELECTED
+            statusAudienceOrgIds:
+              type: array
+              items:
+                type: string
+                minLength: 1
+                maxLength: 60
+              maxItems: 256
+          additionalProperties: false
+        quietHours:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+            start:
+              type: string
+              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+            end:
+              type: string
+              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+            timezone:
+              type: string
+              minLength: 3
+              maxLength: 64
+          additionalProperties: false
+      additionalProperties: false
+    SmsConsentRequest:
+      type: object
+      properties:
+        purpose:
+          type: string
+          minLength: 1
+          maxLength: 40
+        noticeVersion:
+          type: string
+          minLength: 1
+          maxLength: 80
+    SmsTestSend:
+      type: object
+      properties:
+        phone:
+          type: string
+          pattern: ^\+[1-9]\d{6,14}$
+        body:
+          type: string
+          minLength: 1
+          maxLength: 480
+        purpose:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required:
+      - phone
+      - body
+    TwilioStatusCallback:
+      type: object
+      properties:
+        MessageSid:
+          type: string
+          minLength: 1
+          maxLength: 64
+        MessageStatus:
+          type: string
+          minLength: 1
+          maxLength: 40
+        ErrorCode:
+          type:
+          - string
+          - integer
+        ErrorMessage:
+          type: string
+      required:
+      - MessageSid
+      - MessageStatus
+      description: Rappel de statut Twilio (form-urlencoded ou JSON) ; authentifié par X-Twilio-Signature.
+    LiveKitWebhookEvent:
+      type: object
+      properties:
+        event:
+          type: string
+          examples:
+          - room_finished
+          - participant_joined
+          - participant_left
+        id:
+          type: string
+        room:
+          type: object
+        participant:
+          type: object
+      required:
+      - event
+      description: Événement LiveKit signé (JWT en en-tête Authorization, vérifié par WebhookReceiver).
+    IntegrationConversationRequest:
+      type: object
+      properties:
+        subjectType:
+          type: string
+          pattern: ^V(10|[1-9])\.[A-Z][A-Z0-9_]{1,39}$
+          description: 'Sujet préfixé par la version propriétaire : V1.COOPERATIVE, V2.ORDER, V7.SHIPMENT…'
+        subjectId: *id009
+        participantOrgIds:
+          type: array
+          items: *id009
+          minItems: 1
+          maxItems: 20
+          uniqueItems: true
+        initiatorUserId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - subjectType
+      - subjectId
+      - participantOrgIds
+      additionalProperties: false
+      description: 'Ouverture idempotente : un même (subjectType, subjectId) ouvre UNE seule conversation. Au moins deux parties
+        distinctes (organisations, ou une organisation et l''initiateur).'
+    IntegrationNotificationRequest:
+      type: object
+      properties:
+        userIds:
+          type: array
+          items: *id007
+          minItems: 1
+          maxItems: 1000
+          uniqueItems: true
+        type:
+          type: string
+          pattern: ^[A-Za-z][A-Za-z0-9_]*([.:][A-Za-z0-9_]+)*$
+          maxLength: 80
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        body:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+        channels:
+          type: array
+          items: &id014
+            type: string
+            enum:
+            - IN_APP
+            - PUSH
+            - SMS
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+          default:
+          - IN_APP
+        link:
+          type:
+          - string
+          - 'null'
+          maxLength: 200
+          pattern: ^/(?!/)[A-Za-z0-9/_?=&.-]*$
+        organizationIds:
+          type: array
+          items: *id009
+          maxItems: 20
+        payload:
+          type:
+          - object
+          - 'null'
+          maxProperties: 20
+          additionalProperties:
+            type:
+            - string
+            - number
+            - boolean
+            - 'null'
+        push:
+          type:
+          - object
+          - 'null'
+          properties:
+            genre:
+              type: string
+              enum:
+              - NOTIFICATION
+              - APPEL_ENTRANT
+              - APPEL_TERMINE
+            ttlSecondes:
+              type: integer
+              minimum: 0
+              maximum: 2419200
+            collapseId:
+              type: string
+              minLength: 1
+              maxLength: 64
+          additionalProperties: false
+        dedupeKey:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 200
+      required:
+      - userIds
+      - type
+      - title
+      - channels
+      additionalProperties: false
+      description: Notification vers N personnes (in-app, push, SMS). L'e-mail reste en V1. Les préférences, heures silencieuses
+        et le consentement SMS sont appliqués par CORE-MESH.
+    IntegrationSmsRequest:
+      type: object
+      properties:
+        userId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        phone:
+          type:
+          - string
+          - 'null'
+          pattern: ^\+[1-9]\d{6,14}$
+        text:
+          type: string
+          minLength: 1
+          maxLength: 480
+        purpose:
+          type: string
+          enum:
+          - ALERT
+          - OTP
+          - GENERIC
+          default: GENERIC
+        organizationIds:
+          type: array
+          items: *id009
+          maxItems: 20
+      required:
+      - text
+      additionalProperties: false
+      description: SMS vers une personne de l'annuaire (userId) ; un numéro explicite n'est admis que pour purpose=OTP (vérification
+        du téléphone, jamais journalisé en clair).
+      anyOf:
+      - required:
+        - userId
+        properties:
+          userId: *id007
+      - required:
+        - phone
+        - purpose
+        properties:
+          phone:
+            type: string
+            pattern: ^\+[1-9]\d{6,14}$
+          purpose:
+            const: OTP
+    DirectoryOrganization:
+      type: object
+      properties:
+        id: *id009
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        type:
+          type: string
+          maxLength: 60
+        slug:
+          type: string
+          maxLength: 120
+        countryCode:
+          type:
+          - string
+          - 'null'
+          minLength: 2
+          maxLength: 2
+          pattern: ^[A-Za-z]{2}$
+        province:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        publicProfile:
+          type: boolean
+        active:
+          type: boolean
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+          - DELETED
+      required:
+      - id
+      - name
+      additionalProperties: false
+    DirectoryMembership:
+      type: object
+      properties:
+        organizationId: *id009
+        roles:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          maxItems: 30
+          default: []
+        permissions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          maxItems: 30
+      required:
+      - organizationId
+      additionalProperties: false
+    DirectoryUser:
+      type: object
+      properties:
+        id: *id007
+        firstName:
+          type:
+          - string
+          - 'null'
+          maxLength: 100
+        lastName:
+          type:
+          - string
+          - 'null'
+          maxLength: 100
+        phone:
+          type:
+          - string
+          - 'null'
+          pattern: ^\+[1-9]\d{6,14}$
+        phoneVerified:
+          type: boolean
+        emailVerified:
+          type: boolean
+        locale:
+          type: string
+          minLength: 2
+          maxLength: 10
+        countryCode:
+          type:
+          - string
+          - 'null'
+          minLength: 2
+          maxLength: 2
+        avatarUrl:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+          format: uri
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+          - DELETED
+        memberships:
+          type: array
+          items:
+            $ref: '#/components/schemas/DirectoryMembership'
+          maxItems: 50
+          default: []
+      required:
+      - id
+      additionalProperties: false
+      description: 'Fiche minimale : jamais d''e-mail.'
+    IntegrationDirectoryRequest:
+      type: object
+      properties:
+        full:
+          type: boolean
+          default: false
+          description: true = instantané complet (les absents passent inactifs).
+        organizations:
+          type: array
+          items:
+            $ref: '#/components/schemas/DirectoryOrganization'
+          maxItems: 500
+          default: []
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/DirectoryUser'
+          maxItems: 500
+          default: []
+      additionalProperties: false
+      description: Projection idempotente de l'annuaire V1. Au moins une fiche.
+      anyOf:
+      - properties:
+          organizations:
+            minItems: 1
+        required:
+        - organizations
+      - properties:
+          users:
+            minItems: 1
+        required:
+        - users
+    Health:
+      type: object
+      properties:
+        status:
+          const: ok
+        module:
+          type: string
+        version:
+          type: string
+        uptime:
+          type: integer
+          minimum: 0
+        timestamp: *id010
+      required:
+      - status
+    CommSession:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            id: *id007
+            firstName:
+              type: string
+            lastName:
+              type: string
+            locale:
+              type: string
+            organizations:
+              type: array
+              items:
+                type: object
+          required:
+          - id
+        activeOrganizationId:
+          type:
+          - string
+          - 'null'
+        permissions:
+          type: array
+          items:
+            type: string
+      required:
+      - user
+      - permissions
+    PushDevice:
+      type: object
+      properties:
+        id: &id011
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+        provider:
+          type: string
+          enum:
+          - FCM
+          - APNS
+          - APNS_VOIP
+        platform:
+          type: string
+          enum:
+          - ANDROID
+          - IOS
+        tokenSuffix:
+          type: string
+          maxLength: 6
+          description: 6 derniers caractères seulement ; le jeton n'est jamais renvoyé.
+        installationId:
+          type: string
+        appVersion:
+          type:
+          - string
+          - 'null'
+        lastSeenAt: *id010
+        createdAt: *id010
+      required:
+      - id
+      - provider
+      - installationId
+    Notification:
+      type: object
+      properties:
+        id: *id011
+        type:
+          type: string
+        title:
+          type: string
+        body:
+          type:
+          - string
+          - 'null'
+        channel: *id012
+        payload:
+          type:
+          - object
+          - 'null'
+        readAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        createdAt: *id010
+      required:
+      - id
+      - type
+      - title
+      - createdAt
+    NotificationPreference:
+      type: object
+      properties:
+        type:
+          type: string
+        channel: *id012
+        enabled:
+          type: boolean
+      required:
+      - type
+      - channel
+      - enabled
+    PushDispatchSummary:
+      type: object
+      properties:
+        sent:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          minimum: 0
+        revoked:
+          type: integer
+          minimum: 0
+        skipped:
+          type: integer
+          minimum: 0
+    Block:
+      type: object
+      properties:
+        userId: *id007
+        createdAt: *id010
+        replayed:
+          type: boolean
+      required:
+      - userId
+    Conversation:
+      type: object
+      properties:
+        id: *id011
+        subjectType:
+          type: string
+        subjectId:
+          type: string
+        participantOrgIds:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum:
+          - OPEN
+          - ARCHIVED
+          - BLOCKED
+        createdAt: *id010
+        updatedAt: *id010
+        partial:
+          type: boolean
+        reused:
+          type: boolean
+      required:
+      - id
+      - subjectType
+      - status
+    Message:
+      type: object
+      properties:
+        id: *id011
+        conversationId: *id011
+        senderId: *id007
+        senderOrgId:
+          type:
+          - string
+          - 'null'
+        body:
+          type: string
+        attachments:
+          type: array
+          items:
+            type: string
+        readBy:
+          type: array
+          items: *id007
+        localTempId:
+          type:
+          - string
+          - 'null'
+        replayed:
+          type: boolean
+        createdAt: *id010
+      required:
+      - id
+      - conversationId
+      - body
+      - createdAt
+      description: Le client hors ligne rapproche son message local par localTempId (D-COM-03).
+    UploadTarget:
+      type: object
+      properties:
+        uploadUrl:
+          type: string
+          format: uri
+        key:
+          type: string
+        expiresInSeconds:
+          type: integer
+          minimum: 1
+        headers:
+          type: object
+      required:
+      - uploadUrl
+      - key
+      description: URL présignée de dépôt (stockage objet) ; les credentials viennent de Vault.
+    SyncResult:
+      type: object
+      properties:
+        created:
+          type: array
+          items:
+            type: object
+        updated:
+          type: array
+          items:
+            type: object
+        deleted:
+          type: array
+          items:
+            type: string
+        serverTimestamp:
+          type: integer
+          minimum: 0
+        hasMore:
+          type: boolean
+      required:
+      - created
+      - updated
+      - deleted
+      - serverTimestamp
+      - hasMore
+    CallSession:
+      type: object
+      properties:
+        id: *id011
+        conversationId: *id011
+        kind:
+          type: string
+          enum:
+          - DIRECT
+          - GROUP
+        media:
+          const: AUDIO
+        status:
+          type: string
+          enum:
+          - RINGING
+          - ACTIVE
+          - ENDED
+          - CANCELLED
+          - DECLINED
+          - MISSED
+        ringExpiresAt: *id010
+        startedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        endedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        participants:
+          type: array
+          items:
+            type: object
+      required:
+      - id
+      - conversationId
+      - kind
+      - status
+    CallToken:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          description: URL du serveur LiveKit.
+        token:
+          type: string
+          readOnly: true
+          description: 'JWT LiveKit de courte durée, propre au participant : canPublishSources = [microphone] uniquement (ni
+            caméra, ni partage d''écran), canPublishData = false.'
+        expiresInSeconds:
+          type: integer
+          minimum: 1
+        audioOnly:
+          const: true
+      required:
+      - url
+      - token
+      - expiresInSeconds
+      - audioOnly
+    CallConfig:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        audioOnly:
+          const: true
+    Status:
+      type: object
+      properties:
+        id: *id011
+        kind:
+          type: string
+          enum:
+          - TEXT
+          - IMAGE
+          - AUDIO
+        privacy:
+          type: string
+          enum:
+          - ALL_CONTACTS
+          - SELECTED
+        createdAt: *id010
+        expiresAt: *id010
+        replayed:
+          type: boolean
+      required:
+      - id
+      - kind
+      - createdAt
+      - expiresAt
+      description: expiresAt = createdAt + 24 h, garanti par une contrainte CHECK en base.
+    CommProfile:
+      type: object
+      properties:
+        userId: *id007
+        displayName:
+          type:
+          - string
+          - 'null'
+        avatarUrl:
+          type:
+          - string
+          - 'null'
+        mood:
+          type:
+          - string
+          - 'null'
+        visibility:
+          type: object
+          properties:
+            lastSeen:
+              type: string
+              enum:
+              - EVERYONE
+              - CONTACTS
+              - NOBODY
+            readReceipts:
+              type: boolean
+        quietHours:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+            start:
+              type:
+              - string
+              - 'null'
+            end:
+              type:
+              - string
+              - 'null'
+            timezone:
+              type:
+              - string
+              - 'null'
+        push:
+          type: object
+        sms:
+          type: object
+      required:
+      - userId
+      description: Profil de communication, distinct de l'identité légale V1 ; agrège l'état Push et SMS.
+    SmsConsent:
+      type: object
+      properties:
+        purpose:
+          type: string
+        status:
+          type: string
+          enum:
+          - GRANTED
+          - WITHDRAWN
+        grantedAt: *id010
+        withdrawnAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - purpose
+      - status
+    SmsMessage:
+      type: object
+      properties:
+        id: *id011
+        status: *id013
+        purpose:
+          type: string
+        segments:
+          type: integer
+          minimum: 1
+        phoneMasked:
+          type: string
+        createdAt: *id010
+      required:
+      - id
+      - status
+      description: Le numéro est masqué en lecture (ex. +2438******78).
+    SmsTestSendResult:
+      type: object
+      properties:
+        sent:
+          type: boolean
+        skipReason:
+          type:
+          - string
+          - 'null'
+        deliveryConfirmed:
+          type: boolean
+      required:
+      - sent
+    WebhookAck:
+      type: object
+      properties:
+        applied:
+          type: boolean
+        status:
+          type: string
+        reason:
+          type: string
+    IntegrationConversationResult:
+      type: object
+      properties:
+        id: *id011
+        conversationId: *id011
+        created:
+          type: boolean
+      required:
+      - conversationId
+      - created
+      description: id et conversationId portent la même valeur (compatibilité de l'adaptateur V1).
+    IntegrationNotificationResult:
+      type: object
+      properties:
+        created:
+          type: integer
+          minimum: 0
+        accepted:
+          type: array
+          items:
+            type: object
+            properties:
+              userId: *id007
+              channel: *id014
+              notificationId: *id011
+            required:
+            - userId
+            - channel
+      required:
+      - created
+    IntegrationSmsResult:
+      type: object
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+        sent:
+          type: boolean
+        skipReason:
+          type:
+          - string
+          - 'null'
+      required:
+      - sent
+    IntegrationDirectoryResult:
+      type: object
+      properties:
+        imported:
+          type: object
+          properties:
+            organizations:
+              type: integer
+              minimum: 0
+            users:
+              type: integer
+              minimum: 0
+            memberships:
+              type: integer
+              minimum: 0
+      required:
+      - imported
+x-status: PROPOSED
+x-realtime:
+  transport: 'WebSocket (Socket.IO) — passerelle NestJS @WebSocketGateway({ namespace: ''/realtime'' })'
+  adapter: Redis (Pub/Sub ou Streams, selon ARB-2) pour le multi-instance
+  handshake: Même garde d'identité que HTTP (JWT V1) ; revalidation aux actions sensibles ; déconnexion sur identity.session_revoked
+  rooms:
+  - user:<userId>
+  - org:<organizationId>
+  serverEvents:
+  - notification:new
+  - conversation:new
+  - conversation:blocked
+  - message:new
+  - message:read
+  - call:incoming
+  - status:published
+  - status:viewed
+  - presence:last_seen
+  sendGuard: 'Aucune écriture en base depuis le socket : toute écriture passe par l''API REST validée (sendGuard).'
+x-events-consumed:
+- identity.session_revoked
+- identity.access_changed
+- membership.roles_changed

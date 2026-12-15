@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/envelope.schema.json",
+  "title": "AGRIKONNECT CORE-MESH — Enveloppe standard d'événement v1",
+  "description": "PROPOSITION. Enveloppe commune ; payload ou payloadReference, jamais les deux. Aucun tenantId.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Identité UUIDv7 de l'occurrence."
+    },
+    "eventType": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.v[1-9][0-9]*$",
+      "description": "domain.entity.action.v1"
+    },
+    "eventVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Version majeure cohérente avec le suffixe eventType."
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$",
+      "description": "Version exacte du schéma dans le registre ; format SemVer proposé, RES-15."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant métier RFC 3339 en UTC."
+    },
+    "emittedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant d'émission par le producteur, RFC 3339 en UTC."
+    },
+    "producerService": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Code du service producteur."
+    },
+    "producerInstance": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Instance facultative, sans donnée sensible."
+    },
+    "correlationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "causationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "description": "Clé de déduplication consommateur, stable en cas de rejeu."
+    },
+    "partitionKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "description": "Clé d'ordre local et de partition ; aucun ordre global n'est revendiqué."
+    },
+    "dataClassification": {
+      "type": "string",
+      "enum": [
+        "public",
+        "interne",
+        "confidentiel",
+        "secret"
+      ]
+    },
+    "traceparent": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$",
+      "description": "Contexte W3C Trace Context facultatif."
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Payload inline minimisé ; présence mutuellement exclusive avec payloadReference."
+    },
+    "payloadReference": {
+      "type": "string",
+      "format": "uri-reference",
+      "minLength": 1,
+      "description": "Référence vers un stockage protégé ; mode à arbitrer RES-16."
+    }
+  },
+  "required": [
+    "eventId",
+    "eventType",
+    "eventVersion",
+    "schemaVersion",
+    "occurredAt",
+    "emittedAt",
+    "producerService",
+    "correlationId",
+    "idempotencyKey",
+    "partitionKey",
+    "dataClassification"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "payload"
+      ],
+      "not": {
+        "required": [
+          "payloadReference"
+        ]
+      }
+    },
+    {
+      "required": [
+        "payloadReference"
+      ],
+      "not": {
+        "required": [
+          "payload"
+        ]
+      }
+    }
+  ],
+  "x-status": "PROPOSED",
+  "x-compatibility": "BACKWARD",
+  "x-tenant-id": false,
+  "x-delivery": "at-least-once ; idempotence consommateur ; aucun exactly-once de bout en bout"
+}

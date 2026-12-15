@@ -1,0 +1,21 @@
+{
+  "eventId": "018f0f2e-7c1a-718b-8acd-00000000118b",
+  "eventType": "identifier.mapping.rejected.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-MDM-02",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-718c-8ad4-00000000118c",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7131-8857-000000001131:REJECTED",
+  "partitionKey": "018f0f2e-7c1a-7132-885e-000000001132",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "validationId": "018f0f2e-7c1a-7131-8857-000000001131",
+    "mappingId": "018f0f2e-7c1a-7132-885e-000000001132",
+    "validationType": "example-validationtype",
+    "validationStatus": "REJECTED"
+  }
+}

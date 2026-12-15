@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.operation.requested.v1/1.0.0",
+  "title": "Opération de paiement demandée",
+  "description": "Opération de paiement demandée — contrat proposé.",
+  "allOf": [
+    {
+      "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/envelope.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "const": "payment.operation.requested.v1"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "schemaVersion": {
+          "const": "1.0.0"
+        }
+      },
+      "required": [
+        "eventType",
+        "eventVersion",
+        "schemaVersion"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "payload": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "payload"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payloads.schema.json#/$defs/PaymentOperation"
+          }
+        }
+      }
+    }
+  ],
+  "x-status": "PROPOSED",
+  "x-compatibility": "BACKWARD",
+  "x-producer": "CORE-PAY-01",
+  "x-consumers": [
+    "CORE-PAY-02",
+    "CORE-OBS-01"
+  ],
+  "x-partition-key": "payload.operationId",
+  "x-idempotency-key": "operationId + REQUESTED",
+  "x-data-classification": "confidentiel",
+  "x-stream": "core-mesh.payment.operation.v1",
+  "x-payload-definition": "PaymentOperation",
+  "x-retry-thresholds": "TBD (RES-12)",
+  "x-max-payload-size": "TBD (RES-16)"
+}

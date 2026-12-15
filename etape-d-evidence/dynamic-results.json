@@ -1,0 +1,647 @@
+{
+  "reference": "dynamic-results.json",
+  "started_at": "2026-12-08T17:43:35.146048Z",
+  "updated_at": "2026-12-08T18:13:58.107107Z",
+  "counts": {
+    "PASS": 33
+  },
+  "results": [
+    {
+      "id": "D-API-01",
+      "status": "PASS",
+      "summary": "Réponse 201 rejouable puis conflit logique 409",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.902108Z",
+      "details": {
+        "replay_status": 201,
+        "conflict_409": true
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-APP-01",
+      "status": "PASS",
+      "summary": "Append-only : INSERT oui, UPDATE/DELETE non",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.781145Z",
+      "details": {
+        "runtime": [
+          "42501",
+          "42501"
+        ],
+        "trigger": "55000"
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-APP-02",
+      "status": "PASS",
+      "summary": "Contenu publié refusé, transition DEPRECATED autorisée",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.794082Z",
+      "details": {
+        "event_schema_version": "01a256c0-f46b-7450-8e67-f772ecde7e91"
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-AUD-01",
+      "status": "PASS",
+      "summary": "RECORD avec FK, HMAC et chaîne vérifiés",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T18:13:58.107048Z",
+      "details": {
+        "scope": "RECORD",
+        "res22_case": "AUD-T12 PASS",
+        "hmac_chain": "AUD-T12 et vérification indépendante"
+      },
+      "evidence": [
+        "evidence/res22-results.json"
+      ]
+    },
+    {
+      "id": "D-AUD-02",
+      "status": "PASS",
+      "summary": "BATCH sans enregistrement créé et accepté",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T18:13:58.107066Z",
+      "details": {
+        "scope": "BATCH",
+        "audit_record_id": null,
+        "res22_case": "AUD-T13 PASS"
+      },
+      "evidence": [
+        "evidence/res22-results.json"
+      ]
+    },
+    {
+      "id": "D-AUD-03",
+      "status": "PASS",
+      "summary": "BATCH avec enregistrement rejeté par contrainte",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T18:13:58.107082Z",
+      "details": {
+        "constraint": "ck_audit_integrity_check_scope_strict",
+        "sqlstate": "23514",
+        "res22_case": "AUD-T14 PASS"
+      },
+      "evidence": [
+        "evidence/res22-results.json"
+      ]
+    },
+    {
+      "id": "D-AUD-04",
+      "status": "PASS",
+      "summary": "Protocole RES-22 complet : 30/30 cas dynamiques PASS",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T18:13:58.105335Z",
+      "details": {
+        "res22_counts": {
+          "PASS": 30
+        },
+        "pitr": "PASS",
+        "performance": "PASS",
+        "independent_verification": "PASS"
+      },
+      "evidence": [
+        "evidence/res22-results.json",
+        "logs/res22-core-run.log"
+      ]
+    },
+    {
+      "id": "D-BAK-01",
+      "status": "PASS",
+      "summary": "Restauration logique isolée de chaque base et privilèges vérifiés",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T18:13:58.105413Z",
+      "details": {
+        "fingerprints": {
+          "DB_01": "IDENTICAL",
+          "DB_02": "IDENTICAL"
+        },
+        "rto_seconds": 0.854,
+        "rpo_conservative_seconds": {
+          "DB_01": 0.106,
+          "DB_02": 0.165
+        },
+        "dumps": {
+          "DB_01": {
+            "file": "evidence/backup-restore/dumps/AGRIKONNECT_DB_01.dump",
+            "size_bytes": 254671,
+            "sha256": "03071e8e01ac3df5cfef6252228ef1aa40d642d70022a9564a42d627579d1052",
+            "duration_seconds": 0.094,
+            "finished_at": "2026-12-08T17:45:21.594872Z",
+            "restore_seconds": 0.343
+          },
+          "DB_02": {
+            "file": "evidence/backup-restore/dumps/AGRIKONNECT_DB_02.dump",
+            "size_bytes": 128550,
+            "sha256": "011b19a8f7875679c57d3021655be61b200dd431b7ffec7e24791e5513be7ca2",
+            "duration_seconds": 0.068,
+            "finished_at": "2026-12-08T17:45:21.663172Z",
+            "restore_seconds": 0.262
+          }
+        },
+        "cross_schema_fk": {
+          "DB_01": 0,
+          "DB_02": 0
+        }
+      },
+      "evidence": [
+        "evidence/backup-restore/restore-verification.json",
+        "logs/backup-restore-backup.log",
+        "logs/backup-restore-restore.log",
+        "logs/backup-restore-verify.log"
+      ]
+    },
+    {
+      "id": "D-BAK-02",
+      "status": "PASS",
+      "summary": "PITR UTC des deux bases, marqueurs et rapprochement RES-22",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T18:13:58.106824Z",
+      "details": {
+        "target": "2026-12-08T17:46:12.437334Z",
+        "rpo_seconds": 1.119,
+        "rto_seconds": 0.226,
+        "pre": {
+          "DB_01": 1,
+          "DB_02": 1
+        },
+        "post": {
+          "DB_01": 0,
+          "DB_02": 0
+        },
+        "replay_timestamps": {
+          "DB_01": "2026-12-08T17:46:11.336836Z",
+          "DB_02": "2026-12-08T17:46:11.336836Z"
+        },
+        "integrity_checks": 23,
+        "independent_anchor": "PASS"
+      },
+      "evidence": [
+        "evidence/pitr/pitr-verification.json",
+        "logs/pitr-prepare.log",
+        "logs/pitr-run.log"
+      ]
+    },
+    {
+      "id": "D-DDL-01",
+      "status": "PASS",
+      "summary": "2 bases et 8 schémas 5/3 créés",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.173235Z",
+      "details": {
+        "databases": [
+          "AGRIKONNECT_DB_01",
+          "AGRIKONNECT_DB_02"
+        ],
+        "schemas": {
+          "core_audit_event": 9,
+          "core_reference_data": 10,
+          "core_identifier_mapping": 9,
+          "core_payment_connector": 9,
+          "core_payment_webhook": 8,
+          "core_event_registry": 9,
+          "core_event_relay": 8,
+          "core_external_integration": 10
+        },
+        "tables": 72,
+        "dont_flyway": 8,
+        "baseline_addenda": 64
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-DDL-02",
+      "status": "PASS",
+      "summary": "PK/FK/UNIQUE/CHECK/dates positifs et négatifs",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.351189Z",
+      "details": {
+        "positive": 10,
+        "negative": 12,
+        "fk_catalog": 31,
+        "baseline_fk": 29,
+        "approved_addendum_fk": 2,
+        "cross_schema_fk": 0,
+        "by_database": {
+          "AGRIKONNECT_DB_01": {
+            "total": 21,
+            "baseline": 19,
+            "approved_addendum": 2
+          },
+          "AGRIKONNECT_DB_02": {
+            "total": 10,
+            "baseline": 10,
+            "approved_addendum": 0
+          }
+        }
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-EVT-01",
+      "status": "PASS",
+      "summary": "Atomicité état/Outbox et doublon détectable",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.872699Z",
+      "details": {
+        "rollback_rows": 0,
+        "committed_rows": 1
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-EVT-02",
+      "status": "PASS",
+      "summary": "Deux consommateurs concurrents, un seul effet",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.890259Z",
+      "details": {
+        "results": [
+          "APPLIED",
+          "DEDUPLICATED"
+        ]
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-HA-01",
+      "status": "PASS",
+      "summary": "Bascule physique avec fencing, RPO/RTO mesurés",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T18:13:58.106884Z",
+      "details": {
+        "rpo_seconds": 0.123,
+        "rto_seconds": 0.225,
+        "unreplicated_bytes": 0,
+        "pre_markers_present": true,
+        "new_primary_writes": true,
+        "old_primary_fenced": true
+      },
+      "evidence": [
+        "evidence/ha-failover/ha-verification.json",
+        "logs/ha-failover.log"
+      ]
+    },
+    {
+      "id": "D-HA-02",
+      "status": "PASS",
+      "summary": "Ancien primaire isolé/lecture seule, double écriture refusée",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T18:13:58.106921Z",
+      "details": {
+        "old_primary": "ISOLATED_READ_ONLY",
+        "runtime_denials": {
+          "DB_01": "TCP_CONNECTION_REFUSED",
+          "DB_02": "TCP_CONNECTION_REFUSED"
+        },
+        "new_primary_write": {
+          "id": "01a256c3-f36b-7446-8b45-22916bea4d9d",
+          "idempotency_key": "ha-split-01a256c3-f077-7027-863c-934c83e22c2d",
+          "committed_at": "2026-12-08T17:46:52.139779Z",
+          "lsn": "0/6005770"
+        },
+        "double_write": false,
+        "tested_at": "2026-12-08T17:46:52.141487Z"
+      },
+      "evidence": [
+        "evidence/ha-failover/ha-verification.json",
+        "logs/ha-splitbrain.log"
+      ]
+    },
+    {
+      "id": "D-ISO-01",
+      "status": "PASS",
+      "summary": "32 rôles, privilèges et isolation 5/3",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.632839Z",
+      "details": {
+        "roles": 32,
+        "own_schema_grants": 32,
+        "cross_schema_denials": 104,
+        "runtime_delete_denials": 72,
+        "runtime_migration_denials": 8,
+        "cross_database_denials": 16
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-ISO-02",
+      "status": "PASS",
+      "summary": "search_path propriétaire + pg_catalog uniquement",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.763026Z",
+      "details": {
+        "roles_runtime": 8
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-MDM-01",
+      "status": "PASS",
+      "summary": "Même lignée et même code sur deux versions",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.815820Z",
+      "details": {
+        "lineage": "01a256c0-f47f-7afa-83e0-9f953c9e8daf",
+        "versions": 2
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-MDM-02",
+      "status": "PASS",
+      "summary": "Chevauchement rejeté, dérogation historisée",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.829752Z",
+      "details": {
+        "derogation": 1
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-MDM-03",
+      "status": "PASS",
+      "summary": "Cycle, parent autre version et profondeur rejetés",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.857357Z",
+      "details": {
+        "max_depth_config": 32
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-MIG-01",
+      "status": "PASS",
+      "summary": "8 journaux Flyway indépendants, checksums et roll-forward",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:44:01.127389Z",
+      "details": {
+        "services": [
+          "CORE-OBS-01",
+          "CORE-MDM-01",
+          "CORE-MDM-02",
+          "CORE-EVT-01",
+          "CORE-EVT-02",
+          "CORE-PAY-01",
+          "CORE-PAY-02",
+          "CORE-INT-01"
+        ],
+        "journals": {
+          "CORE-OBS-01": {
+            "flyway": 4,
+            "custom": 4
+          },
+          "CORE-MDM-01": {
+            "flyway": 4,
+            "custom": 4
+          },
+          "CORE-MDM-02": {
+            "flyway": 4,
+            "custom": 4
+          },
+          "CORE-EVT-01": {
+            "flyway": 4,
+            "custom": 4
+          },
+          "CORE-EVT-02": {
+            "flyway": 4,
+            "custom": 4
+          },
+          "CORE-PAY-01": {
+            "flyway": 4,
+            "custom": 4
+          },
+          "CORE-PAY-02": {
+            "flyway": 4,
+            "custom": 4
+          },
+          "CORE-INT-01": {
+            "flyway": 4,
+            "custom": 4
+          }
+        },
+        "interruption_sqlstate": "42601",
+        "replay": "0 migration"
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-MIG-02",
+      "status": "PASS",
+      "summary": "DROP/TRUNCATE bloqués et clean Flyway désactivé",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:44:12.698073Z",
+      "details": {
+        "guard": "BLOCKED",
+        "clean_disabled": 8
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-PAY-01",
+      "status": "PASS",
+      "summary": "UNKNOWN conservé, répétition idempotente bloquée",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.915768Z",
+      "details": {
+        "interactions": 1
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-PAY-02",
+      "status": "PASS",
+      "summary": "Signature invalide mise en quarantaine et retraitement historisé",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:43:35.948352Z",
+      "details": {
+        "attempts": 2,
+        "old_key_version": 2,
+        "new_key_version": 3
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-PERF-01",
+      "status": "PASS",
+      "summary": "Volumétrie RES-10 exécutée et plans mesurés",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T18:13:58.105373Z",
+      "details": {
+        "audit_rows": 10000000,
+        "outbox_rows": 1000000,
+        "storage_bytes": 10075545600,
+        "audit_insert_seconds": 550.969,
+        "p95_sql_ms": {
+          "audit_pk_point": 0.267,
+          "audit_correlation": 0.231,
+          "audit_source_time_page": 0.33,
+          "audit_keyset_50": 0.23,
+          "outbox_ready_50": 0.469
+        },
+        "write_p95_ms": 0.295,
+        "gin_with_ms": 17510.347,
+        "gin_without_ms": 18468.315,
+        "partitioning": "AUCUN partitionnement initial : 10 000 000 lignes < 50 000 000 et taille mesurée < 100 Go ; réévaluation sur seuil durable ou dégradation",
+        "api_slo_claim": false
+      },
+      "evidence": [
+        "evidence/performance/performance-results.json",
+        "logs/performance-load.log",
+        "logs/performance-measure.log"
+      ]
+    },
+    {
+      "id": "D-RES-01",
+      "status": "PASS",
+      "summary": "Panne Redis SIGKILL, reprise AOF et absence de double effet",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T18:13:58.106950Z",
+      "details": {
+        "status": "PASS",
+        "messages": 100,
+        "pre_crash_applied": 20,
+        "pending_preserved_after_sigkill": 20,
+        "unread_after_restart": 60,
+        "post_recovery_applied": 80,
+        "recovery_duplicates": 0,
+        "intentional_replay_deduplicated": 100,
+        "inbox_receipts": 100,
+        "delivered_jobs": 100,
+        "lost_messages": 0,
+        "double_effects": 0,
+        "producer_during_outage": {
+          "accepted": false,
+          "error": "Could not connect to Redis at 127.0.0.1:56380: Connection refused"
+        },
+        "redis_restart_seconds": 0.035,
+        "aof": {
+          "appendfsync": "everysec"
+        },
+        "crashed_at": "2026-12-08T17:48:05.554717Z",
+        "recovered_at": "2026-12-08T17:48:05.799115Z",
+        "finished_at": "2026-12-08T17:48:08.022532Z"
+      },
+      "evidence": [
+        "evidence/redis-rb01/redis-rb01-verification.json",
+        "logs/redis-rb01-prepare.log",
+        "logs/redis-rb01-crash.log",
+        "logs/redis-rb01-restart.log",
+        "logs/redis-rb01-verify.log"
+      ]
+    },
+    {
+      "id": "D-RES-02",
+      "status": "PASS",
+      "summary": "Rejeu DLQ borné, auditable et idempotent",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:44:13.024083Z",
+      "details": {
+        "batch_size": 1,
+        "max_in_flight": 50,
+        "job_status": "PENDING",
+        "duplicate_effects": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-RES-03",
+      "status": "PASS",
+      "summary": "Bascule PostgreSQL RB-04 et reconstruction de l'ancien primaire",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T18:13:58.107018Z",
+      "details": {
+        "rebuilt_from": "promoted-55443",
+        "replication_state": "STREAMING_CATCHUP",
+        "rebuild_rto_seconds": 1.501,
+        "replayed_lsn": "0/8001AE0",
+        "marker_replicated": true,
+        "tested_at": "2026-12-08T17:46:53.934401Z"
+      },
+      "evidence": [
+        "evidence/ha-failover/ha-verification.json",
+        "logs/ha-rebuild-rb04.log"
+      ]
+    },
+    {
+      "id": "D-RES-04",
+      "status": "PASS",
+      "summary": "Révocation signature, vérification historique et reprise RB-05",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:44:13.051467Z",
+      "details": {
+        "compromised_version": 4,
+        "new_version": 5,
+        "old_signing_blocked": true,
+        "old_verification": true,
+        "audit_id": "01a256c1-85f6-72a1-8967-1aa73708af41"
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-SEC-01",
+      "status": "PASS",
+      "summary": "JWT valide accepté, six invalides refusés sans journaliser le jeton",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:44:12.785740Z",
+      "details": {
+        "accepted": 1,
+        "rejected": 6,
+        "motifs": {
+          "issuer": "InvalidIssuerError",
+          "audience": "InvalidAudienceError",
+          "expiration": "ExpiredSignatureError",
+          "scope": "SCOPE_MANQUANT",
+          "kid": "KID_INCONNU",
+          "signature": "InvalidSignatureError"
+        }
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-SEC-02",
+      "status": "PASS",
+      "summary": "27 scopes, refus interservice et SoD",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:44:12.790502Z",
+      "details": {
+        "scopes": 27,
+        "positive": 27,
+        "wrong_service_denials": 27,
+        "sod_negative": 1,
+        "sod_positive": 1,
+        "schema_roles": 32
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-SEC-03",
+      "status": "PASS",
+      "summary": "33 usages et rotations avec vérification historique",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:44:12.997521Z",
+      "details": {
+        "usages": 33,
+        "audit_key_version": 5,
+        "webhook_key_version": 4,
+        "keycloak_key_version": 2,
+        "double_control_negative": 1
+      },
+      "evidence": []
+    },
+    {
+      "id": "D-SEC-04",
+      "status": "PASS",
+      "summary": "Aucun secret/JWT/payload sensible dans les artefacts",
+      "started_at": "2026-12-08T17:43:35.146048Z",
+      "finished_at": "2026-12-08T17:44:13.007722Z",
+      "details": {
+        "files_scanned": 176
+      },
+      "evidence": []
+    }
+  ]
+}

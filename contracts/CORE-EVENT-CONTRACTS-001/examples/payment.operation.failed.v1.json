@@ -1,0 +1,27 @@
+{
+  "eventId": "018f0f2e-7c1a-782b-892d-00000000082b",
+  "eventType": "payment.operation.failed.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-PAY-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-782c-8934-00000000082c",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-77d1-86b7-0000000007d1:FAILED",
+  "partitionKey": "018f0f2e-7c1a-77d1-86b7-0000000007d1",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "operationId": "018f0f2e-7c1a-77d1-86b7-0000000007d1",
+    "providerId": "018f0f2e-7c1a-77d2-86be-0000000007d2",
+    "connectorConfigurationId": "018f0f2e-7c1a-77d3-86c5-0000000007d3",
+    "operationReference": "example-operationreference",
+    "operationType": "example-operationtype",
+    "operationStatus": "FAILED",
+    "amount": "1250.0000",
+    "currency": "XOF",
+    "requestingService": "example-requestingservice",
+    "requestedAt": "2026-12-08T12:00:00Z"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "model": {
+    "audit_rows": 10000000,
+    "outbox_rows": 1000000,
+    "partition_row_trigger": 50000000,
+    "partition_size_trigger_gb": 100,
+    "note": "Tables de charge temporaires dans les schémas approuvés ; aucune trace synthétique n'est présentée comme une chaîne HMAC valide."
+  },
+  "load": {
+    "outbox_insert_seconds": 16.772,
+    "outbox_secondary_index_seconds": 11.481,
+    "audit_insert_seconds": 550.969,
+    "audit_secondary_index_seconds": 269.344
+  },
+  "queries": {
+    "audit_pk_point": {
+      "runs": 50,
+      "min_ms": 0.088,
+      "p50_ms": 0.097,
+      "p95_ms": 0.267,
+      "max_ms": 9.482,
+      "mean_ms": 0.296
+    },
+    "audit_correlation": {
+      "runs": 50,
+      "min_ms": 0.088,
+      "p50_ms": 0.091,
+      "p95_ms": 0.231,
+      "max_ms": 1.474,
+      "mean_ms": 0.131
+    },
+    "audit_source_time_page": {
+      "runs": 50,
+      "min_ms": 0.143,
+      "p50_ms": 0.156,
+      "p95_ms": 0.33,
+      "max_ms": 5.298,
+      "mean_ms": 0.274
+    },
+    "audit_keyset_50": {
+      "runs": 50,
+      "min_ms": 0.117,
+      "p50_ms": 0.12,
+      "p95_ms": 0.23,
+      "max_ms": 2.124,
+      "mean_ms": 0.174
+    },
+    "outbox_ready_50": {
+      "runs": 50,
+      "min_ms": 0.13,
+      "p50_ms": 0.132,
+      "p95_ms": 0.469,
+      "max_ms": 17.658,
+      "mean_ms": 0.505
+    }
+  },
+  "writes": {
+    "outbox_probe_insert": {
+      "runs": 250,
+      "p50_ms": 0.218,
+      "p95_ms": 0.295,
+      "mean_ms": 0.234
+    }
+  },
+  "audit_storage": {
+    "total_bytes": 10075545600,
+    "heap_bytes": 5427200000,
+    "indexes_bytes": 4646846464,
+    "total_pretty": "9609 MB"
+  },
+  "plans": {
+    "audit_pk_point": {
+      "plan_file": "evidence/performance/plans/audit-pk-point.json",
+      "execution_ms": 0.019,
+      "planning_ms": 0.044
+    },
+    "audit_correlation": {
+      "plan_file": "evidence/performance/plans/audit-correlation.json",
+      "execution_ms": 0.017,
+      "planning_ms": 0.041
+    },
+    "audit_source_time": {
+      "plan_file": "evidence/performance/plans/audit-source-time.json",
+      "execution_ms": 0.065,
+      "planning_ms": 0.084
+    },
+    "audit_keyset": {
+      "plan_file": "evidence/performance/plans/audit-keyset.json",
+      "execution_ms": 0.028,
+      "planning_ms": 0.06
+    },
+    "audit_gin_with_index": {
+      "plan_file": "evidence/performance/plans/audit-gin-with-index.json",
+      "execution_ms": 17510.347,
+      "planning_ms": 0.494
+    },
+    "audit_gin_without_index": {
+      "plan_file": "evidence/performance/plans/audit-gin-without-index.json",
+      "execution_ms": 18468.315,
+      "planning_ms": 0.585
+    },
+    "outbox_ready": {
+      "plan_file": "evidence/performance/plans/outbox-ready.json",
+      "execution_ms": 0.049,
+      "planning_ms": 0.052
+    },
+    "outbox_gin": {
+      "plan_file": "evidence/performance/plans/outbox-gin.json",
+      "execution_ms": 1320.921,
+      "planning_ms": 0.712
+    }
+  },
+  "outbox_storage": {
+    "total_bytes": 630054912,
+    "indexes_bytes": 273891328
+  },
+  "hmac_real": {
+    "records": 1000,
+    "workers": 4,
+    "ingestion_seconds": 2.643,
+    "ingestion_eps": 378.41,
+    "verification_seconds": 1.297,
+    "verification_eps": 771.27,
+    "chain_valid": true
+  },
+  "decision": {
+    "partitioning": "AUCUN partitionnement initial : 10 000 000 lignes < 50 000 000 et taille mesurée < 100 Go ; réévaluation sur seuil durable ou dégradation",
+    "audit_rows_below_trigger": true,
+    "audit_size_below_trigger": true,
+    "gin": "CONSERVÉ pour les requêtes de containment mesurées",
+    "gin_with_ms": 17510.347,
+    "gin_without_ms": 18468.315,
+    "api_slo_claim": false,
+    "note": "Latences SQL uniquement ; aucune API NestJS de production n'est implémentée avant GATE-F."
+  }
+}

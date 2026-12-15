@@ -1,0 +1,364 @@
+{
+  "reference": "CORE-EVENT-CONTRACTS-001",
+  "status": "PROPOSED",
+  "cases": [
+    {
+      "id": "NEG-001",
+      "description": "eventId obligatoire",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [],
+          "message": "'eventId' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "NEG-002",
+      "description": "eventType doit suivre domain.entity.action.vN",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "eventType"
+          ],
+          "message": "'Payment.Operation.Requested.v1' does not match '^[a-z][a-z0-9_]*\\\\.[a-z][a-z0-9_]*\\\\.[a-z][a-z0-9_]*\\\\.v[1-9][0-9]*$'"
+        },
+        {
+          "path": [
+            "eventType"
+          ],
+          "message": "'payment.operation.requested.v1' was expected"
+        }
+      ]
+    },
+    {
+      "id": "NEG-003",
+      "description": "eventVersion strictement positif",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "eventVersion"
+          ],
+          "message": "0 is less than the minimum of 1"
+        },
+        {
+          "path": [
+            "eventVersion"
+          ],
+          "message": "1 was expected"
+        }
+      ]
+    },
+    {
+      "id": "NEG-004",
+      "description": "eventId doit être un UUIDv7",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "eventId"
+          ],
+          "message": "'123e4567-e89b-42d3-a456-426614174000' does not match '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'"
+        }
+      ]
+    },
+    {
+      "id": "NEG-005",
+      "description": "occurredAt doit être un date-time RFC 3339",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "occurredAt"
+          ],
+          "message": "'08/12/2026 12:00' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "NEG-006",
+      "description": "partitionKey obligatoire",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [],
+          "message": "'partitionKey' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "NEG-007",
+      "description": "idempotencyKey obligatoire",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [],
+          "message": "'idempotencyKey' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "NEG-008",
+      "description": "classification limitée à quatre niveaux",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "dataClassification"
+          ],
+          "message": "'public ' is not one of ['public', 'interne', 'confidentiel', 'secret']"
+        }
+      ]
+    },
+    {
+      "id": "NEG-009",
+      "description": "payload et payloadReference mutuellement exclusifs",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [],
+          "message": "{'eventId': '018f0f2e-7c1a-7763-83b5-000000000763', 'eventType': 'payment.operation.requested.v1', 'eventVersion': 1, 'schemaVersion': '1.0.0', 'occurredAt': '2026-12-08T12:00:00Z', 'emittedAt': '2026-12-08T12:00:01Z', 'producerService': 'CORE-PAY-01', 'producerInstance': 'instance-example-01', 'correlationId': '018f0f2e-7c1a-7764-83bc-000000000764', 'causationId': None, 'idempotencyKey': '018f0f2e-7c1a-7709-813f-000000000709:REQUESTED', 'partitionKey': '018f0f2e-7c1a-7709-813f-000000000709', 'dataClassification': 'confidentiel', 'payload': {'operationId': '018f0f2e-7c1a-7709-813f-000000000709', 'providerId': '018f0f2e-7c1a-770a-8146-00000000070a', 'connectorConfigurationId': '018f0f2e-7c1a-770b-814d-00000000070b', 'operationReference': 'example-operationreference', 'operationType': 'example-operationtype', 'operationStatus': 'REQUESTED', 'amount': '1250.0000', 'currency': 'XOF', 'requestingService': 'example-requestingservice', 'requestedAt': '2026-12-08T12:00:00Z'}, 'payloadReference': 'https://objects.agrikonnect.invalid/payload-001'} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "id": "NEG-010",
+      "description": "payload ou payloadReference obligatoire",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [],
+          "message": "{'eventId': '018f0f2e-7c1a-7763-83b5-000000000763', 'eventType': 'payment.operation.requested.v1', 'eventVersion': 1, 'schemaVersion': '1.0.0', 'occurredAt': '2026-12-08T12:00:00Z', 'emittedAt': '2026-12-08T12:00:01Z', 'producerService': 'CORE-PAY-01', 'producerInstance': 'instance-example-01', 'correlationId': '018f0f2e-7c1a-7764-83bc-000000000764', 'causationId': None, 'idempotencyKey': '018f0f2e-7c1a-7709-813f-000000000709:REQUESTED', 'partitionKey': '018f0f2e-7c1a-7709-813f-000000000709', 'dataClassification': 'confidentiel'} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "id": "NEG-011",
+      "description": "tenantId interdit",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [],
+          "message": "Additional properties are not allowed ('tenantId' was unexpected)"
+        }
+      ]
+    },
+    {
+      "id": "NEG-012",
+      "description": "propriété supplémentaire interdite dans payload",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "payload"
+          ],
+          "message": "Additional properties are not allowed ('unexpectedField' was unexpected)"
+        }
+      ]
+    },
+    {
+      "id": "NEG-013",
+      "description": "montant négatif interdit",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "payload",
+            "amount"
+          ],
+          "message": "'-1.0000' does not match '^(0|[1-9][0-9]{0,14})(\\\\.[0-9]{1,4})?$'"
+        }
+      ]
+    },
+    {
+      "id": "NEG-014",
+      "description": "montant et devise dépendants",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "payload"
+          ],
+          "message": "'currency' is a required property"
+        },
+        {
+          "path": [
+            "payload"
+          ],
+          "message": "'currency' is a dependency of 'amount'"
+        }
+      ]
+    },
+    {
+      "id": "NEG-015",
+      "description": "rapprochement webhook avec référence externe ou interne",
+      "targetSchema": "schemas/events/payment.webhook.reconciled.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "payload"
+          ],
+          "message": "{'eventReferenceId': '018f0f2e-7c1a-7ce5-8a43-000000000ce5', 'webhookReceiptId': '018f0f2e-7c1a-7ce6-8a4a-000000000ce6', 'eventType': 'example-eventtype', 'referenceStatus': 'PUBLISHED', 'createdAt': '2026-12-08T12:00:00Z'} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "id": "NEG-016",
+      "description": "contrôle RECORD avec auditRecordId",
+      "targetSchema": "schemas/events/audit.integrity_check.completed.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "payload"
+          ],
+          "message": "{'integrityCheckId': '018f0f2e-7c1a-76a9-8e9f-0000000016a9', 'checkScopeType': 'RECORD', 'checkType': 'example-checktype', 'checkStatus': 'COMPLETED', 'checkedAt': '2026-12-08T12:00:00Z', 'checkerReference': 'example-checkerreference', 'correlationId': '018f0f2e-7c1a-76aa-8ea6-0000000016aa'} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "id": "NEG-017",
+      "description": "schéma d'un autre type d'événement refusé",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "eventType"
+          ],
+          "message": "'payment.operation.requested.v1' was expected"
+        }
+      ]
+    },
+    {
+      "id": "NEG-018",
+      "description": "producerService obligatoire",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [],
+          "message": "'producerService' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "NEG-019",
+      "description": "version de schéma exacte et immuable",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "schemaVersion"
+          ],
+          "message": "'1.0.0' was expected"
+        }
+      ]
+    },
+    {
+      "id": "NEG-020",
+      "description": "devise en majuscules ISO 4217 proposée",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "payload",
+            "currency"
+          ],
+          "message": "'xof' does not match '^[A-Z]{3}$'"
+        }
+      ]
+    },
+    {
+      "id": "NEG-021",
+      "description": "traceparent W3C invalide",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "traceparent"
+          ],
+          "message": "'invalid-trace' does not match '^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$'"
+        }
+      ]
+    },
+    {
+      "id": "NEG-022",
+      "description": "eventVersion cohérent avec le suffixe v1",
+      "targetSchema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "result": "PASS",
+      "expected": "INVALID",
+      "observed": "INVALID",
+      "violations": [
+        {
+          "path": [
+            "eventVersion"
+          ],
+          "message": "1 was expected"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+# CORE-MDM-02 — traces d’audit chez CORE-OBS-01 (sourceServiceCode=CORE-MDM-02)
+# relevé: 2026-12-09T14:03:14.119Z — GET /api/v1/audit-records paginé (curseur), client core-obs-01-reader
+# total relevé: 229 sur 2 page(s)
+# trace la plus récente: 2026-12-09T14:03:00.894000Z  (IDENTIFIER_MAPPING_CREATED)
+# champs d'un enregistrement: ["actionCode","actorReference","actorType","auditEventCode","causationId","correlationId","eventVersion","id","integrityHash","occurredAt","reasonCode","recordedAt","resourceReference","resourceType","result","sourceServiceCode","sourceSystemCode"]
+
+## Répartition par actionCode
+  IDENTIFIER_MAPPING_CREATED             93
+  IDENTIFIER_MAPPING_VALIDATION_VALIDATED 61
+  IDENTIFIER_NAMESPACE_CREATED           37
+  IDENTIFIER_MAPPING_CONFLICT_DETECTED   23
+  IDENTIFIER_MAPPING_SUSPENDED           6
+  IDENTIFIER_MAPPING_REVOKED             4
+  IDENTIFIER_MAPPING_VALIDATION_PENDING  4
+  PROVISIONING_SMOKE                     1
+
+## Intégrité
+  enregistrements avec integrityHash : 229/229
+
+## Échantillon (6 plus récents)
+  2026-12-09T14:03:00.894000Z  IDENTIFIER_MAPPING_CREATED           resource=IDENTIFIER_MAPPING/01a25b1d-5d9c-7386-8c45-b7b2feb16e9d  result=SUCCESS  hash=2fNPJ3njhRFrZWGp…
+  2026-12-09T14:03:00.876000Z  IDENTIFIER_MAPPING_CREATED           resource=IDENTIFIER_MAPPING/01a25b1d-5d79-7ec3-81ab-2ef5590860ff  result=SUCCESS  hash=iN6jgHGNLcCiAHf4…
+  2026-12-09T13:38:51.334000Z  IDENTIFIER_MAPPING_CREATED           resource=IDENTIFIER_MAPPING/01a25b07-3711-7e4d-8b64-3caa7e3886ff  result=SUCCESS  hash=_31WUbXxxe0awTVR…
+  2026-12-09T13:38:37.709000Z  IDENTIFIER_MAPPING_CREATED           resource=IDENTIFIER_MAPPING/01a25b07-0218-73cb-8a71-3099fee41c9f  result=SUCCESS  hash=EXtQcvAaTLwOC5UB…
+  2026-12-09T13:38:29.682000Z  IDENTIFIER_MAPPING_REVOKED           resource=IDENTIFIER_MAPPING/01a25b06-b8cd-7dea-8321-7022238b4d08  result=SUCCESS  hash=xk1ssbSME4ufMpYJ…
+  2026-12-09T13:38:24.122000Z  IDENTIFIER_MAPPING_VALIDATION_VALIDATED resource=IDENTIFIER_MAPPING/01a25b06-b8cd-7dea-8321-7022238b4d08  result=SUCCESS  hash=_9nhbk4WNK32TLAI…
+
+VERDICT : PASS (chaque trace est signée par CORE-OBS-01)

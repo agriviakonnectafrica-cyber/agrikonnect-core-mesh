@@ -1,0 +1,38 @@
+{
+  "_comment": "Contrat d acc\u00e8s Outbox CORE-EVT-02 \u2014 sources autoris\u00e9es (aucune valeur implicite en code).",
+  "collectIntervalParameter": "core.relay.collect_interval",
+  "sources": [
+    {
+      "sourceName": "core-mdm-01",
+      "sourceService": "CORE-MDM-01",
+      "database": "AGRIKONNECT_DB_01",
+      "schema": "core_reference_data",
+      "table": "technical_outbox_event",
+      "destinationService": "CORE-MDM-01"
+    },
+    {
+      "sourceName": "core-mdm-02",
+      "sourceService": "CORE-MDM-02",
+      "database": "AGRIKONNECT_DB_01",
+      "schema": "core_identifier_mapping",
+      "table": "technical_outbox_event",
+      "destinationService": "CORE-MDM-02"
+    },
+    {
+      "sourceName": "core-evt-01",
+      "sourceService": "CORE-EVT-01",
+      "database": "AGRIKONNECT_DB_02",
+      "schema": "core_event_registry",
+      "table": "technical_outbox_event",
+      "destinationService": "CORE-EVT-01"
+    },
+    {
+      "sourceName": "core-evt-02",
+      "sourceService": "CORE-EVT-02",
+      "database": "AGRIKONNECT_DB_02",
+      "schema": "core_event_relay",
+      "table": "technical_outbox_event",
+      "destinationService": "CORE-EVT-02"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+
+> agrikonnect-core-mesh@1.0.0 test:unit
+> npm run test:unit --workspace=@agrikonnect/core-common && npm run test:unit --workspace=@agrikonnect/core-obs-01
+
+
+> @agrikonnect/core-common@1.0.0 test:unit
+> jest --runInBand --forceExit --testPathPattern=test/unit
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/packages/core-common/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+PASS test/unit/lot0.spec.ts
+  Lot 0 — identifiants, temps et JCS
+    ✓ génère des UUIDv7 RFC 9562 avec version et variante correctes (359 ms)
+    ✓ normalise les instants RFC 3339 en UTC à la microseconde (19 ms)
+    ✓ applique JCS RFC 8785 et exige des chaînes NFC (3 ms)
+  Lot 0 — configuration externalisée
+    ✓ valide exactement les 81 paramètres approuvés pour le test (7 ms)
+    ✓ valide les 33 usages de clés sans exposer de matière secrète (12 ms)
+    ✓ refuse une configuration runtime incomplète ou implicite (1 ms)
+  Lot 0 — corrélation, pagination et masquage
+    ✓ propage correlation_id/causation_id et conserve la trace W3C entrante (3 ms)
+    ✓ rejette les en-têtes de corrélation invalides (2 ms)
+    ✓ produit des curseurs opaques bornés et des limites configurées (4 ms)
+    ✓ masque secrets, JWT, données métier et références personnelles dans les journaux (2 ms)
+    ✓ écrit des logs JSON UTC corrélés sans fuite de secret (2 ms)
+  Lot 0 — isolation SQL
+    ✓ refuse tout accès SQL hors schéma propriétaire (7 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        1.832 s, estimated 2 s
+Ran all test suites matching /test\/unit/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+> @agrikonnect/core-obs-01@1.0.0 test:unit
+> jest --runInBand --forceExit --testPathPattern=test/unit
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/services/core-obs-01/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+PASS test/unit/obs.spec.ts
+  CORE-OBS-01 — garde-fous HTTP
+    ✓ exige un UUIDv7 minuscule pour les identifiants de ressource (21 ms)
+    ✓ produit des refus D08 typés et non rétentifs (1 ms)
+    ✓ exige une clé d’idempotence non vide bornée à 255 caractères (3 ms)
+  CORE-OBS-01 — vérification HMAC
+    ✓ compare sans court-circuit deux empreintes base64url (1 ms)
+  CORE-OBS-01 — enveloppe canonique de traçabilité
+    ✓ construit une enveloppe stable et refuse une trace non chaînée (8 ms)
+    ✓ ne divulgue jamais eventData dans la réponse publique par défaut (2 ms)
+  CORE-OBS-01 — contrat OpenAPI local
+    ✓ couvre les six chemins exposés sous /api/v1 et le format d’erreur D08 (5 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        1.492 s, estimated 62 s
+Ran all test suites matching /test\/unit/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+real	0m4.879s
+user	0m4.894s
+sys	0m0.594s

@@ -1,0 +1,26 @@
+{
+  "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000201",
+  "eventType": "comm.conversation.opened.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-10T12:00:00Z",
+  "emittedAt": "2026-12-10T12:00:01Z",
+  "producerService": "CORE-INT-01",
+  "producerInstance": "core-int-01-a",
+  "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000301",
+  "causationId": null,
+  "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000101:OPENED",
+  "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+  "dataClassification": "interne",
+  "payload": {
+    "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+    "subjectType": "V2.ORDER",
+    "subjectId": "CMD-2026-0042",
+    "participantOrgIds": [
+      "org-coop-kinshasa",
+      "org-acheteur-01"
+    ],
+    "openedVia": "INTEGRATION",
+    "requestedBy": "V2"
+  }
+}

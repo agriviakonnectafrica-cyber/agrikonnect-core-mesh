@@ -1,0 +1,16 @@
+# UNIT CORE-MDM-02 — jest --runInBand test/unit
+# code: 0 — 2026-12-09T13:28:48Z
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/services/core-mdm-02/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+PASS test/unit/mapping-policy.spec.ts
+PASS test/unit/contracts.spec.ts
+PASS test/unit/mapping-state.spec.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       61 passed, 61 total
+Snapshots:   0 total
+Time:        1.702 s, estimated 2 s
+Ran all test suites matching /test\/unit/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

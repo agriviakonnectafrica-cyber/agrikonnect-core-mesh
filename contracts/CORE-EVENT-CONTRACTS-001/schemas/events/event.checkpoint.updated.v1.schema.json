@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.checkpoint.updated.v1/1.0.0",
+  "title": "Checkpoint de relais mis à jour",
+  "description": "Checkpoint de relais mis à jour — contrat proposé.",
+  "allOf": [
+    {
+      "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/envelope.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "const": "event.checkpoint.updated.v1"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "schemaVersion": {
+          "const": "1.0.0"
+        }
+      },
+      "required": [
+        "eventType",
+        "eventVersion",
+        "schemaVersion"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "payload": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "payload"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payloads.schema.json#/$defs/RelayCheckpoint"
+          }
+        }
+      }
+    }
+  ],
+  "x-status": "PROPOSED",
+  "x-compatibility": "BACKWARD",
+  "x-producer": "CORE-EVT-02",
+  "x-consumers": [
+    "CORE-OBS-01"
+  ],
+  "x-partition-key": "payload.sourceService + payload.partitionKey",
+  "x-idempotency-key": "checkpointId + checkpointAt",
+  "x-data-classification": "interne",
+  "x-stream": "core-mesh.event.checkpoint.v1",
+  "x-payload-definition": "RelayCheckpoint",
+  "x-retry-thresholds": "TBD (RES-12)",
+  "x-max-payload-size": "TBD (RES-16)"
+}

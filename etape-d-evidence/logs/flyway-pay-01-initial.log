@@ -1,0 +1,13 @@
+A more recent version of Flyway is available. Find out more about Flyway 13.13.0 at https://rd.gt/3rXiSlV
+
+Flyway OSS Edition 10.22.0 by Redgate
+
+See release notes here: https://rd.gt/416ObMi
+Database: jdbc:postgresql://127.0.0.1:55432/AGRIKONNECT_DB_01 (PostgreSQL 16.16)
+Creating schema "core_payment_connector" ...
+Creating Schema History table "core_payment_connector"."flyway_schema_history_pay_01" ...
+Current version of schema "core_payment_connector": null
+Migrating schema "core_payment_connector" to version "001 - expand baseline"
+Migrating schema "core_payment_connector" to version "002 - expand addenda"
+Migrating schema "core_payment_connector" to version "003 - expand validation and migration journal"
+Successfully applied 3 migrations to schema "core_payment_connector", now at version v003 (execution time 00:00.087s)

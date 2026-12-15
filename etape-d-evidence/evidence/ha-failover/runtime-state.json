@@ -1,0 +1,71 @@
+{
+  "primary_ready_at": "2026-12-08T17:46:47.791663Z",
+  "replication": {
+    "state": "streaming",
+    "sync_state": "async",
+    "observed_at": "2026-12-08T17:46:48.426688Z"
+  },
+  "standby_read_only": true,
+  "marker": "01a256c3-f077-7027-863c-934c83e22c2d",
+  "pre_failover": {
+    "DB_01": {
+      "id": "01a256c3-f084-755f-8097-ddd4b95e1b81",
+      "idempotency_key": "ha-pre-01a256c3-f077-7027-863c-934c83e22c2d",
+      "committed_at": "2026-12-08T17:46:51.396338Z",
+      "lsn": "0/6001640"
+    },
+    "DB_02": {
+      "id": "01a256c3-f0c2-7a90-880f-260227415ab7",
+      "idempotency_key": "ha-pre-01a256c3-f077-7027-863c-934c83e22c2d",
+      "committed_at": "2026-12-08T17:46:51.458635Z",
+      "lsn": "0/60028C8"
+    }
+  },
+  "lsn_at_failure": {
+    "primary": "0/60028C8",
+    "standby": "0/60028C8",
+    "unreplicated_bytes": 0
+  },
+  "failure_started_at": "2026-12-08T17:46:51.582024Z",
+  "post_failover": {
+    "DB_01": {
+      "id": "01a256c3-f212-7ae9-8d3d-bb703db09dd1",
+      "idempotency_key": "ha-post-01a256c3-f077-7027-863c-934c83e22c2d",
+      "committed_at": "2026-12-08T17:46:51.794845Z",
+      "lsn": "0/60040A8"
+    },
+    "DB_02": {
+      "id": "01a256c3-f21d-7855-8841-a5ad6412585c",
+      "idempotency_key": "ha-post-01a256c3-f077-7027-863c-934c83e22c2d",
+      "committed_at": "2026-12-08T17:46:51.805476Z",
+      "lsn": "0/60054C0"
+    }
+  },
+  "ha_rto_seconds": 0.225,
+  "new_primary_ready_at": "2026-12-08T17:46:51.807421Z",
+  "ha_rpo_conservative_seconds": 0.123,
+  "old_primary_stopped": true,
+  "split_brain": {
+    "old_primary": "ISOLATED_READ_ONLY",
+    "runtime_denials": {
+      "DB_01": "TCP_CONNECTION_REFUSED",
+      "DB_02": "TCP_CONNECTION_REFUSED"
+    },
+    "new_primary_write": {
+      "id": "01a256c3-f36b-7446-8b45-22916bea4d9d",
+      "idempotency_key": "ha-split-01a256c3-f077-7027-863c-934c83e22c2d",
+      "committed_at": "2026-12-08T17:46:52.139779Z",
+      "lsn": "0/6005770"
+    },
+    "double_write": false,
+    "tested_at": "2026-12-08T17:46:52.141487Z"
+  },
+  "rb04": {
+    "rebuilt_from": "promoted-55443",
+    "replication_state": "STREAMING_CATCHUP",
+    "rebuild_rto_seconds": 1.501,
+    "replayed_lsn": "0/8001AE0",
+    "marker_replicated": true,
+    "tested_at": "2026-12-08T17:46:53.934401Z"
+  }
+}

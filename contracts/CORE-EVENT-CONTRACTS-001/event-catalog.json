@@ -1,0 +1,1109 @@
+{
+  "reference": "CORE-EVENT-CONTRACTS-001",
+  "version": "1.0.0-proposal",
+  "status": "PROPOSED",
+  "compatibility": "BACKWARD",
+  "envelope": "schemas/envelope.schema.json",
+  "payloads": "schemas/payloads.schema.json",
+  "transport": {
+    "reference": "CORE-EVENT-TRANSPORT-001",
+    "version": "1.0.0-proposal",
+    "status": "PROPOSED",
+    "broker": "Redis Streams — phase 1 (RES-01)",
+    "deliveryGuarantee": "at-least-once",
+    "exactlyOnceEndToEnd": false,
+    "producerPattern": [
+      "Écrire l'état métier et technical_outbox_event dans la même transaction locale.",
+      "Le relayeur lit les lignes disponibles, publie dans Redis Streams, puis marque la publication.",
+      "Un échec après publication mais avant marquage peut produire un doublon : le consommateur doit être idempotent."
+    ],
+    "consumerPattern": [
+      "Valider l'enveloppe et le schéma avant traitement.",
+      "Dédupliquer par (consumerService, idempotencyKey) dans un magasin durable.",
+      "Appliquer l'effet métier et enregistrer la déduplication dans la même transaction locale.",
+      "Accuser réception seulement après persistance ; les paramètres de retry/DLQ restent TBD (RES-12)."
+    ],
+    "streamNaming": "core-mesh.<domain>.<entity>.v1",
+    "consumerGroupNaming": "cg.<consumer-service>.<event-type>.v1",
+    "deadLetterStreamNaming": "core-mesh.dlq.<domain>.v1 — rétention TBD (RES-12)",
+    "partitionOrdering": "Ordre local par partitionKey ; aucun ordre global ni exactly-once.",
+    "checkpoint": "Un checkpoint par source/nom/partition dans CORE-EVT-02 ; sémantique exacte à confirmer.",
+    "payloadMode": "TBD — inline ou référence (RES-16) ; les exemples inline servent uniquement à la validation.",
+    "limits": {
+      "retryThresholds": "TBD (RES-12)",
+      "maxPayloadBytes": "TBD (RES-16)",
+      "retention": "TBD (RES-08/RES-12)"
+    },
+    "addendumDependencies": [
+      "technical_outbox_event : ajouter schema_version, partition_key, data_classification et producer_instance si retenus.",
+      "event_relay_job : ajouter event_type, partition_key, data_classification, causation_id et producer_instance si retenus.",
+      "technical_inbox_receipt : proposition de magasin de déduplication consommateur, unicité (consumer_service, idempotency_key), à ajouter par addendum si approuvé."
+    ],
+    "x-no-ddl-executed": true
+  },
+  "events": [
+    {
+      "eventType": "event.definition.created.v1",
+      "title": "Définition d'événement créée",
+      "description": "",
+      "producer": "CORE-EVT-01",
+      "consumers": [
+        "CORE-EVT-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.eventDefinitionId",
+      "idempotencyKey": "eventDefinitionId + CREATED",
+      "dataClassification": "interne",
+      "payloadDefinition": "EventDefinition",
+      "stream": "core-mesh.event.definition.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.definition.created.v1.schema.json",
+      "example": "examples/event.definition.created.v1.json"
+    },
+    {
+      "eventType": "event.schema_version.created.v1",
+      "title": "Version de schéma créée",
+      "description": "",
+      "producer": "CORE-EVT-01",
+      "consumers": [
+        "CORE-EVT-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.eventDefinitionId",
+      "idempotencyKey": "eventSchemaVersionId + CREATED",
+      "dataClassification": "interne",
+      "payloadDefinition": "EventSchemaVersion",
+      "stream": "core-mesh.event.schema_version.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.schema_version.created.v1.schema.json",
+      "example": "examples/event.schema_version.created.v1.json"
+    },
+    {
+      "eventType": "event.schema_version.validated.v1",
+      "title": "Version de schéma validée",
+      "description": "",
+      "producer": "CORE-EVT-01",
+      "consumers": [
+        "CORE-EVT-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.eventDefinitionId",
+      "idempotencyKey": "eventSchemaVersionId + VALIDATED",
+      "dataClassification": "interne",
+      "payloadDefinition": "EventSchemaVersion",
+      "stream": "core-mesh.event.schema_version.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.schema_version.validated.v1.schema.json",
+      "example": "examples/event.schema_version.validated.v1.json"
+    },
+    {
+      "eventType": "event.schema_version.published.v1",
+      "title": "Version de schéma publiée",
+      "description": "",
+      "producer": "CORE-EVT-01",
+      "consumers": [
+        "CORE-EVT-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.eventDefinitionId",
+      "idempotencyKey": "eventSchemaVersionId + PUBLISHED",
+      "dataClassification": "interne",
+      "payloadDefinition": "EventSchemaVersion",
+      "stream": "core-mesh.event.schema_version.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.schema_version.published.v1.schema.json",
+      "example": "examples/event.schema_version.published.v1.json"
+    },
+    {
+      "eventType": "event.schema_version.deprecated.v1",
+      "title": "Version de schéma dépréciée",
+      "description": "",
+      "producer": "CORE-EVT-01",
+      "consumers": [
+        "CORE-EVT-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.eventDefinitionId",
+      "idempotencyKey": "eventSchemaVersionId + DEPRECATED",
+      "dataClassification": "interne",
+      "payloadDefinition": "EventSchemaVersion",
+      "stream": "core-mesh.event.schema_version.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.schema_version.deprecated.v1.schema.json",
+      "example": "examples/event.schema_version.deprecated.v1.json"
+    },
+    {
+      "eventType": "event.schema_version.retired.v1",
+      "title": "Version de schéma retirée",
+      "description": "",
+      "producer": "CORE-EVT-01",
+      "consumers": [
+        "CORE-EVT-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.eventDefinitionId",
+      "idempotencyKey": "eventSchemaVersionId + RETIRED",
+      "dataClassification": "interne",
+      "payloadDefinition": "EventSchemaVersion",
+      "stream": "core-mesh.event.schema_version.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.schema_version.retired.v1.schema.json",
+      "example": "examples/event.schema_version.retired.v1.json"
+    },
+    {
+      "eventType": "event.producer_registration.registered.v1",
+      "title": "Producteur inscrit",
+      "description": "",
+      "producer": "CORE-EVT-01",
+      "consumers": [
+        "CORE-EVT-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.eventDefinitionId",
+      "idempotencyKey": "registrationId",
+      "dataClassification": "interne",
+      "payloadDefinition": "EventProducerRegistration",
+      "stream": "core-mesh.event.producer_registration.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.producer_registration.registered.v1.schema.json",
+      "example": "examples/event.producer_registration.registered.v1.json"
+    },
+    {
+      "eventType": "event.producer_registration.revoked.v1",
+      "title": "Producteur révoqué",
+      "description": "",
+      "producer": "CORE-EVT-01",
+      "consumers": [
+        "CORE-EVT-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.eventDefinitionId",
+      "idempotencyKey": "registrationId + revokedAt",
+      "dataClassification": "interne",
+      "payloadDefinition": "EventProducerRegistration",
+      "stream": "core-mesh.event.producer_registration.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.producer_registration.revoked.v1.schema.json",
+      "example": "examples/event.producer_registration.revoked.v1.json"
+    },
+    {
+      "eventType": "event.consumer_registration.registered.v1",
+      "title": "Consommateur inscrit",
+      "description": "",
+      "producer": "CORE-EVT-01",
+      "consumers": [
+        "CORE-EVT-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.eventDefinitionId",
+      "idempotencyKey": "registrationId",
+      "dataClassification": "interne",
+      "payloadDefinition": "EventConsumerRegistration",
+      "stream": "core-mesh.event.consumer_registration.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.consumer_registration.registered.v1.schema.json",
+      "example": "examples/event.consumer_registration.registered.v1.json"
+    },
+    {
+      "eventType": "event.consumer_registration.revoked.v1",
+      "title": "Consommateur révoqué",
+      "description": "",
+      "producer": "CORE-EVT-01",
+      "consumers": [
+        "CORE-EVT-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.eventDefinitionId",
+      "idempotencyKey": "registrationId + revokedAt",
+      "dataClassification": "interne",
+      "payloadDefinition": "EventConsumerRegistration",
+      "stream": "core-mesh.event.consumer_registration.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.consumer_registration.revoked.v1.schema.json",
+      "example": "examples/event.consumer_registration.revoked.v1.json"
+    },
+    {
+      "eventType": "event.delivery.queued.v1",
+      "title": "Livraison en file",
+      "description": "",
+      "producer": "CORE-EVT-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.relayJobId",
+      "idempotencyKey": "relayJobId + QUEUED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "RelayDeliveryOutcome",
+      "stream": "core-mesh.event.delivery.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.delivery.queued.v1.schema.json",
+      "example": "examples/event.delivery.queued.v1.json"
+    },
+    {
+      "eventType": "event.delivery.started.v1",
+      "title": "Livraison démarrée",
+      "description": "",
+      "producer": "CORE-EVT-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.relayJobId",
+      "idempotencyKey": "deliveryAttemptId + STARTED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "RelayDeliveryOutcome",
+      "stream": "core-mesh.event.delivery.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.delivery.started.v1.schema.json",
+      "example": "examples/event.delivery.started.v1.json"
+    },
+    {
+      "eventType": "event.delivery.delivered.v1",
+      "title": "Livraison réussie",
+      "description": "",
+      "producer": "CORE-EVT-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.relayJobId",
+      "idempotencyKey": "deliveryAttemptId + DELIVERED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "RelayDeliveryOutcome",
+      "stream": "core-mesh.event.delivery.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.delivery.delivered.v1.schema.json",
+      "example": "examples/event.delivery.delivered.v1.json"
+    },
+    {
+      "eventType": "event.delivery.retry_scheduled.v1",
+      "title": "Nouvelle livraison programmée",
+      "description": "",
+      "producer": "CORE-EVT-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.relayJobId",
+      "idempotencyKey": "deliveryAttemptId + nextRetryAt",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "RelayDeliveryOutcome",
+      "stream": "core-mesh.event.delivery.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.delivery.retry_scheduled.v1.schema.json",
+      "example": "examples/event.delivery.retry_scheduled.v1.json"
+    },
+    {
+      "eventType": "event.delivery.dead_lettered.v1",
+      "title": "Livraison placée en DLQ",
+      "description": "",
+      "producer": "CORE-EVT-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.relayJobId",
+      "idempotencyKey": "deliveryAttemptId + DEAD_LETTER",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "RelayDeliveryOutcome",
+      "stream": "core-mesh.event.delivery.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.delivery.dead_lettered.v1.schema.json",
+      "example": "examples/event.delivery.dead_lettered.v1.json"
+    },
+    {
+      "eventType": "event.delivery.cancelled.v1",
+      "title": "Livraison annulée",
+      "description": "",
+      "producer": "CORE-EVT-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.relayJobId",
+      "idempotencyKey": "relayJobId + CANCELLED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "RelayDeliveryOutcome",
+      "stream": "core-mesh.event.delivery.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.delivery.cancelled.v1.schema.json",
+      "example": "examples/event.delivery.cancelled.v1.json"
+    },
+    {
+      "eventType": "event.checkpoint.updated.v1",
+      "title": "Checkpoint de relais mis à jour",
+      "description": "",
+      "producer": "CORE-EVT-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.sourceService + payload.partitionKey",
+      "idempotencyKey": "checkpointId + checkpointAt",
+      "dataClassification": "interne",
+      "payloadDefinition": "RelayCheckpoint",
+      "stream": "core-mesh.event.checkpoint.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/event.checkpoint.updated.v1.schema.json",
+      "example": "examples/event.checkpoint.updated.v1.json"
+    },
+    {
+      "eventType": "payment.operation.requested.v1",
+      "title": "Opération de paiement demandée",
+      "description": "",
+      "producer": "CORE-PAY-01",
+      "consumers": [
+        "CORE-PAY-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.operationId",
+      "idempotencyKey": "operationId + REQUESTED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "PaymentOperation",
+      "stream": "core-mesh.payment.operation.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.operation.requested.v1.schema.json",
+      "example": "examples/payment.operation.requested.v1.json"
+    },
+    {
+      "eventType": "payment.operation.succeeded.v1",
+      "title": "Opération de paiement réussie",
+      "description": "",
+      "producer": "CORE-PAY-01",
+      "consumers": [
+        "CORE-PAY-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.operationId",
+      "idempotencyKey": "operationId + SUCCEEDED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "PaymentOperation",
+      "stream": "core-mesh.payment.operation.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.operation.succeeded.v1.schema.json",
+      "example": "examples/payment.operation.succeeded.v1.json"
+    },
+    {
+      "eventType": "payment.operation.failed.v1",
+      "title": "Opération de paiement échouée",
+      "description": "",
+      "producer": "CORE-PAY-01",
+      "consumers": [
+        "CORE-PAY-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.operationId",
+      "idempotencyKey": "operationId + FAILED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "PaymentOperation",
+      "stream": "core-mesh.payment.operation.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.operation.failed.v1.schema.json",
+      "example": "examples/payment.operation.failed.v1.json"
+    },
+    {
+      "eventType": "payment.operation.unknown.v1",
+      "title": "Résultat de paiement incertain",
+      "description": "",
+      "producer": "CORE-PAY-01",
+      "consumers": [
+        "CORE-PAY-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.operationId",
+      "idempotencyKey": "operationId + UNKNOWN",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "PaymentOperation",
+      "stream": "core-mesh.payment.operation.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.operation.unknown.v1.schema.json",
+      "example": "examples/payment.operation.unknown.v1.json"
+    },
+    {
+      "eventType": "payment.operation.reconciled.v1",
+      "title": "Opération de paiement rapprochée",
+      "description": "",
+      "producer": "CORE-PAY-01",
+      "consumers": [
+        "CORE-PAY-02",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.operationId",
+      "idempotencyKey": "operationId + RECONCILED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "PaymentOperation",
+      "stream": "core-mesh.payment.operation.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.operation.reconciled.v1.schema.json",
+      "example": "examples/payment.operation.reconciled.v1.json"
+    },
+    {
+      "eventType": "payment.provider_interaction.recorded.v1",
+      "title": "Interaction prestataire enregistrée",
+      "description": "",
+      "producer": "CORE-PAY-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.providerOperationId",
+      "idempotencyKey": "interactionId",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "PaymentInteraction",
+      "stream": "core-mesh.payment.provider_interaction.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.provider_interaction.recorded.v1.schema.json",
+      "example": "examples/payment.provider_interaction.recorded.v1.json"
+    },
+    {
+      "eventType": "payment.webhook.received.v1",
+      "title": "Webhook de paiement reçu",
+      "description": "",
+      "producer": "CORE-PAY-02",
+      "consumers": [
+        "CORE-PAY-01",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.webhookReceiptId",
+      "idempotencyKey": "webhookReceiptId + RECEIVED",
+      "dataClassification": "secret",
+      "payloadDefinition": "WebhookReceipt",
+      "stream": "core-mesh.payment.webhook.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.webhook.received.v1.schema.json",
+      "example": "examples/payment.webhook.received.v1.json"
+    },
+    {
+      "eventType": "payment.webhook.verified.v1",
+      "title": "Webhook de paiement vérifié",
+      "description": "",
+      "producer": "CORE-PAY-02",
+      "consumers": [
+        "CORE-PAY-01",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.webhookReceiptId",
+      "idempotencyKey": "webhookReceiptId + VERIFIED",
+      "dataClassification": "secret",
+      "payloadDefinition": "WebhookReceipt",
+      "stream": "core-mesh.payment.webhook.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.webhook.verified.v1.schema.json",
+      "example": "examples/payment.webhook.verified.v1.json"
+    },
+    {
+      "eventType": "payment.webhook.invalid_signature.v1",
+      "title": "Signature de webhook invalide",
+      "description": "",
+      "producer": "CORE-PAY-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.webhookReceiptId",
+      "idempotencyKey": "webhookReceiptId + INVALID_SIGNATURE",
+      "dataClassification": "secret",
+      "payloadDefinition": "WebhookReceipt",
+      "stream": "core-mesh.payment.webhook.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.webhook.invalid_signature.v1.schema.json",
+      "example": "examples/payment.webhook.invalid_signature.v1.json"
+    },
+    {
+      "eventType": "payment.webhook.duplicate.v1",
+      "title": "Webhook de paiement dupliqué",
+      "description": "",
+      "producer": "CORE-PAY-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.webhookReceiptId",
+      "idempotencyKey": "webhookReceiptId + DUPLICATE",
+      "dataClassification": "secret",
+      "payloadDefinition": "WebhookReceipt",
+      "stream": "core-mesh.payment.webhook.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.webhook.duplicate.v1.schema.json",
+      "example": "examples/payment.webhook.duplicate.v1.json"
+    },
+    {
+      "eventType": "payment.webhook.rejected.v1",
+      "title": "Webhook de paiement rejeté",
+      "description": "",
+      "producer": "CORE-PAY-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.webhookReceiptId",
+      "idempotencyKey": "webhookReceiptId + REJECTED",
+      "dataClassification": "secret",
+      "payloadDefinition": "WebhookReceipt",
+      "stream": "core-mesh.payment.webhook.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.webhook.rejected.v1.schema.json",
+      "example": "examples/payment.webhook.rejected.v1.json"
+    },
+    {
+      "eventType": "payment.webhook.processing_started.v1",
+      "title": "Traitement de webhook démarré",
+      "description": "",
+      "producer": "CORE-PAY-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.webhookReceiptId",
+      "idempotencyKey": "processingId + PROCESSING",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "WebhookProcessing",
+      "stream": "core-mesh.payment.webhook.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.webhook.processing_started.v1.schema.json",
+      "example": "examples/payment.webhook.processing_started.v1.json"
+    },
+    {
+      "eventType": "payment.webhook.processing_succeeded.v1",
+      "title": "Traitement de webhook réussi",
+      "description": "",
+      "producer": "CORE-PAY-02",
+      "consumers": [
+        "CORE-PAY-01",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.webhookReceiptId",
+      "idempotencyKey": "processingId + SUCCEEDED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "WebhookProcessing",
+      "stream": "core-mesh.payment.webhook.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.webhook.processing_succeeded.v1.schema.json",
+      "example": "examples/payment.webhook.processing_succeeded.v1.json"
+    },
+    {
+      "eventType": "payment.webhook.processing_retry_scheduled.v1",
+      "title": "Nouveau traitement de webhook programmé",
+      "description": "",
+      "producer": "CORE-PAY-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.webhookReceiptId",
+      "idempotencyKey": "processingId + RETRY_SCHEDULED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "WebhookProcessing",
+      "stream": "core-mesh.payment.webhook.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.webhook.processing_retry_scheduled.v1.schema.json",
+      "example": "examples/payment.webhook.processing_retry_scheduled.v1.json"
+    },
+    {
+      "eventType": "payment.webhook.processing_failed.v1",
+      "title": "Traitement de webhook échoué",
+      "description": "",
+      "producer": "CORE-PAY-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.webhookReceiptId",
+      "idempotencyKey": "processingId + FAILED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "WebhookProcessing",
+      "stream": "core-mesh.payment.webhook.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.webhook.processing_failed.v1.schema.json",
+      "example": "examples/payment.webhook.processing_failed.v1.json"
+    },
+    {
+      "eventType": "payment.webhook.reconciled.v1",
+      "title": "Webhook rapproché d'une opération",
+      "description": "",
+      "producer": "CORE-PAY-02",
+      "consumers": [
+        "CORE-PAY-01",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.webhookReceiptId",
+      "idempotencyKey": "eventReferenceId",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "WebhookEventReference",
+      "stream": "core-mesh.payment.webhook.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/payment.webhook.reconciled.v1.schema.json",
+      "example": "examples/payment.webhook.reconciled.v1.json"
+    },
+    {
+      "eventType": "reference.domain.created.v1",
+      "title": "Domaine de référentiel créé",
+      "description": "",
+      "producer": "CORE-MDM-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.domainId",
+      "idempotencyKey": "domainId",
+      "dataClassification": "interne",
+      "payloadDefinition": "ReferenceDomain",
+      "stream": "core-mesh.reference.domain.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/reference.domain.created.v1.schema.json",
+      "example": "examples/reference.domain.created.v1.json"
+    },
+    {
+      "eventType": "reference.version.created.v1",
+      "title": "Version de référentiel créée",
+      "description": "",
+      "producer": "CORE-MDM-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.referenceVersionId",
+      "idempotencyKey": "referenceVersionId",
+      "dataClassification": "interne",
+      "payloadDefinition": "ReferenceVersion",
+      "stream": "core-mesh.reference.version.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/reference.version.created.v1.schema.json",
+      "example": "examples/reference.version.created.v1.json"
+    },
+    {
+      "eventType": "reference.version.validated.v1",
+      "title": "Version de référentiel validée",
+      "description": "",
+      "producer": "CORE-MDM-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.referenceVersionId",
+      "idempotencyKey": "referenceVersionId + VALIDATED",
+      "dataClassification": "interne",
+      "payloadDefinition": "ReferenceVersion",
+      "stream": "core-mesh.reference.version.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/reference.version.validated.v1.schema.json",
+      "example": "examples/reference.version.validated.v1.json"
+    },
+    {
+      "eventType": "reference.version.published.v1",
+      "title": "Version de référentiel publiée",
+      "description": "",
+      "producer": "CORE-MDM-01",
+      "consumers": [
+        "CORE-INT-01",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.referenceVersionId",
+      "idempotencyKey": "referenceVersionId + PUBLISHED",
+      "dataClassification": "interne",
+      "payloadDefinition": "ReferenceVersion",
+      "stream": "core-mesh.reference.version.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/reference.version.published.v1.schema.json",
+      "example": "examples/reference.version.published.v1.json"
+    },
+    {
+      "eventType": "reference.version.deprecated.v1",
+      "title": "Version de référentiel dépréciée",
+      "description": "",
+      "producer": "CORE-MDM-01",
+      "consumers": [
+        "CORE-INT-01",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.referenceVersionId",
+      "idempotencyKey": "referenceVersionId + DEPRECATED",
+      "dataClassification": "interne",
+      "payloadDefinition": "ReferenceVersion",
+      "stream": "core-mesh.reference.version.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/reference.version.deprecated.v1.schema.json",
+      "example": "examples/reference.version.deprecated.v1.json"
+    },
+    {
+      "eventType": "reference.version.retired.v1",
+      "title": "Version de référentiel retirée",
+      "description": "",
+      "producer": "CORE-MDM-01",
+      "consumers": [
+        "CORE-INT-01",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.referenceVersionId",
+      "idempotencyKey": "referenceVersionId + RETIRED",
+      "dataClassification": "interne",
+      "payloadDefinition": "ReferenceVersion",
+      "stream": "core-mesh.reference.version.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/reference.version.retired.v1.schema.json",
+      "example": "examples/reference.version.retired.v1.json"
+    },
+    {
+      "eventType": "reference.item.changed.v1",
+      "title": "Item de référentiel modifié",
+      "description": "",
+      "producer": "CORE-MDM-01",
+      "consumers": [
+        "CORE-INT-01",
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.referenceVersionId",
+      "idempotencyKey": "changeHistoryId",
+      "dataClassification": "interne",
+      "payloadDefinition": "ReferenceItemChange",
+      "stream": "core-mesh.reference.item.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/reference.item.changed.v1.schema.json",
+      "example": "examples/reference.item.changed.v1.json"
+    },
+    {
+      "eventType": "identifier.mapping.created.v1",
+      "title": "Correspondance d'identifiants créée",
+      "description": "",
+      "producer": "CORE-MDM-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.mappingId",
+      "idempotencyKey": "mappingId + CREATED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IdentifierMapping",
+      "stream": "core-mesh.identifier.mapping.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/identifier.mapping.created.v1.schema.json",
+      "example": "examples/identifier.mapping.created.v1.json"
+    },
+    {
+      "eventType": "identifier.mapping.updated.v1",
+      "title": "Correspondance d'identifiants modifiée",
+      "description": "",
+      "producer": "CORE-MDM-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.mappingId",
+      "idempotencyKey": "mappingId + updatedAt",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IdentifierMapping",
+      "stream": "core-mesh.identifier.mapping.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/identifier.mapping.updated.v1.schema.json",
+      "example": "examples/identifier.mapping.updated.v1.json"
+    },
+    {
+      "eventType": "identifier.mapping.validated.v1",
+      "title": "Correspondance d'identifiants validée",
+      "description": "",
+      "producer": "CORE-MDM-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.mappingId",
+      "idempotencyKey": "validationId + VALIDATED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IdentifierMappingValidation",
+      "stream": "core-mesh.identifier.mapping.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/identifier.mapping.validated.v1.schema.json",
+      "example": "examples/identifier.mapping.validated.v1.json"
+    },
+    {
+      "eventType": "identifier.mapping.rejected.v1",
+      "title": "Correspondance d'identifiants rejetée",
+      "description": "",
+      "producer": "CORE-MDM-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.mappingId",
+      "idempotencyKey": "validationId + REJECTED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IdentifierMappingValidation",
+      "stream": "core-mesh.identifier.mapping.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/identifier.mapping.rejected.v1.schema.json",
+      "example": "examples/identifier.mapping.rejected.v1.json"
+    },
+    {
+      "eventType": "identifier.mapping.deactivated.v1",
+      "title": "Correspondance d'identifiants désactivée",
+      "description": "",
+      "producer": "CORE-MDM-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.mappingId",
+      "idempotencyKey": "mappingId + DEACTIVATED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IdentifierMapping",
+      "stream": "core-mesh.identifier.mapping.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/identifier.mapping.deactivated.v1.schema.json",
+      "example": "examples/identifier.mapping.deactivated.v1.json"
+    },
+    {
+      "eventType": "identifier.mapping.reactivated.v1",
+      "title": "Correspondance d'identifiants réactivée",
+      "description": "Réactivation proposée après nouvelle vérification et validation (MDM-02-D08).",
+      "producer": "CORE-MDM-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.mappingId",
+      "idempotencyKey": "mappingId + REACTIVATED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IdentifierMapping",
+      "stream": "core-mesh.identifier.mapping.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/identifier.mapping.reactivated.v1.schema.json",
+      "example": "examples/identifier.mapping.reactivated.v1.json"
+    },
+    {
+      "eventType": "identifier.mapping.conflict_detected.v1",
+      "title": "Conflit de correspondance détecté",
+      "description": "",
+      "producer": "CORE-MDM-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.mappingId",
+      "idempotencyKey": "mappingId + CONFLICT",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IdentifierMapping",
+      "stream": "core-mesh.identifier.mapping.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/identifier.mapping.conflict_detected.v1.schema.json",
+      "example": "examples/identifier.mapping.conflict_detected.v1.json"
+    },
+    {
+      "eventType": "identifier.mapping.resolved.v1",
+      "title": "Conflit de correspondance résolu",
+      "description": "",
+      "producer": "CORE-MDM-02",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.mappingId",
+      "idempotencyKey": "mappingId + resolvedAt",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IdentifierMappingResolution",
+      "stream": "core-mesh.identifier.mapping.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/identifier.mapping.resolved.v1.schema.json",
+      "example": "examples/identifier.mapping.resolved.v1.json"
+    },
+    {
+      "eventType": "integration.execution.queued.v1",
+      "title": "Exécution d'intégration en file",
+      "description": "",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.executionId",
+      "idempotencyKey": "executionId + QUEUED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IntegrationExecution",
+      "stream": "core-mesh.integration.execution.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/integration.execution.queued.v1.schema.json",
+      "example": "examples/integration.execution.queued.v1.json"
+    },
+    {
+      "eventType": "integration.execution.started.v1",
+      "title": "Exécution d'intégration démarrée",
+      "description": "",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.executionId",
+      "idempotencyKey": "executionId + STARTED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IntegrationExecution",
+      "stream": "core-mesh.integration.execution.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/integration.execution.started.v1.schema.json",
+      "example": "examples/integration.execution.started.v1.json"
+    },
+    {
+      "eventType": "integration.execution.succeeded.v1",
+      "title": "Exécution d'intégration réussie",
+      "description": "",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.executionId",
+      "idempotencyKey": "executionId + SUCCEEDED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IntegrationExecution",
+      "stream": "core-mesh.integration.execution.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/integration.execution.succeeded.v1.schema.json",
+      "example": "examples/integration.execution.succeeded.v1.json"
+    },
+    {
+      "eventType": "integration.execution.partially_succeeded.v1",
+      "title": "Exécution d'intégration partiellement réussie",
+      "description": "",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.executionId",
+      "idempotencyKey": "executionId + PARTIALLY_SUCCEEDED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IntegrationExecution",
+      "stream": "core-mesh.integration.execution.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/integration.execution.partially_succeeded.v1.schema.json",
+      "example": "examples/integration.execution.partially_succeeded.v1.json"
+    },
+    {
+      "eventType": "integration.execution.failed.v1",
+      "title": "Exécution d'intégration échouée",
+      "description": "",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.executionId",
+      "idempotencyKey": "executionId + FAILED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IntegrationExecution",
+      "stream": "core-mesh.integration.execution.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/integration.execution.failed.v1.schema.json",
+      "example": "examples/integration.execution.failed.v1.json"
+    },
+    {
+      "eventType": "integration.execution.retry_scheduled.v1",
+      "title": "Nouvelle exécution d'intégration programmée",
+      "description": "",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.executionId",
+      "idempotencyKey": "executionId + RETRY_SCHEDULED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IntegrationExecution",
+      "stream": "core-mesh.integration.execution.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/integration.execution.retry_scheduled.v1.schema.json",
+      "example": "examples/integration.execution.retry_scheduled.v1.json"
+    },
+    {
+      "eventType": "integration.execution.cancelled.v1",
+      "title": "Exécution d'intégration annulée",
+      "description": "",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.executionId",
+      "idempotencyKey": "executionId + CANCELLED",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IntegrationExecution",
+      "stream": "core-mesh.integration.execution.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/integration.execution.cancelled.v1.schema.json",
+      "example": "examples/integration.execution.cancelled.v1.json"
+    },
+    {
+      "eventType": "integration.error.recorded.v1",
+      "title": "Erreur d'intégration enregistrée",
+      "description": "",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "partitionKey": "payload.integrationExecutionId",
+      "idempotencyKey": "integrationErrorId",
+      "dataClassification": "confidentiel",
+      "payloadDefinition": "IntegrationError",
+      "stream": "core-mesh.integration.error.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/integration.error.recorded.v1.schema.json",
+      "example": "examples/integration.error.recorded.v1.json"
+    },
+    {
+      "eventType": "audit.record.recorded.v1",
+      "title": "Trace d'audit enregistrée",
+      "description": "Aucun consommateur métier CORE-MESH contractuel dans ce lot ; transport et supervision restent proposés.",
+      "producer": "CORE-OBS-01",
+      "consumers": [],
+      "partitionKey": "payload.auditRecordId",
+      "idempotencyKey": "auditRecordId",
+      "dataClassification": "secret",
+      "payloadDefinition": "AuditRecord",
+      "stream": "core-mesh.audit.record.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/audit.record.recorded.v1.schema.json",
+      "example": "examples/audit.record.recorded.v1.json"
+    },
+    {
+      "eventType": "audit.integrity_check.completed.v1",
+      "title": "Contrôle d'intégrité d'audit terminé",
+      "description": "Le mécanisme cryptographique reste RES-22 ; l'événement ne prouve pas à lui seul l'intégrité.",
+      "producer": "CORE-OBS-01",
+      "consumers": [],
+      "partitionKey": "payload.integrityCheckId",
+      "idempotencyKey": "integrityCheckId",
+      "dataClassification": "secret",
+      "payloadDefinition": "AuditIntegrityCheck",
+      "stream": "core-mesh.audit.integrity_check.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/audit.integrity_check.completed.v1.schema.json",
+      "example": "examples/audit.integrity_check.completed.v1.json"
+    }
+  ]
+}

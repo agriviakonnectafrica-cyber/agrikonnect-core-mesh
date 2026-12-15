@@ -1,0 +1,21 @@
+{
+  "name": "agrikonnect-core-mesh",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AGRIKONNECT CORE-MESH — socle partagé, CORE-OBS-01, CORE-MDM-01, CORE-MDM-02, CORE-EVT-01 CORE-EVT-02 et CORE-PAY-01",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@agrikonnect/core-common && npm run build --workspace=@agrikonnect/core-obs-01 && npm run build --workspace=@agrikonnect/core-mdm-01 && npm run build --workspace=@agrikonnect/core-mdm-02 && npm run build --workspace=@agrikonnect/core-evt-01 && npm run build --workspace=@agrikonnect/core-evt-02 && npm run build --workspace=@agrikonnect/core-pay-01 && npm run build --workspace=@agrikonnect/core-pay-02 && npm run build --workspace=@agrikonnect/core-int-01",
+    "test": "npm run test --workspace=@agrikonnect/core-common && npm run test --workspace=@agrikonnect/core-obs-01 && npm run test --workspace=@agrikonnect/core-mdm-01 && npm run test --workspace=@agrikonnect/core-mdm-02 && npm run test --workspace=@agrikonnect/core-evt-01 && npm run test --workspace=@agrikonnect/core-evt-02 && npm run test --workspace=@agrikonnect/core-pay-01 && npm run test --workspace=@agrikonnect/core-pay-02 && npm run test --workspace=@agrikonnect/core-int-01",
+    "test:unit": "npm run test:unit --workspace=@agrikonnect/core-common && npm run test:unit --workspace=@agrikonnect/core-obs-01 && npm run test:unit --workspace=@agrikonnect/core-mdm-01 && npm run test:unit --workspace=@agrikonnect/core-mdm-02 && npm run test:unit --workspace=@agrikonnect/core-evt-01 && npm run test:unit --workspace=@agrikonnect/core-evt-02 && npm run test:unit --workspace=@agrikonnect/core-pay-01 && npm run test:unit --workspace=@agrikonnect/core-pay-02 && npm run test:unit --workspace=@agrikonnect/core-int-01",
+    "test:integration": "npm run test:integration --workspace=@agrikonnect/core-obs-01 && npm run test:integration --workspace=@agrikonnect/core-mdm-01 && npm run test:integration --workspace=@agrikonnect/core-mdm-02 && npm run test:integration --workspace=@agrikonnect/core-evt-01 && npm run test:integration --workspace=@agrikonnect/core-evt-02 && npm run test:integration --workspace=@agrikonnect/core-pay-01 && npm run test:integration --workspace=@agrikonnect/core-pay-02 && npm run test:integration --workspace=@agrikonnect/core-int-01",
+    "lint": "tsc -p packages/core-common/tsconfig.build.json --noEmit && tsc -p services/core-obs-01/tsconfig.build.json --noEmit && tsc -p services/core-mdm-01/tsconfig.build.json --noEmit && tsc -p services/core-mdm-02/tsconfig.build.json --noEmit && tsc -p services/core-evt-01/tsconfig.build.json --noEmit && tsc -p services/core-evt-02/tsconfig.build.json --noEmit && tsc -p services/core-pay-01/tsconfig.build.json --noEmit && tsc -p services/core-pay-02/tsconfig.build.json --noEmit && tsc -p services/core-int-01/tsconfig.build.json --noEmit",
+    "lint:tests": "tsc -p packages/core-common/tsconfig.test.json && tsc -p services/core-obs-01/tsconfig.test.json && tsc -p services/core-mdm-01/tsconfig.test.json && tsc -p services/core-mdm-02/tsconfig.test.json && tsc -p services/core-evt-01/tsconfig.test.json && tsc -p services/core-evt-02/tsconfig.test.json && tsc -p services/core-pay-01/tsconfig.test.json && tsc -p services/core-pay-02/tsconfig.test.json && tsc -p services/core-int-01/tsconfig.test.json"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

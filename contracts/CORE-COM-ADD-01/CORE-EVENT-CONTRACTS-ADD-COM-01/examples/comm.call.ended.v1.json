@@ -1,0 +1,22 @@
+{
+  "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000204",
+  "eventType": "comm.call.ended.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-10T12:00:00Z",
+  "emittedAt": "2026-12-10T12:00:01Z",
+  "producerService": "CORE-INT-01",
+  "producerInstance": "core-int-01-a",
+  "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000304",
+  "causationId": null,
+  "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000103:ENDED",
+  "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+  "dataClassification": "interne",
+  "payload": {
+    "callId": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+    "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+    "status": "ENDED",
+    "reason": "room_finished",
+    "durationSeconds": 184
+  }
+}

@@ -1,0 +1,30 @@
+213222:C 08 Dec 2026 17:47:04.647 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+213222:C 08 Dec 2026 17:47:04.647 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+213222:C 08 Dec 2026 17:47:04.647 * Redis version=8.0.2, bits=64, commit=00000000, modified=0, pid=213222, just started
+213222:C 08 Dec 2026 17:47:04.647 * Configuration loaded
+213222:M 08 Dec 2026 17:47:04.647 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+213222:M 08 Dec 2026 17:47:04.647 * monotonic clock: POSIX clock_gettime
+213222:M 08 Dec 2026 17:47:04.648 * Running mode=standalone, port=56380.
+213222:M 08 Dec 2026 17:47:04.649 * Server initialized
+213222:M 08 Dec 2026 17:47:04.650 * Creating AOF base file appendonly.aof.1.base.rdb on server start
+213222:M 08 Dec 2026 17:47:04.652 * Creating AOF incr file appendonly.aof.1.incr.aof on server start
+213222:M 08 Dec 2026 17:47:04.652 * Ready to accept connections tcp
+213473:C 08 Dec 2026 17:47:43.046 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+213473:C 08 Dec 2026 17:47:43.046 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+213473:C 08 Dec 2026 17:47:43.046 * Redis version=8.0.2, bits=64, commit=00000000, modified=0, pid=213473, just started
+213473:C 08 Dec 2026 17:47:43.046 * Configuration loaded
+213473:M 08 Dec 2026 17:47:43.047 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+213473:M 08 Dec 2026 17:47:43.047 * monotonic clock: POSIX clock_gettime
+213473:M 08 Dec 2026 17:47:43.048 * Running mode=standalone, port=56380.
+213473:M 08 Dec 2026 17:47:43.048 * Server initialized
+213473:M 08 Dec 2026 17:47:43.049 * Reading RDB base file on AOF loading...
+213473:M 08 Dec 2026 17:47:43.049 * Loading RDB produced by version 8.0.2
+213473:M 08 Dec 2026 17:47:43.049 * RDB age 39 seconds
+213473:M 08 Dec 2026 17:47:43.049 * RDB memory usage when created 0.64 Mb
+213473:M 08 Dec 2026 17:47:43.049 * RDB is base AOF
+213473:M 08 Dec 2026 17:47:43.049 * Done loading RDB, keys loaded: 0, keys expired: 0.
+213473:M 08 Dec 2026 17:47:43.049 * DB loaded from base file appendonly.aof.1.base.rdb: 0.001 seconds
+213473:M 08 Dec 2026 17:47:43.051 * DB loaded from incr file appendonly.aof.1.incr.aof: 0.001 seconds
+213473:M 08 Dec 2026 17:47:43.051 * DB loaded from append only file: 0.002 seconds
+213473:M 08 Dec 2026 17:47:43.051 * Opening AOF incr file appendonly.aof.1.incr.aof on server start
+213473:M 08 Dec 2026 17:47:43.051 * Ready to accept connections tcp

@@ -1,0 +1,71 @@
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/services/core-pay-02/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+FAIL test/integration/pay-02.integration.spec.ts (5.403 s)
+  Santé du service (dépendances réelles)
+    ✓ expose /health/live et /health/ready avec PostgreSQL et Vault UP (32 ms)
+    ✓ expose /metrics sans étiquette sensible (4 ms)
+  Authentification et autorisation (Keycloak réel)
+    ✓ refuse une lecture sans jeton (401) (3 ms)
+    ✓ refuse un jeton d’une autre audience (401) (20 ms)
+    ✓ refuse unscope : un lecteur ne peut pas publier (403) (12 ms)
+  Réception d’un webhook valide
+    ✓ persiste le reçu, crée le traitement et publie trois événements Outbox (202) (121 ms)
+    ✓ ne stocke JAMAIS le corps fournisseur en base (seule une référence protégée) (57 ms)
+  Idempotence stricte — déduplication
+    ✓ rejoue la même notification sans double traitement (200 + Idempotency-Replayed) (79 ms)
+    ✕ un rejeu CONCURRENT ne produit qu’un seul reçu (course arbitrée par la base) (78 ms)
+    ✓ déduplique aussi par empreinte de payload quand le fournisseur n’envoie pas d’identifiant (55 ms)
+  Rejet contrôlé — signature et fenêtre temporelle
+    ✓ REJETTE une signature forgée et conserve la preuve (quarantaine) (40 ms)
+    ✓ REJETTE un webhook hors fenêtre anti-rejeu, même parfaitement signé (30 ms)
+    ✓ REJETTE un webhook sans en-tête de signature (21 ms)
+    ✓ met en QUARANTAINE un fournisseur non déclaré au catalogue (27 ms)
+  Reprocessing contrôlé
+    ✓ crée une NOUVELLE tentative sans modifier le reçu (preuve préservée) (76 ms)
+    ✓ refuse de retraiter un reçu invalide (409) (28 ms)
+    ✓ exige un motif de retraitement (400 ou 422) (33 ms)
+  Atomicité et isolation
+    ✓ aucune trace (reçu ni Outbox) quand la réception échoue avant la transaction (21 ms)
+    ✓ le reçu ET ses événements Outbox sont écrits dans la même transaction (32 ms)
+    ✓ le runtime ne peut pas SUPPRIMER une preuve (aucun privilège DELETE) (26 ms)
+    ✓ le reçu est protégé par le TRIGGER d’immutabilité (garantie de base) (68 ms)
+    ✓ le schéma du service est bien core_payment_webhook et aucune requête ne sort du périmètre (26 ms)
+  Audit signé HMAC vers CORE-OBS-01 (services réels)
+    ✓ transmet un acte d’audit signé par Vault Transit, vérifiable par CORE-OBS-01 (56 ms)
+    ✓ la signature d’audit est bien produite par Vault Transit (clé dédiée présente) (2 ms)
+  Conformité de l’API aux statuts du contrat
+    ✓ retourne 404 D08 conforme pour un identifiant inconnu (8 ms)
+    ✓ liste les reçus avec pagination par curseur (8 ms)
+    ✓ liste les tentatives de traitement d’un reçu (33 ms)
+    ✓ liste et lit les références d’événement (36 ms)
+    ✓ lit un traitement par son identifiant (36 ms)
+    ✓ republie une référence (200) de façon idempotente (78 ms)
+  Catalogue Phase 4 — les événements émis sont RÉELS
+    ✓ aucun événement Outbox du schéma n’est hors catalogue (9 ms)
+    ✓ la classe de donnée publiée respecte le catalogue (SECRET/CONFIDENTIEL) (9 ms)
+    ✓ CORE-OBS-01 est joignable et enregistre les traces du service (11 ms)
+
+  ● Idempotence stricte — déduplication › un rejeu CONCURRENT ne produit qu’un seul reçu (course arbitrée par la base)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 2
+
+      221 |     const replayed = responses.filter((r) => r.status === 200);
+      222 |     expect(created.length).toBe(1);
+    > 223 |     expect(replayed.length).toBe(3);
+          |                             ^
+      224 |     const ids = new Set(responses.map((r) => r.body.id));
+      225 |     expect(ids.size).toBe(1);
+      226 |
+
+      at Object.<anonymous> (test/integration/pay-02.integration.spec.ts:223:29)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 32 passed, 33 total
+Snapshots:   0 total
+Time:        5.626 s, estimated 6 s
+Ran all test suites matching /test\/integration/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

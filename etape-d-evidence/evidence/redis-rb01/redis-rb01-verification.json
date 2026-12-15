@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "messages": 100,
+  "pre_crash_applied": 20,
+  "pending_preserved_after_sigkill": 20,
+  "unread_after_restart": 60,
+  "post_recovery_applied": 80,
+  "recovery_duplicates": 0,
+  "intentional_replay_deduplicated": 100,
+  "inbox_receipts": 100,
+  "delivered_jobs": 100,
+  "lost_messages": 0,
+  "double_effects": 0,
+  "producer_during_outage": {
+    "accepted": false,
+    "error": "Could not connect to Redis at 127.0.0.1:56380: Connection refused"
+  },
+  "redis_restart_seconds": 0.035,
+  "aof": {
+    "appendfsync": "everysec"
+  },
+  "crashed_at": "2026-12-08T17:48:05.554717Z",
+  "recovered_at": "2026-12-08T17:48:05.799115Z",
+  "finished_at": "2026-12-08T17:48:08.022532Z"
+}

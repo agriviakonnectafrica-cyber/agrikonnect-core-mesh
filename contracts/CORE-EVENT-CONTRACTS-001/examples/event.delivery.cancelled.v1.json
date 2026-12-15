@@ -1,0 +1,27 @@
+{
+  "eventId": "018f0f2e-7c1a-769b-8e3d-00000000069b",
+  "eventType": "event.delivery.cancelled.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-EVT-02",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-769c-8e44-00000000069c",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7641-8bc7-000000000641:CANCELLED",
+  "partitionKey": "018f0f2e-7c1a-7641-8bc7-000000000641",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "relayJobId": "018f0f2e-7c1a-7641-8bc7-000000000641",
+    "deliveryAttemptId": "018f0f2e-7c1a-7642-8bce-000000000642",
+    "deliveryKey": "example-deliverykey",
+    "eventId": "018f0f2e-7c1a-7643-8bd5-000000000643",
+    "eventCode": "example-eventcode",
+    "schemaVersion": "example-schemaversion",
+    "producerService": "example-producerservice",
+    "destinationService": "example-destinationservice",
+    "attemptNumber": 1,
+    "deliveryStatus": "CANCELLED"
+  }
+}

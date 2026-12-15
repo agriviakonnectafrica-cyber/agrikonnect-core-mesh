@@ -1,0 +1,67 @@
+{
+  "recovery_target_utc": "2026-12-08T17:46:12.437334Z",
+  "databases": {
+    "DB_01": {
+      "pre_target_marker": 1,
+      "post_target_marker": 0,
+      "last_replay_timestamp": "2026-12-08T17:46:11.336836Z",
+      "foreign_keys": 21
+    },
+    "DB_02": {
+      "pre_target_marker": 1,
+      "post_target_marker": 0,
+      "last_replay_timestamp": "2026-12-08T17:46:11.336836Z",
+      "foreign_keys": 10
+    }
+  },
+  "audit_chains": [
+    {
+      "partition": "CORE-BOUNDARY",
+      "records": 3,
+      "valid": true,
+      "failures": []
+    },
+    {
+      "partition": "CORE-CONCURRENT",
+      "records": 41,
+      "valid": true,
+      "failures": []
+    },
+    {
+      "partition": "CORE-MDM-01",
+      "records": 9,
+      "valid": true,
+      "failures": []
+    },
+    {
+      "partition": "CORE-RECOVERY-20261208T173956",
+      "records": 1,
+      "valid": true,
+      "failures": []
+    },
+    {
+      "partition": "CORE-ROTATION",
+      "records": 2,
+      "valid": true,
+      "failures": []
+    }
+  ],
+  "integrity_checks": 23,
+  "independent_anchor": {
+    "status": "PASS",
+    "operator": "independent-verifier-B",
+    "anchorId": "01a256bd-a035-7fa9-8011-6170fbc83eee",
+    "batchId": "01a256bd-a019-7ce0-8270-b4a1e39c896e",
+    "records": 0,
+    "sha256_entries": 7,
+    "verified_at": "2026-12-08T17:46:20.362003Z",
+    "independent_process": true,
+    "independent_vault_token": true
+  },
+  "rpo_observed_seconds": 1.119,
+  "rto_observed_seconds": 0.226,
+  "recovery_started_at": "2026-12-08T17:46:19.791171Z",
+  "recovery_ready_at": "2026-12-08T17:46:20.017149Z",
+  "status": "PASS",
+  "finished_at": "2026-12-08T17:46:20.431003Z"
+}

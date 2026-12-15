@@ -1,0 +1,180 @@
+{
+  "status": "TESTED",
+  "logical_restore": {
+    "rto_seconds": 0.854,
+    "rpo_conservative_seconds": {
+      "DB_01": 0.106,
+      "DB_02": 0.165
+    },
+    "dumps": {
+      "DB_01": {
+        "file": "evidence/backup-restore/dumps/AGRIKONNECT_DB_01.dump",
+        "size_bytes": 254671,
+        "sha256": "03071e8e01ac3df5cfef6252228ef1aa40d642d70022a9564a42d627579d1052",
+        "duration_seconds": 0.094,
+        "finished_at": "2026-12-08T17:45:21.594872Z",
+        "restore_seconds": 0.343
+      },
+      "DB_02": {
+        "file": "evidence/backup-restore/dumps/AGRIKONNECT_DB_02.dump",
+        "size_bytes": 128550,
+        "sha256": "011b19a8f7875679c57d3021655be61b200dd431b7ffec7e24791e5513be7ca2",
+        "duration_seconds": 0.068,
+        "finished_at": "2026-12-08T17:45:21.663172Z",
+        "restore_seconds": 0.262
+      }
+    }
+  },
+  "pitr": {
+    "rpo_seconds": 1.119,
+    "rto_seconds": 0.226,
+    "target": "2026-12-08T17:46:12.437334Z"
+  },
+  "ha": {
+    "status": "PASS",
+    "ha01": {
+      "rpo_seconds": 0.123,
+      "rto_seconds": 0.225,
+      "unreplicated_bytes": 0,
+      "pre_markers_present": true,
+      "new_primary_writes": true,
+      "old_primary_fenced": true
+    },
+    "ha02": {
+      "old_primary": "ISOLATED_READ_ONLY",
+      "runtime_denials": {
+        "DB_01": "TCP_CONNECTION_REFUSED",
+        "DB_02": "TCP_CONNECTION_REFUSED"
+      },
+      "new_primary_write": {
+        "id": "01a256c3-f36b-7446-8b45-22916bea4d9d",
+        "idempotency_key": "ha-split-01a256c3-f077-7027-863c-934c83e22c2d",
+        "committed_at": "2026-12-08T17:46:52.139779Z",
+        "lsn": "0/6005770"
+      },
+      "double_write": false,
+      "tested_at": "2026-12-08T17:46:52.141487Z"
+    },
+    "res03_rb04": {
+      "rebuilt_from": "promoted-55443",
+      "replication_state": "STREAMING_CATCHUP",
+      "rebuild_rto_seconds": 1.501,
+      "replayed_lsn": "0/8001AE0",
+      "marker_replicated": true,
+      "tested_at": "2026-12-08T17:46:53.934401Z"
+    }
+  },
+  "redis": {
+    "status": "PASS",
+    "messages": 100,
+    "pre_crash_applied": 20,
+    "pending_preserved_after_sigkill": 20,
+    "unread_after_restart": 60,
+    "post_recovery_applied": 80,
+    "recovery_duplicates": 0,
+    "intentional_replay_deduplicated": 100,
+    "inbox_receipts": 100,
+    "delivered_jobs": 100,
+    "lost_messages": 0,
+    "double_effects": 0,
+    "producer_during_outage": {
+      "accepted": false,
+      "error": "Could not connect to Redis at 127.0.0.1:56380: Connection refused"
+    },
+    "redis_restart_seconds": 0.035,
+    "aof": {
+      "appendfsync": "everysec"
+    },
+    "crashed_at": "2026-12-08T17:48:05.554717Z",
+    "recovered_at": "2026-12-08T17:48:05.799115Z",
+    "finished_at": "2026-12-08T17:48:08.022532Z"
+  },
+  "performance": {
+    "load": {
+      "outbox_insert_seconds": 16.772,
+      "outbox_secondary_index_seconds": 11.481,
+      "audit_insert_seconds": 550.969,
+      "audit_secondary_index_seconds": 269.344
+    },
+    "queries": {
+      "audit_pk_point": {
+        "runs": 50,
+        "min_ms": 0.088,
+        "p50_ms": 0.097,
+        "p95_ms": 0.267,
+        "max_ms": 9.482,
+        "mean_ms": 0.296
+      },
+      "audit_correlation": {
+        "runs": 50,
+        "min_ms": 0.088,
+        "p50_ms": 0.091,
+        "p95_ms": 0.231,
+        "max_ms": 1.474,
+        "mean_ms": 0.131
+      },
+      "audit_source_time_page": {
+        "runs": 50,
+        "min_ms": 0.143,
+        "p50_ms": 0.156,
+        "p95_ms": 0.33,
+        "max_ms": 5.298,
+        "mean_ms": 0.274
+      },
+      "audit_keyset_50": {
+        "runs": 50,
+        "min_ms": 0.117,
+        "p50_ms": 0.12,
+        "p95_ms": 0.23,
+        "max_ms": 2.124,
+        "mean_ms": 0.174
+      },
+      "outbox_ready_50": {
+        "runs": 50,
+        "min_ms": 0.13,
+        "p50_ms": 0.132,
+        "p95_ms": 0.469,
+        "max_ms": 17.658,
+        "mean_ms": 0.505
+      }
+    },
+    "writes": {
+      "outbox_probe_insert": {
+        "runs": 250,
+        "p50_ms": 0.218,
+        "p95_ms": 0.295,
+        "mean_ms": 0.234
+      }
+    },
+    "hmac_real": {
+      "records": 1000,
+      "workers": 4,
+      "ingestion_seconds": 2.643,
+      "ingestion_eps": 378.41,
+      "verification_seconds": 1.297,
+      "verification_eps": 771.27,
+      "chain_valid": true
+    },
+    "audit_storage": {
+      "total_bytes": 10075545600,
+      "heap_bytes": 5427200000,
+      "indexes_bytes": 4646846464,
+      "total_pretty": "9609 MB"
+    },
+    "outbox_storage": {
+      "total_bytes": 630054912,
+      "indexes_bytes": 273891328
+    },
+    "decision": {
+      "partitioning": "AUCUN partitionnement initial : 10 000 000 lignes < 50 000 000 et taille mesurée < 100 Go ; réévaluation sur seuil durable ou dégradation",
+      "audit_rows_below_trigger": true,
+      "audit_size_below_trigger": true,
+      "gin": "CONSERVÉ pour les requêtes de containment mesurées",
+      "gin_with_ms": 17510.347,
+      "gin_without_ms": 18468.315,
+      "api_slo_claim": false,
+      "note": "Latences SQL uniquement ; aucune API NestJS de production n'est implémentée avant GATE-F."
+    }
+  },
+  "warning": "Mesures de laboratoire sur hôte unique ; elles ne constituent pas les valeurs finales de production."
+}

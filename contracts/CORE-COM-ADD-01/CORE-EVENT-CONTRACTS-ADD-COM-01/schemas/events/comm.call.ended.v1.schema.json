@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/comm.call.ended.v1/1.0.0",
+  "title": "Appel terminé",
+  "description": "Appel terminé — contrat proposé (addendum ADD-COM-01).",
+  "allOf": [
+    {
+      "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/envelope.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "const": "comm.call.ended.v1"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "schemaVersion": {
+          "const": "1.0.0"
+        },
+        "producerService": {
+          "const": "CORE-INT-01"
+        },
+        "dataClassification": {
+          "const": "interne"
+        }
+      },
+      "required": [
+        "eventType",
+        "eventVersion",
+        "schemaVersion",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "payload": {
+          "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payloads-com.schema.json#/$defs/CommCallEnded"
+        }
+      }
+    }
+  ],
+  "x-status": "PROPOSED",
+  "x-compatibility": "BACKWARD",
+  "x-producer": "CORE-INT-01",
+  "x-consumers": [
+    "CORE-OBS-01"
+  ],
+  "x-external-consumers": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10"
+  ],
+  "x-partition-key": "payload.callId",
+  "x-idempotency-key": "callId + ENDED",
+  "x-data-classification": "interne",
+  "x-stream": "core-mesh.comm.call.v1",
+  "x-payload-definition": "CommCallEnded",
+  "x-retry-thresholds": "TBD (RES-12)",
+  "x-max-payload-size": "TBD (RES-16)",
+  "x-personal-data": "aucune (identifiants pseudonymes seulement)"
+}

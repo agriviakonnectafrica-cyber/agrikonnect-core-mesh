@@ -1,0 +1,74 @@
+{
+  "formatVersion": 1,
+  "domain": "AGRIKONNECT_CORE_AUDIT_BATCH_HMAC_SHA256_V1",
+  "canonicalization": "AGRIKONNECT-AUDIT-JCS-1",
+  "batchId": "01a256bd-a019-7ce0-8270-b4a1e39c896e",
+  "periodStart": "2026-12-08T16:00:00.000000Z",
+  "periodEnd": "2026-12-08T17:00:00.000000Z",
+  "createdAt": "2026-12-08T17:39:57.605896Z",
+  "previousBatchId": "01a256bd-9fc7-7e6e-84c1-a7533ba61b18",
+  "previousBatchRootHmac": "IMDx02jUTzwVi7BHk8KSuarKNyGcF_SyviSd9FW-aWk",
+  "chains": [
+    {
+      "partition": "CORE-BOUNDARY",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "partition": "CORE-CONCURRENT",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "partition": "CORE-EMPTY-PARTITION",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "partition": "CORE-MDM-01",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "partition": "CORE-RECOVERY-20261208T173956",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "partition": "CORE-ROTATION",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "recordCountTotal": 0
+}

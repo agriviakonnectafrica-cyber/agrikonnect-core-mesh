@@ -1,0 +1,29 @@
+2026-12-08 17:46:53.689 UTC [213186] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-08 17:46:53.689 UTC [213186] LOG:  listening on IPv4 address "127.0.0.1", port 55442
+2026-12-08 17:46:53.690 UTC [213186] LOG:  listening on Unix socket "/home/user/core-mesh-etape-d/runtime/ha-primary-socket/.s.PGSQL.55442"
+2026-12-08 17:46:53.693 UTC [213189] LOG:  database system was interrupted; last known up at 2026-12-08 17:46:53 UTC
+2026-12-08 17:46:53.706 UTC [213189] LOG:  entering standby mode
+2026-12-08 17:46:53.706 UTC [213189] LOG:  starting backup recovery with redo LSN 0/70000D8, checkpoint LSN 0/7000110, on timeline ID 2
+2026-12-08 17:46:53.708 UTC [213189] LOG:  redo starts at 0/70000D8
+2026-12-08 17:46:53.708 UTC [213189] LOG:  completed backup recovery with redo LSN 0/70000D8 and end LSN 0/70001B0
+2026-12-08 17:46:53.708 UTC [213189] LOG:  consistent recovery state reached at 0/70001B0
+2026-12-08 17:46:53.708 UTC [213186] LOG:  database system is ready to accept read-only connections
+2026-12-08 17:46:53.718 UTC [213190] LOG:  started streaming WAL from primary at 0/8000000 on timeline 2
+2026-12-08 17:46:56.667 UTC [213190] LOG:  replication terminated by primary server
+2026-12-08 17:46:56.667 UTC [213190] DETAIL:  End of WAL reached on timeline 2 at 0/8001B58.
+2026-12-08 17:46:56.667 UTC [213190] FATAL:  could not send end-of-streaming message to primary: server closed the connection unexpectedly
+		This probably means the server terminated abnormally
+		before or while processing the request.
+	no COPY in progress
+2026-12-08 17:46:56.668 UTC [213189] LOG:  invalid record length at 0/8001B58: expected at least 24, got 0
+2026-12-08 17:46:56.670 UTC [213204] FATAL:  could not connect to the primary server: connection to server at "127.0.0.1", port 55443 failed: Connection refused
+		Is the server running on that host and accepting TCP/IP connections?
+2026-12-08 17:46:56.670 UTC [213189] LOG:  waiting for WAL to become available at 0/8001B70
+2026-12-08 17:46:56.746 UTC [213186] LOG:  received fast shutdown request
+2026-12-08 17:46:56.747 UTC [213186] LOG:  aborting any active transactions
+2026-12-08 17:46:56.749 UTC [213187] LOG:  shutting down
+2026-12-08 17:46:56.749 UTC [213187] LOG:  restartpoint starting: shutdown immediate
+2026-12-08 17:46:56.753 UTC [213187] LOG:  restartpoint complete: wrote 8 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.005 s; sync files=7, longest=0.001 s, average=0.001 s; distance=16390 kB, estimate=16390 kB; lsn=0/8001AE0, redo lsn=0/8001AE0
+2026-12-08 17:46:56.753 UTC [213187] LOG:  recovery restart point at 0/8001AE0
+2026-12-08 17:46:56.753 UTC [213187] DETAIL:  Last completed transaction was at log time 2026-12-08 17:46:53.790257+00.
+2026-12-08 17:46:56.756 UTC [213186] LOG:  database system is shut down

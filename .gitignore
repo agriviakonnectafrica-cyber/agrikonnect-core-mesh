@@ -1,0 +1,18 @@
+# Fichiers exclus du dépôt AgriKonnect CORE-MESH.
+# Dépendances et sorties de build : reconstruites par `npm ci && npm run build`.
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+# Runtime de l'étape D : identifiants de rôles PostgreSQL et secrets de réplication.
+core-mesh-etape-d/runtime/
+# Secrets et variables d'environnement : jamais dans le dépôt (Vault KV v2 uniquement).
+.env
+.env.*
+*.pem
+*.key
+*.p12
+# Fichiers temporaires et système.
+*.log.tmp
+.DS_Store
+Thumbs.db

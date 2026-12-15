@@ -1,0 +1,38 @@
+{
+  "_comment": "Sc\u00e9nario de preuve : les trois outbox productrices (MDM-01, MDM-02, EVT-01) replac\u00e9es dans une base d\u00e9di\u00e9e pour un rejeu complet et reproductible des 922 PENDING. En exploitation, chaque source reste dans SA base (outbox-sources.json).",
+  "collectIntervalParameter": "core.relay.collect_interval",
+  "sources": [
+    {
+      "sourceName": "core-mdm-01",
+      "sourceService": "CORE-MDM-01",
+      "database": "AGRIKONNECT_DB_PROOF_01",
+      "schema": "core_audit_event",
+      "table": "technical_outbox_event",
+      "destinationService": "CORE-MDM-01"
+    },
+    {
+      "sourceName": "core-mdm-02",
+      "sourceService": "CORE-MDM-02",
+      "database": "AGRIKONNECT_DB_PROOF_01",
+      "schema": "core_identifier_mapping",
+      "table": "technical_outbox_event",
+      "destinationService": "CORE-MDM-02"
+    },
+    {
+      "sourceName": "core-evt-01",
+      "sourceService": "CORE-EVT-01",
+      "database": "AGRIKONNECT_DB_PROOF_01",
+      "schema": "core_event_registry",
+      "table": "technical_outbox_event",
+      "destinationService": "CORE-EVT-01"
+    },
+    {
+      "sourceName": "core-evt-02",
+      "sourceService": "CORE-EVT-02",
+      "database": "AGRIKONNECT_DB_02",
+      "schema": "core_event_relay",
+      "table": "technical_outbox_event",
+      "destinationService": "CORE-EVT-02"
+    }
+  ]
+}

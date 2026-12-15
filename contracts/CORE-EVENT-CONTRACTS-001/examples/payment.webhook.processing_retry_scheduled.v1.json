@@ -1,0 +1,24 @@
+{
+  "eventId": "018f0f2e-7c1a-7c77-8741-000000000c77",
+  "eventType": "payment.webhook.processing_retry_scheduled.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-PAY-02",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7c78-8748-000000000c78",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7c1d-84cb-000000000c1d:RETRY_SCHEDULED",
+  "partitionKey": "018f0f2e-7c1a-7c1e-84d2-000000000c1e",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "processingId": "018f0f2e-7c1a-7c1d-84cb-000000000c1d",
+    "webhookReceiptId": "018f0f2e-7c1a-7c1e-84d2-000000000c1e",
+    "processingAttempt": 1,
+    "processingStatus": "RETRY_SCHEDULED",
+    "correlationId": "018f0f2e-7c1a-7c1f-84d9-000000000c1f",
+    "startedAt": "2026-12-08T12:00:00Z",
+    "nextRetryAt": "2026-12-08T12:05:00Z"
+  }
+}

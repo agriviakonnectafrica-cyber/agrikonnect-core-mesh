@@ -1,0 +1,31 @@
+{
+  "eventId": "018f0f2e-7c1a-769f-8e59-00000000169f",
+  "eventType": "audit.record.recorded.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-OBS-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-76a0-8e60-0000000016a0",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7645-8be3-000000001645",
+  "partitionKey": "018f0f2e-7c1a-7645-8be3-000000001645",
+  "dataClassification": "secret",
+  "payload": {
+    "auditRecordId": "018f0f2e-7c1a-7645-8be3-000000001645",
+    "auditEventCode": "example-auditeventcode",
+    "eventVersion": "example-eventversion",
+    "sourceServiceCode": "example-sourceservicecode",
+    "sourceSystemCode": "example-sourcesystemcode",
+    "actorType": "example-actortype",
+    "actorReference": "example-actorreference",
+    "actionCode": "example-actioncode",
+    "resourceType": "example-resourcetype",
+    "resourceReference": "example-resourcereference",
+    "result": "example-result",
+    "correlationId": "018f0f2e-7c1a-7646-8bea-000000001646",
+    "occurredAt": "2026-12-08T12:00:00Z",
+    "recordedAt": "2026-12-08T12:00:00Z"
+  }
+}

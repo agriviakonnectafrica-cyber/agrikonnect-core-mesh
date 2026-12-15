@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payloads-com.schema.json",
+  "title": "AGRIKONNECT CORE-MESH — Payloads des événements de communication (addendum ADD-COM-01)",
+  "description": "PROPOSITION. Identifiants pseudonymes uniquement : jamais de nom, téléphone, e-mail, texte, légende, média ni jeton.",
+  "$defs": {
+    "CommConversationOpened": {
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "subjectType": {
+          "type": "string",
+          "pattern": "^(DIRECT|GROUP|V(10|[1-9])\\.[A-Z][A-Z0-9_]{1,39})$"
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "participantOrgIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 30,
+          "uniqueItems": true
+        },
+        "openedVia": {
+          "type": "string",
+          "enum": [
+            "USER",
+            "INTEGRATION"
+          ]
+        },
+        "requestedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Code du bloc/version demandeur (V1..V10) ou USER."
+        }
+      },
+      "required": [
+        "conversationId",
+        "subjectType",
+        "participantOrgIds",
+        "openedVia"
+      ],
+      "additionalProperties": false,
+      "title": "Conversation ouverte"
+    },
+    "CommMessageSent": {
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "messageId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "senderOrganizationId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "attachmentCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "viaOfflineSync": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "conversationId",
+        "messageId",
+        "attachmentCount",
+        "viaOfflineSync"
+      ],
+      "additionalProperties": false,
+      "title": "Message accepté"
+    },
+    "CommCallStarted": {
+      "type": "object",
+      "properties": {
+        "callId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "conversationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "DIRECT",
+            "GROUP"
+          ]
+        },
+        "media": {
+          "const": "AUDIO"
+        },
+        "inviteeCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 49
+        }
+      },
+      "required": [
+        "callId",
+        "conversationId",
+        "kind",
+        "media",
+        "inviteeCount"
+      ],
+      "additionalProperties": false,
+      "title": "Appel audio lancé"
+    },
+    "CommCallEnded": {
+      "type": "object",
+      "properties": {
+        "callId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "conversationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ENDED",
+            "DECLINED",
+            "CANCELLED",
+            "MISSED",
+            "FAILED"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "durationSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "callId",
+        "conversationId",
+        "status"
+      ],
+      "additionalProperties": false,
+      "title": "Appel terminé"
+    },
+    "CommNotificationRequested": {
+      "type": "object",
+      "properties": {
+        "notificationRequestId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "notificationType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "recipientCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "IN_APP",
+              "PUSH",
+              "SMS"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "requestedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "notificationRequestId",
+        "notificationType",
+        "recipientCount",
+        "channels",
+        "requestedBy"
+      ],
+      "additionalProperties": false,
+      "title": "Notification demandée"
+    },
+    "CommStatusPublished": {
+      "type": "object",
+      "properties": {
+        "statusId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "authorOrganizationId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "TEXT",
+            "IMAGE",
+            "AUDIO"
+          ]
+        },
+        "privacy": {
+          "type": "string",
+          "enum": [
+            "ALL_CONTACTS",
+            "SELECTED"
+          ]
+        },
+        "selectedAudienceCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "viaOfflineSync": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "statusId",
+        "kind",
+        "privacy",
+        "expiresAt",
+        "viaOfflineSync"
+      ],
+      "additionalProperties": false,
+      "title": "Statut publié"
+    },
+    "CommPushDispatched": {
+      "type": "object",
+      "properties": {
+        "dispatchId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "recipientId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "notificationType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "genre": {
+          "type": "string",
+          "enum": [
+            "NOTIFICATION",
+            "APPEL_ENTRANT",
+            "APPEL_TERMINE"
+          ]
+        },
+        "devicesTargeted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revoked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quietHours": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dispatchId",
+        "recipientId",
+        "notificationType",
+        "genre",
+        "devicesTargeted",
+        "sent",
+        "failed"
+      ],
+      "additionalProperties": false,
+      "title": "Envoi Push traité"
+    }
+  },
+  "x-status": "PROPOSED"
+}

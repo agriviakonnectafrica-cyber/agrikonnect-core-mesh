@@ -1,0 +1,26 @@
+{
+  "eventId": "018f0f2e-7c1a-7a1f-86d9-000000000a1f",
+  "eventType": "payment.webhook.verified.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-PAY-02",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7a20-86e0-000000000a20",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-79c5-8463-0000000009c5:VERIFIED",
+  "partitionKey": "018f0f2e-7c1a-79c5-8463-0000000009c5",
+  "dataClassification": "secret",
+  "payload": {
+    "webhookReceiptId": "018f0f2e-7c1a-79c5-8463-0000000009c5",
+    "providerCode": "example-providercode",
+    "providerEnvironment": "example-providerenvironment",
+    "notificationType": "example-notificationtype",
+    "payloadHash": "example-payloadhash",
+    "payloadReference": "example-payloadreference",
+    "signatureValidationStatus": "VALID",
+    "receiptStatus": "VERIFIED",
+    "receivedAt": "2026-12-08T12:00:00Z"
+  }
+}

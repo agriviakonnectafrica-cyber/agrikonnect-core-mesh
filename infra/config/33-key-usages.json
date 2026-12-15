@@ -1,0 +1,203 @@
+{
+  "count": 33,
+  "usages": [
+    {
+      "key_id": "keycloak-realm-signing",
+      "reference": "agrikonnect/test/key-usages/keycloak-realm-signing",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_SI_SUPPORTE_ET_MANUELLE_URGENCE"
+    },
+    {
+      "key_id": "vault-recovery-unseal",
+      "reference": "agrikonnect/test/key-usages/vault-recovery-unseal",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "MANUELLE_CONTROLEE_AUDITEE"
+    },
+    {
+      "key_id": "m2m-client-CORE-EVT-01",
+      "reference": "agrikonnect/test/key-usages/m2m-client-CORE-EVT-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "tls-CORE-EVT-01",
+      "reference": "agrikonnect/test/key-usages/tls-CORE-EVT-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "redis-credential-CORE-EVT-01",
+      "reference": "agrikonnect/test/key-usages/redis-credential-CORE-EVT-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "m2m-client-CORE-EVT-02",
+      "reference": "agrikonnect/test/key-usages/m2m-client-CORE-EVT-02",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "tls-CORE-EVT-02",
+      "reference": "agrikonnect/test/key-usages/tls-CORE-EVT-02",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "redis-credential-CORE-EVT-02",
+      "reference": "agrikonnect/test/key-usages/redis-credential-CORE-EVT-02",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "m2m-client-CORE-PAY-01",
+      "reference": "agrikonnect/test/key-usages/m2m-client-CORE-PAY-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "tls-CORE-PAY-01",
+      "reference": "agrikonnect/test/key-usages/tls-CORE-PAY-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "redis-credential-CORE-PAY-01",
+      "reference": "agrikonnect/test/key-usages/redis-credential-CORE-PAY-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "m2m-client-CORE-PAY-02",
+      "reference": "agrikonnect/test/key-usages/m2m-client-CORE-PAY-02",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "tls-CORE-PAY-02",
+      "reference": "agrikonnect/test/key-usages/tls-CORE-PAY-02",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "redis-credential-CORE-PAY-02",
+      "reference": "agrikonnect/test/key-usages/redis-credential-CORE-PAY-02",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "m2m-client-CORE-MDM-01",
+      "reference": "agrikonnect/test/key-usages/m2m-client-CORE-MDM-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "tls-CORE-MDM-01",
+      "reference": "agrikonnect/test/key-usages/tls-CORE-MDM-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "redis-credential-CORE-MDM-01",
+      "reference": "agrikonnect/test/key-usages/redis-credential-CORE-MDM-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "m2m-client-CORE-MDM-02",
+      "reference": "agrikonnect/test/key-usages/m2m-client-CORE-MDM-02",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "tls-CORE-MDM-02",
+      "reference": "agrikonnect/test/key-usages/tls-CORE-MDM-02",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "redis-credential-CORE-MDM-02",
+      "reference": "agrikonnect/test/key-usages/redis-credential-CORE-MDM-02",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "m2m-client-CORE-INT-01",
+      "reference": "agrikonnect/test/key-usages/m2m-client-CORE-INT-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "tls-CORE-INT-01",
+      "reference": "agrikonnect/test/key-usages/tls-CORE-INT-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "redis-credential-CORE-INT-01",
+      "reference": "agrikonnect/test/key-usages/redis-credential-CORE-INT-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "m2m-client-CORE-OBS-01",
+      "reference": "agrikonnect/test/key-usages/m2m-client-CORE-OBS-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "tls-CORE-OBS-01",
+      "reference": "agrikonnect/test/key-usages/tls-CORE-OBS-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "redis-credential-CORE-OBS-01",
+      "reference": "agrikonnect/test/key-usages/redis-credential-CORE-OBS-01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "pay02-webhook-signing",
+      "reference": "agrikonnect/test/key-usages/pay02-webhook-signing",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "MANUELLE_CONTROLEE_AUDITEE"
+    },
+    {
+      "key_id": "obs01-audit-integrity",
+      "reference": "agrikonnect/test/key-usages/obs01-audit-integrity",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "MANUELLE_CONTROLEE_AUDITEE"
+    },
+    {
+      "key_id": "storage-AGRIKONNECT_DB_01",
+      "reference": "agrikonnect/test/key-usages/storage-AGRIKONNECT_DB_01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "backup-AGRIKONNECT_DB_01",
+      "reference": "agrikonnect/test/key-usages/backup-AGRIKONNECT_DB_01",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "MANUELLE_CONTROLEE_AUDITEE"
+    },
+    {
+      "key_id": "storage-AGRIKONNECT_DB_02",
+      "reference": "agrikonnect/test/key-usages/storage-AGRIKONNECT_DB_02",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    },
+    {
+      "key_id": "backup-AGRIKONNECT_DB_02",
+      "reference": "agrikonnect/test/key-usages/backup-AGRIKONNECT_DB_02",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "MANUELLE_CONTROLEE_AUDITEE"
+    },
+    {
+      "key_id": "observability-ingestion",
+      "reference": "agrikonnect/test/key-usages/observability-ingestion",
+      "storage": "Vault/KMS ou dispositif approuv\u00e9 ; aucune mati\u00e8re secr\u00e8te dans ce livrable",
+      "rotation_mode": "AUTOMATIQUE_CONTROLEE"
+    }
+  ]
+}

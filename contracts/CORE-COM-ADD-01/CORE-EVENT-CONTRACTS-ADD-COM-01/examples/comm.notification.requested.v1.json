@@ -1,0 +1,25 @@
+{
+  "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000205",
+  "eventType": "comm.notification.requested.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-10T12:00:00Z",
+  "emittedAt": "2026-12-10T12:00:01Z",
+  "producerService": "CORE-INT-01",
+  "producerInstance": "core-int-01-a",
+  "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000305",
+  "causationId": null,
+  "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000104:REQUESTED",
+  "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000104",
+  "dataClassification": "interne",
+  "payload": {
+    "notificationRequestId": "019a3c4e-1b2c-7d3e-8f40-000000000104",
+    "notificationType": "order.confirmed",
+    "recipientCount": 3,
+    "channels": [
+      "IN_APP",
+      "PUSH"
+    ],
+    "requestedBy": "V2"
+  }
+}

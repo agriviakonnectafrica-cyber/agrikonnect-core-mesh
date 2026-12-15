@@ -1,0 +1,8 @@
+{
+  "reason": "PITR termin\u00e9 ; archivage suspendu pendant volum\u00e9trie 10M",
+  "removed_segments": 559,
+  "kept": [
+    "00000001000000020000002F",
+    "000000010000000200000030"
+  ]
+}

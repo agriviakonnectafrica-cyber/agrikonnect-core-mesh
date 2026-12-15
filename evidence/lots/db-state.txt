@@ -1,0 +1,24 @@
+# Preuve d'état PostgreSQL — 2026-12-08T22:46:40Z
+# Source : AGRIKONNECT_DB_01 / core_audit_event, rôle runtime core_obs_01_runtime
+
+ chain_partition | traces | derniere_sequence | hmac_uniques | ordre_temporel_respecte 
+-----------------+--------+-------------------+--------------+-------------------------
+ CORE-INT-01     |     11 |                11 | t            | t
+ CORE-MDM-01     |     38 |                38 | t            | t
+ CORE-OBS-01     |     33 |                33 | t            | t
+ CORE-PAY-01     |     11 |                11 | t            | t
+(4 rows)
+
+ check_scope_type |         check_type         |  check_status  | controles | traces_couvertes 
+------------------+----------------------------+----------------+-----------+------------------
+ BATCH            | HMAC_SHA256_CHAIN_BATCH_V1 | PASS           |        22 |              518
+ BATCH            | OFFLINE_ANCHOR_EXPORT_V1   | ANCHORED       |        22 |              518
+ BATCH            | OFFLINE_ANCHOR_EXPORT_V1   | PENDING_ANCHOR |        22 |              518
+ RECORD           | HMAC_SHA256_RECORD_V1      | PASS           |        19 |               19
+(4 rows)
+
+ mutations_refusees_attendues_0 
+--------------------------------
+                              0
+(1 row)
+

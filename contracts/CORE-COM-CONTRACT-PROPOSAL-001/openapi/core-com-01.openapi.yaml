@@ -1,0 +1,331 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: AGRIKONNECT CORE-MESH — CORE-COM-01 Communication API (consommée par AgriKonnect V1)
+  version: 0.1.0-proposal
+  description: |
+    Capacités transverses de communication portées par CORE-MESH (charte AgriKonnect v1.1) :
+    conversations, notifications (in-app et push), SMS et projection d'annuaire.
+
+    Ce contrat est la contrepartie exacte de l'adaptateur V1 `CoreMeshCommClient`
+    (`backend/src/integrations/coreMeshComm.js`, branche `refactor/v1-coremesh-decoupling`).
+
+    Statut PROPOSED : aucun endpoint n'est implémenté. Tant qu'il ne l'est pas, la V1
+    garde son implémentation locale (`COREMESH_COMM_ENABLED=false`, phase 1).
+
+    Frontières de propriété :
+      - la V1 reste propriétaire EXCLUSIVE des comptes (Supabase Auth), des organisations
+        (`X-Organization-Id`), du RBAC et de l'e-mail ;
+      - CORE-MESH ne détient qu'une copie en lecture de l'annuaire (projection idempotente) ;
+      - CORE-MESH valide le jeton JWT utilisateur V1 (Supabase) pour la surface client
+        (voir `x-client-surface`) et vérifie l'appartenance à l'organisation contre l'annuaire projeté.
+  x-status: PROPOSED
+  x-gate: GATE-E PENDING_APPROVAL
+  x-service-code: CORE-COM-01
+  x-producer: AgriKonnect V1 (Bloc 1)
+  x-idempotency-conventions: >-
+    Idempotency-Key OBLIGATOIRE sur chaque POST. La V1 la calcule de façon déterministe
+    (SHA-256 du contenu) et la garde identique entre les reprises ; CORE-MESH doit renvoyer
+    la réponse d'origine pour une clé déjà vue (rétention ≥ 7 jours) avec `Idempotency-Replayed: true`.
+  x-retry-conventions: >-
+    La V1 rejoue (au plus 2 fois, 200 ms puis 400 ms, ±25 %) sur 408, 425, 429, 500, 502, 503, 504,
+    délai dépassé ou réseau coupé ; jamais sur les autres 4xx.
+  x-sensitive-data-policy: >-
+    Aucun e-mail, mot de passe ni jeton utilisateur ne transite par ces endpoints. Le téléphone
+    n'est transmis que pour l'acheminement des SMS. Les révocations de session arrivent par
+    l'outbox V1 avec l'empreinte SHA-256 du jeton, jamais le jeton.
+  x-events-consumed:
+  - source: AgriKonnect V1 `GET /api/v1/integration/events` (outbox `domain_events`)
+    types:
+    - identity.session_revoked   # payload { userId, scope: ALL|TOKEN, reason, tokenFingerprint }
+    - identity.access_changed    # payload { userId, scope: RIGHTS } — réappliquer les droits
+    - membership.roles_changed   # payload { userId, rolesBefore, rolesAfter }
+  x-client-surface:
+    description: >-
+      Surface appelée directement par les clients Web et Mobile V1 (base `VITE_COREMESH_API_URL` /
+      `EXPO_PUBLIC_COREMESH_API_URL`) avec `Authorization: Bearer <JWT V1>` et `X-Organization-Id`.
+      Parité OBLIGATOIRE avec les routes V1 actuelles (méthodes, chemins, enveloppe
+      `{ success, data, meta }`, codes d'erreur) : schémas de référence dans
+      `AgriKonnect V1 backend/src/docs/openapi.json`.
+    prefixes:
+    - /api/v1/messaging       # conversations, messages, groupes, blocages, signalement, POST /sync (hors ligne)
+    - /api/v1/calls           # config, éligibilité, historique, accept/decline/cancel/leave/end/token
+    - /api/v1/notifications   # liste, lecture, préférences
+    - /api/v1/statuses        # statuts (nouveau, à spécifier)
+    - /api/v1/comm-profile    # profil de communication (nouveau, à spécifier)
+    - /api/v1/me/push-devices # appareils push FCM/APNs
+    realtime: Socket.IO, chemin `/realtime`, jeton JWT V1 dans `auth.token` (`COREMESH_REALTIME_URL`).
+servers:
+- url: /
+  description: Serveur relatif ; exposition via la passerelle à configurer.
+security:
+- serviceToken: []
+tags:
+- name: Conversation
+- name: Notification
+- name: Sms
+- name: Directory
+paths:
+  /api/v1/integration/conversations:
+    post:
+      operationId: openConversation
+      summary: Ouvrir (ou retrouver) une conversation liée à un objet métier V1
+      tags: [Conversation]
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      - $ref: '#/components/parameters/SourceServiceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversationOpen'
+      responses:
+        '201':
+          description: Conversation créée, ou existante pour le même sujet (idempotent).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationRef'
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+      x-status: PROPOSED
+  /api/v1/integration/notifications:
+    post:
+      operationId: sendNotification
+      summary: Notifier N utilisateurs (in-app, push, SMS) — l'e-mail reste en V1
+      tags: [Notification]
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      - $ref: '#/components/parameters/SourceServiceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+      responses:
+        '202':
+          description: Lot accepté ; `accepted` liste les remises créées (doublons de `dedupeKey` exclus).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationAccepted'
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+      x-status: PROPOSED
+      x-rules:
+      - Préférences utilisateur (canal × type) respectées ; alias `message.received` ↔ `message.new`.
+      - Langue du DESTINATAIRE (annuaire projeté, champ `locale`), repli français.
+      - '`dedupeKey` unique par destinataire et par canal : `${dedupeKey}:${userId}:${channel}`.'
+  /api/v1/integration/sms:
+    post:
+      operationId: sendSms
+      summary: Acheminer un SMS (alerte métier ou vérification du téléphone)
+      tags: [Sms]
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      - $ref: '#/components/parameters/SourceServiceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmsRequest'
+      responses:
+        '201':
+          description: SMS pris en charge (journal de remise tenu par CORE-MESH).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SmsAccepted'
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+      x-status: PROPOSED
+      x-rules:
+      - Pour `purpose=OTP`, la V1 génère le code, sa durée de vie et ses plafonds ; CORE-MESH n'achemine que le texte et ne le journalise jamais en clair.
+      - Consentement SMS, heures calmes et plafonds quotidiens appliqués par CORE-MESH pour `purpose=ALERT`.
+  /api/v1/integration/directory:
+    post:
+      operationId: syncDirectorySnapshot
+      summary: Projection idempotente de l'annuaire V1 (upserts)
+      tags: [Directory]
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      - $ref: '#/components/parameters/SourceServiceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DirectorySnapshot'
+      responses:
+        '202':
+          description: Instantané appliqué (upserts) ; rejouer le même instantané ne change rien.
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+      x-status: PROPOSED
+      x-rules:
+      - '`status: DELETED` retire l''entrée (utilisateur ou organisation) et ferme ses sessions temps réel.'
+      - Une adhésion absente de `memberships` pour un utilisateur projeté est considérée comme inactive.
+      - '`full: true` signale un envoi complet (premier passage du processus V1) ; il reste découpé en lots de 500.'
+components:
+  securitySchemes:
+    serviceToken:
+      type: http
+      scheme: bearer
+      description: Jeton de service V1 → CORE-MESH (`COREMESH_SERVICE_TOKEN`, ≥ 32 caractères). Cible GATE-E : JWT de service / HMAC.
+  parameters:
+    IdempotencyHeader:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, pattern: '^v1-[a-z]+-[0-9a-f]{48}$' }
+    SourceServiceHeader:
+      name: X-Source-Service
+      in: header
+      required: true
+      schema: { type: string, enum: [agrikonnect-v1] }
+  responses:
+    Problem:
+      description: Erreur normalisée.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [success, message]
+            properties:
+              success: { type: boolean, const: false }
+              message: { type: string }
+              code: { type: string }
+              requestId: { type: string }
+  schemas:
+    Channel:
+      type: string
+      enum: [IN_APP, PUSH, SMS]
+    ConversationOpen:
+      type: object
+      additionalProperties: false
+      required: [subjectType, subjectId, participantOrgIds]
+      properties:
+        subjectType: { type: string, examples: [cooperative, order, invitation, plot, harvest] }
+        subjectId: { type: string }
+        participantOrgIds: { type: array, items: { type: string }, uniqueItems: true, description: Triés par la V1. }
+        initiatorUserId: { type: [string, 'null'], format: uuid }
+    ConversationRef:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id]
+          properties:
+            id: { type: string }
+    NotificationRequest:
+      type: object
+      additionalProperties: false
+      required: [userIds, type, title, channels]
+      properties:
+        userIds: { type: array, minItems: 1, items: { type: string, format: uuid }, uniqueItems: true }
+        organizationIds: { type: array, items: { type: string }, uniqueItems: true }
+        type: { type: string, examples: [CONTACT_MESSAGE_NEW, admin.announcement, message.received] }
+        title: { type: string, description: Texte source français ; traduit dans la langue du destinataire. }
+        body: { type: [string, 'null'] }
+        channels: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Channel' } }
+        link: { type: [string, 'null'] }
+        payload: { type: [object, 'null'] }
+        push:
+          type: [object, 'null']
+          properties:
+            genre: { type: string, enum: [NOTIFICATION, APPEL_ENTRANT, APPEL_TERMINE] }
+            ttlSecondes: { type: integer, minimum: 0 }
+            collapseId: { type: string }
+        dedupeKey: { type: [string, 'null'] }
+    NotificationAccepted:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            accepted:
+              type: array
+              items:
+                type: object
+                required: [userId, channel]
+                properties:
+                  userId: { type: string, format: uuid }
+                  channel: { $ref: '#/components/schemas/Channel' }
+                  notificationId: { type: string }
+    SmsRequest:
+      type: object
+      additionalProperties: false
+      required: [text, purpose]
+      anyOf:
+      - required: [userId]
+      - required: [phone]
+      properties:
+        userId: { type: [string, 'null'], format: uuid }
+        phone: { type: [string, 'null'], pattern: '^\+[1-9]\d{6,14}$', description: E.164 ; prioritaire sur le numéro de l'annuaire (vérification du téléphone). }
+        text: { type: string, maxLength: 1600 }
+        purpose: { type: string, enum: [OTP, ALERT, GENERIC] }
+        organizationIds: { type: array, items: { type: string } }
+    SmsAccepted:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id: { type: string }
+    DirectorySnapshot:
+      type: object
+      additionalProperties: false
+      required: [organizations, users]
+      properties:
+        full: { type: boolean, default: false }
+        organizations:
+          type: array
+          maxItems: 500
+          items:
+            type: object
+            required: [id, name, type, status]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              type: { type: string }
+              countryCode: { type: [string, 'null'], minLength: 2, maxLength: 2 }
+              province: { type: [string, 'null'] }
+              status: { type: string, enum: [ACTIVE, DELETED] }
+        users:
+          type: array
+          maxItems: 500
+          items:
+            type: object
+            required: [id, status, memberships]
+            properties:
+              id: { type: string, format: uuid }
+              firstName: { type: [string, 'null'] }
+              lastName: { type: [string, 'null'] }
+              locale: { type: string, default: fr }
+              countryCode: { type: [string, 'null'] }
+              status: { type: string, examples: [ACTIVE, SUSPENDED, DELETED] }
+              phone: { type: [string, 'null'] }
+              memberships:
+                type: array
+                items:
+                  type: object
+                  required: [organizationId, roles]
+                  properties:
+                    organizationId: { type: string }
+                    roles: { type: array, items: { type: string } }

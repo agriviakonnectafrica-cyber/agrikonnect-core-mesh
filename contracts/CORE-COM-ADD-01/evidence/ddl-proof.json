@@ -1,0 +1,325 @@
+{
+  "reference": "CORE-ERD-001-ADD-COM-01",
+  "statut": "PROPOSED",
+  "moteur": "PGlite 0.6.3 (PostgreSQL compilé en WebAssembly, base jetable en mémoire)",
+  "schema": "core_communication",
+  "journalFlyway": [
+    {
+      "version": "001",
+      "script": "V001__expand_baseline.sql",
+      "checksumSha256": "44addff4f3b2741fd19094af6d8e97f43499f6668898d64a2f65eae352748a3f",
+      "success": true
+    },
+    {
+      "version": "002",
+      "script": "V002__expand_status_profile.sql",
+      "checksumSha256": "d311e09da800f1394250f4cf471d4a474e94de2075738808f28ca96d0ff4fada",
+      "success": true
+    },
+    {
+      "version": "003",
+      "script": "V003__expand_directory_outbox_audit.sql",
+      "checksumSha256": "11e3144532b6e3e36a77868298f88490f191f8f9e8d3b244562b546d31c6246a",
+      "success": true
+    }
+  ],
+  "total": 49,
+  "pass": 49,
+  "fail": 0,
+  "controles": [
+    {
+      "id": "DDL-FLYWAY-001",
+      "controle": "Trois migrations Flyway nommées V00N__expand_*",
+      "resultat": "PASS",
+      "details": "V001__expand_baseline.sql, V002__expand_status_profile.sql, V003__expand_directory_outbox_audit.sql"
+    },
+    {
+      "id": "DDL-EXPAND-V001__expand_baseline.sql",
+      "controle": "V001__expand_baseline.sql : aucune instruction destructive",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "DDL-APPLY-V001__expand_baseline.sql",
+      "controle": "V001__expand_baseline.sql : appliquée sans erreur sur PostgreSQL",
+      "resultat": "PASS",
+      "details": "OK"
+    },
+    {
+      "id": "DDL-EXPAND-V002__expand_status_profile.sql",
+      "controle": "V002__expand_status_profile.sql : aucune instruction destructive",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "DDL-APPLY-V002__expand_status_profile.sql",
+      "controle": "V002__expand_status_profile.sql : appliquée sans erreur sur PostgreSQL",
+      "resultat": "PASS",
+      "details": "OK"
+    },
+    {
+      "id": "DDL-EXPAND-V003__expand_directory_outbox_audit.sql",
+      "controle": "V003__expand_directory_outbox_audit.sql : aucune instruction destructive",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "DDL-APPLY-V003__expand_directory_outbox_audit.sql",
+      "controle": "V003__expand_directory_outbox_audit.sql : appliquée sans erreur sur PostgreSQL",
+      "resultat": "PASS",
+      "details": "OK"
+    },
+    {
+      "id": "DDL-STR-001",
+      "controle": "22 tables de communication exactement",
+      "resultat": "PASS",
+      "details": "22 : call_events, call_participants, call_sessions, comm_audit_events, comm_directory_memberships, comm_directory_organizations, comm_directory_users, comm_outbox_events, comm_profiles, comm_status_views, comm_statuses, conversations, idempotency_keys, messages, notification_preferences, notifications, push_devices, rate_limit_hits, sms_batch_logs, sms_consents, sms_messages, user_blocks"
+    },
+    {
+      "id": "DDL-STR-002",
+      "controle": "Aucune table V1 dans le schéma",
+      "resultat": "PASS",
+      "details": "profiles, memberships, organizations, domain_events, audit_logs, settings"
+    },
+    {
+      "id": "DDL-ISO-001",
+      "controle": "Zéro clé étrangère hors du schéma core_communication",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "DDL-STR-003",
+      "controle": "Chaque table a une clé primaire",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "DDL-NAME-001",
+      "controle": "Contraintes nommées pk_/uq_/fk_/ck_ (D02)",
+      "resultat": "PASS",
+      "details": "131 contraintes ; écarts : []"
+    },
+    {
+      "id": "DDL-ID-001",
+      "controle": "Identifiants uuid sans DEFAULT (UUIDv7 côté application, D01)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "DDL-TIME-001",
+      "controle": "Tous les instants en timestamptz (D03)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "INV-STATUS-001",
+      "controle": "Statut à created_at + 24 h accepté",
+      "resultat": "PASS",
+      "details": "OK"
+    },
+    {
+      "id": "INV-STATUS-002",
+      "controle": "Statut à 23 h refusé (CHECK 24 h)",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-STATUS-003",
+      "controle": "Statut à 48 h refusé (CHECK 24 h)",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-STATUS-004",
+      "controle": "Média vidéo refusé dans un statut",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-STATUS-005",
+      "controle": "Note vocale > 60 s refusée",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-STATUS-006",
+      "controle": "Statut texte sans texte refusé",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-OFFLINE-001",
+      "controle": "Statut rejoué avec le même localTempId refusé (unicité)",
+      "resultat": "PASS",
+      "details": "23505"
+    },
+    {
+      "id": "INV-MSG-001",
+      "controle": "Un sujet métier V<n>.* n’ouvre qu’une conversation",
+      "resultat": "PASS",
+      "details": "23505"
+    },
+    {
+      "id": "INV-MSG-002",
+      "controle": "Préfixe de version hors V1..V10 refusé",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-MSG-003",
+      "controle": "Discussion directe entre indépendants (sans organisation) acceptée",
+      "resultat": "PASS",
+      "details": "OK"
+    },
+    {
+      "id": "INV-OFFLINE-002",
+      "controle": "Message rejoué avec le même localTempId refusé (unicité)",
+      "resultat": "PASS",
+      "details": "23505"
+    },
+    {
+      "id": "INV-MSG-004",
+      "controle": "Message > 3000 caractères refusé",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-MSG-005",
+      "controle": "Se bloquer soi-même refusé",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-CALL-001",
+      "controle": "Appel AUDIO accepté",
+      "resultat": "PASS",
+      "details": "OK"
+    },
+    {
+      "id": "INV-CALL-002",
+      "controle": "Appel VIDEO refusé par la base",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-SMS-001",
+      "controle": "Numéro non E.164 refusé",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-SMS-002",
+      "controle": "Consentement retiré sans date de retrait refusé",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-PUSH-001",
+      "controle": "Même jeton FCM enregistré deux fois refusé",
+      "resultat": "PASS",
+      "details": "23505"
+    },
+    {
+      "id": "INV-OUTBOX-001",
+      "controle": "Événement sans donnée personnelle accepté",
+      "resultat": "PASS",
+      "details": "OK"
+    },
+    {
+      "id": "INV-OUTBOX-002",
+      "controle": "Événement portant un téléphone refusé",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-OUTBOX-003",
+      "controle": "Événement portant le texte du message refusé",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-OUTBOX-004",
+      "controle": "Enveloppe avec tenantId refusée",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-OUTBOX-005",
+      "controle": "Type hors domaine comm.* refusé",
+      "resultat": "PASS",
+      "details": "23514"
+    },
+    {
+      "id": "INV-OUTBOX-006",
+      "controle": "Séquence monotone attribuée par la base",
+      "resultat": "PASS",
+      "details": "[{\"sequence\":1}]"
+    },
+    {
+      "id": "INV-AUDIT-001",
+      "controle": "Modification d’une ligne d’audit refusée",
+      "resultat": "PASS",
+      "details": "42501"
+    },
+    {
+      "id": "INV-AUDIT-002",
+      "controle": "Confirmation d’émission vers CORE-OBS-01 admise",
+      "resultat": "PASS",
+      "details": "OK"
+    },
+    {
+      "id": "INV-AUDIT-003",
+      "controle": "Seconde confirmation refusée (figée)",
+      "resultat": "PASS",
+      "details": "42501"
+    },
+    {
+      "id": "INV-AUDIT-004",
+      "controle": "Suppression d’une ligne d’audit refusée",
+      "resultat": "PASS",
+      "details": "42501"
+    },
+    {
+      "id": "INV-STATUS-007",
+      "controle": "Vue enregistrée deux fois refusée (vues idempotentes)",
+      "resultat": "PASS",
+      "details": "23505"
+    },
+    {
+      "id": "INV-STATUS-008",
+      "controle": "Purge des expirés : statut et vues supprimés",
+      "resultat": "PASS",
+      "details": "purgés=1 vues=0"
+    },
+    {
+      "id": "PRIV-001",
+      "controle": "Runtime : lecture des conversations autorisée",
+      "resultat": "PASS",
+      "details": "null"
+    },
+    {
+      "id": "PRIV-002",
+      "controle": "Runtime : DELETE sur l’Outbox refusé",
+      "resultat": "PASS",
+      "details": "42501"
+    },
+    {
+      "id": "PRIV-003",
+      "controle": "Runtime : DELETE sur les messages refusé",
+      "resultat": "PASS",
+      "details": "42501"
+    },
+    {
+      "id": "PRIV-004",
+      "controle": "Readonly : écriture refusée",
+      "resultat": "PASS",
+      "details": "42501"
+    },
+    {
+      "id": "PRIV-005",
+      "controle": "PUBLIC n’a aucun accès au schéma",
+      "resultat": "PASS",
+      "details": "false"
+    }
+  ]
+}

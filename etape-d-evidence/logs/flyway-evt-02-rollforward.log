@@ -1,0 +1,10 @@
+A more recent version of Flyway is available. Find out more about Flyway 13.13.0 at https://rd.gt/3rXiSlV
+
+Flyway OSS Edition 10.22.0 by Redgate
+
+See release notes here: https://rd.gt/416ObMi
+Database: jdbc:postgresql://127.0.0.1:55432/AGRIKONNECT_DB_02 (PostgreSQL 16.16)
+Successfully validated 5 migrations (execution time 00:00.036s)
+Current version of schema "core_event_relay": 003
+Migrating schema "core_event_relay" to version "004 - expand replay indexes and statistics"
+Successfully applied 1 migration to schema "core_event_relay", now at version v004 (execution time 00:00.016s)

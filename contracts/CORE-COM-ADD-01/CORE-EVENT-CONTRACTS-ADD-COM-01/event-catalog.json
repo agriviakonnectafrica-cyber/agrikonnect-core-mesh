@@ -1,0 +1,229 @@
+{
+  "reference": "CORE-EVENT-CONTRACTS-ADD-COM-01",
+  "extends": "CORE-EVENT-CONTRACTS-001",
+  "version": "0.1.0-proposal",
+  "status": "PROPOSED",
+  "compatibility": "BACKWARD",
+  "envelope": "../../CORE-EVENT-CONTRACTS-001/schemas/envelope.schema.json",
+  "payloads": "schemas/payloads-com.schema.json",
+  "transport": {
+    "reference": "CORE-EVENT-TRANSPORT-001",
+    "outbox": "core_communication.comm_outbox_events",
+    "relay": "CORE-EVT-02 (Lot 5)",
+    "broker": "Redis Streams — phase 1 (RES-01)",
+    "deliveryGuarantee": "at-least-once",
+    "exactlyOnceEndToEnd": false
+  },
+  "events": [
+    {
+      "eventType": "comm.conversation.opened.v1",
+      "title": "Conversation ouverte",
+      "description": "Conversation ouverte — contrat proposé (addendum ADD-COM-01).",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "externalConsumers": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8",
+        "V9",
+        "V10"
+      ],
+      "partitionKey": "payload.conversationId",
+      "idempotencyKey": "conversationId + OPENED",
+      "dataClassification": "interne",
+      "payloadDefinition": "CommConversationOpened",
+      "stream": "core-mesh.comm.conversation.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/comm.conversation.opened.v1.schema.json",
+      "example": "examples/comm.conversation.opened.v1.json"
+    },
+    {
+      "eventType": "comm.message.sent.v1",
+      "title": "Message accepté",
+      "description": "Message accepté — contrat proposé (addendum ADD-COM-01).",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "externalConsumers": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8",
+        "V9",
+        "V10"
+      ],
+      "partitionKey": "payload.conversationId",
+      "idempotencyKey": "messageId + SENT",
+      "dataClassification": "interne",
+      "payloadDefinition": "CommMessageSent",
+      "stream": "core-mesh.comm.message.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/comm.message.sent.v1.schema.json",
+      "example": "examples/comm.message.sent.v1.json"
+    },
+    {
+      "eventType": "comm.call.started.v1",
+      "title": "Appel audio lancé",
+      "description": "Appel audio lancé — contrat proposé (addendum ADD-COM-01).",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "externalConsumers": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8",
+        "V9",
+        "V10"
+      ],
+      "partitionKey": "payload.callId",
+      "idempotencyKey": "callId + STARTED",
+      "dataClassification": "interne",
+      "payloadDefinition": "CommCallStarted",
+      "stream": "core-mesh.comm.call.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/comm.call.started.v1.schema.json",
+      "example": "examples/comm.call.started.v1.json"
+    },
+    {
+      "eventType": "comm.call.ended.v1",
+      "title": "Appel terminé",
+      "description": "Appel terminé — contrat proposé (addendum ADD-COM-01).",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "externalConsumers": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8",
+        "V9",
+        "V10"
+      ],
+      "partitionKey": "payload.callId",
+      "idempotencyKey": "callId + ENDED",
+      "dataClassification": "interne",
+      "payloadDefinition": "CommCallEnded",
+      "stream": "core-mesh.comm.call.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/comm.call.ended.v1.schema.json",
+      "example": "examples/comm.call.ended.v1.json"
+    },
+    {
+      "eventType": "comm.notification.requested.v1",
+      "title": "Notification demandée",
+      "description": "Notification demandée — contrat proposé (addendum ADD-COM-01).",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "externalConsumers": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8",
+        "V9",
+        "V10"
+      ],
+      "partitionKey": "payload.notificationRequestId",
+      "idempotencyKey": "notificationRequestId + REQUESTED",
+      "dataClassification": "interne",
+      "payloadDefinition": "CommNotificationRequested",
+      "stream": "core-mesh.comm.notification.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/comm.notification.requested.v1.schema.json",
+      "example": "examples/comm.notification.requested.v1.json"
+    },
+    {
+      "eventType": "comm.status.published.v1",
+      "title": "Statut publié",
+      "description": "Statut publié — contrat proposé (addendum ADD-COM-01).",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "externalConsumers": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8",
+        "V9",
+        "V10"
+      ],
+      "partitionKey": "payload.statusId",
+      "idempotencyKey": "statusId + PUBLISHED",
+      "dataClassification": "interne",
+      "payloadDefinition": "CommStatusPublished",
+      "stream": "core-mesh.comm.status.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/comm.status.published.v1.schema.json",
+      "example": "examples/comm.status.published.v1.json"
+    },
+    {
+      "eventType": "comm.push.dispatched.v1",
+      "title": "Envoi Push traité",
+      "description": "Envoi Push traité — contrat proposé (addendum ADD-COM-01).",
+      "producer": "CORE-INT-01",
+      "consumers": [
+        "CORE-OBS-01"
+      ],
+      "externalConsumers": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8",
+        "V9",
+        "V10"
+      ],
+      "partitionKey": "payload.recipientId",
+      "idempotencyKey": "dispatchId + DISPATCHED",
+      "dataClassification": "interne",
+      "payloadDefinition": "CommPushDispatched",
+      "stream": "core-mesh.comm.push.v1",
+      "compatibility": "BACKWARD",
+      "status": "PROPOSED",
+      "schema": "schemas/events/comm.push.dispatched.v1.schema.json",
+      "example": "examples/comm.push.dispatched.v1.json"
+    }
+  ]
+}

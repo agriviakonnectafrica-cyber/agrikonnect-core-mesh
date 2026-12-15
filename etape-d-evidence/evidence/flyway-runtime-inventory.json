@@ -1,0 +1,413 @@
+{
+  "status": "VERIFIED",
+  "journals": {
+    "CORE-OBS-01": {
+      "schema": "core_audit_event",
+      "history_table": "flyway_schema_history_obs_01",
+      "migrations": [
+        {
+          "installed_rank": 0,
+          "version": null,
+          "description": "<< Flyway Schema Creation >>",
+          "checksum": null,
+          "success": true,
+          "installed_on": "2026-12-08T17:36:56.962144Z",
+          "execution_time": 0
+        },
+        {
+          "installed_rank": 1,
+          "version": "001",
+          "description": "expand baseline",
+          "checksum": 492692184,
+          "success": true,
+          "installed_on": "2026-12-08T17:36:57.015083Z",
+          "execution_time": 68
+        },
+        {
+          "installed_rank": 2,
+          "version": "002",
+          "description": "expand addenda",
+          "checksum": 1284189392,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:02.740016Z",
+          "execution_time": 35
+        },
+        {
+          "installed_rank": 3,
+          "version": "003",
+          "description": "expand validation and migration journal",
+          "checksum": 460339319,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:02.857519Z",
+          "execution_time": 4
+        },
+        {
+          "installed_rank": 4,
+          "version": "004",
+          "description": "expand replay indexes and statistics",
+          "checksum": -979470186,
+          "success": true,
+          "installed_on": "2026-12-08T17:40:37.999863Z",
+          "execution_time": 19
+        }
+      ]
+    },
+    "CORE-MDM-01": {
+      "schema": "core_reference_data",
+      "history_table": "flyway_schema_history_mdm_01",
+      "migrations": [
+        {
+          "installed_rank": 0,
+          "version": null,
+          "description": "<< Flyway Schema Creation >>",
+          "checksum": null,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:07.786650Z",
+          "execution_time": 0
+        },
+        {
+          "installed_rank": 1,
+          "version": "001",
+          "description": "expand baseline",
+          "checksum": 458587630,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:07.858965Z",
+          "execution_time": 56
+        },
+        {
+          "installed_rank": 2,
+          "version": "002",
+          "description": "expand addenda",
+          "checksum": 6978035,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:07.975524Z",
+          "execution_time": 39
+        },
+        {
+          "installed_rank": 3,
+          "version": "003",
+          "description": "expand validation and migration journal",
+          "checksum": -2084237818,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:08.027230Z",
+          "execution_time": 9
+        },
+        {
+          "installed_rank": 4,
+          "version": "004",
+          "description": "expand replay indexes and statistics",
+          "checksum": 905754203,
+          "success": true,
+          "installed_on": "2026-12-08T17:40:39.615058Z",
+          "execution_time": 12
+        }
+      ]
+    },
+    "CORE-MDM-02": {
+      "schema": "core_identifier_mapping",
+      "history_table": "flyway_schema_history_mdm_02",
+      "migrations": [
+        {
+          "installed_rank": 0,
+          "version": null,
+          "description": "<< Flyway Schema Creation >>",
+          "checksum": null,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:09.550051Z",
+          "execution_time": 0
+        },
+        {
+          "installed_rank": 1,
+          "version": "001",
+          "description": "expand baseline",
+          "checksum": -862249931,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:09.594945Z",
+          "execution_time": 46
+        },
+        {
+          "installed_rank": 2,
+          "version": "002",
+          "description": "expand addenda",
+          "checksum": 1033052558,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:09.722697Z",
+          "execution_time": 21
+        },
+        {
+          "installed_rank": 3,
+          "version": "003",
+          "description": "expand validation and migration journal",
+          "checksum": 1301887229,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:09.763108Z",
+          "execution_time": 9
+        },
+        {
+          "installed_rank": 4,
+          "version": "004",
+          "description": "expand replay indexes and statistics",
+          "checksum": -459747382,
+          "success": true,
+          "installed_on": "2026-12-08T17:40:41.366322Z",
+          "execution_time": 14
+        }
+      ]
+    },
+    "CORE-EVT-01": {
+      "schema": "core_event_registry",
+      "history_table": "flyway_schema_history_evt_01",
+      "migrations": [
+        {
+          "installed_rank": 0,
+          "version": null,
+          "description": "<< Flyway Schema Creation >>",
+          "checksum": null,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:11.376852Z",
+          "execution_time": 0
+        },
+        {
+          "installed_rank": 1,
+          "version": "001",
+          "description": "expand baseline",
+          "checksum": 1532779858,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:11.442485Z",
+          "execution_time": 54
+        },
+        {
+          "installed_rank": 2,
+          "version": "002",
+          "description": "expand addenda",
+          "checksum": 1972286633,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:11.580305Z",
+          "execution_time": 32
+        },
+        {
+          "installed_rank": 3,
+          "version": "003",
+          "description": "expand validation and migration journal",
+          "checksum": -1103409657,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:11.631107Z",
+          "execution_time": 5
+        },
+        {
+          "installed_rank": 4,
+          "version": "004",
+          "description": "expand replay indexes and statistics",
+          "checksum": -921253304,
+          "success": true,
+          "installed_on": "2026-12-08T17:40:43.016261Z",
+          "execution_time": 14
+        }
+      ]
+    },
+    "CORE-EVT-02": {
+      "schema": "core_event_relay",
+      "history_table": "flyway_schema_history_evt_02",
+      "migrations": [
+        {
+          "installed_rank": 0,
+          "version": null,
+          "description": "<< Flyway Schema Creation >>",
+          "checksum": null,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:13.193290Z",
+          "execution_time": 0
+        },
+        {
+          "installed_rank": 1,
+          "version": "001",
+          "description": "expand baseline",
+          "checksum": -571288718,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:13.251066Z",
+          "execution_time": 44
+        },
+        {
+          "installed_rank": 2,
+          "version": "002",
+          "description": "expand addenda",
+          "checksum": 1005228561,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:13.364742Z",
+          "execution_time": 22
+        },
+        {
+          "installed_rank": 3,
+          "version": "003",
+          "description": "expand validation and migration journal",
+          "checksum": 150817810,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:13.397540Z",
+          "execution_time": 5
+        },
+        {
+          "installed_rank": 4,
+          "version": "004",
+          "description": "expand replay indexes and statistics",
+          "checksum": -2036204823,
+          "success": true,
+          "installed_on": "2026-12-08T17:40:36.268737Z",
+          "execution_time": 16
+        }
+      ]
+    },
+    "CORE-PAY-01": {
+      "schema": "core_payment_connector",
+      "history_table": "flyway_schema_history_pay_01",
+      "migrations": [
+        {
+          "installed_rank": 0,
+          "version": null,
+          "description": "<< Flyway Schema Creation >>",
+          "checksum": null,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:14.969997Z",
+          "execution_time": 0
+        },
+        {
+          "installed_rank": 1,
+          "version": "001",
+          "description": "expand baseline",
+          "checksum": -1839033537,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:15.020355Z",
+          "execution_time": 62
+        },
+        {
+          "installed_rank": 2,
+          "version": "002",
+          "description": "expand addenda",
+          "checksum": -1951788455,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:15.155869Z",
+          "execution_time": 17
+        },
+        {
+          "installed_rank": 3,
+          "version": "003",
+          "description": "expand validation and migration journal",
+          "checksum": -170743865,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:15.183975Z",
+          "execution_time": 8
+        },
+        {
+          "installed_rank": 4,
+          "version": "004",
+          "description": "expand replay indexes and statistics",
+          "checksum": 1366731376,
+          "success": true,
+          "installed_on": "2026-12-08T17:40:44.618541Z",
+          "execution_time": 24
+        }
+      ]
+    },
+    "CORE-PAY-02": {
+      "schema": "core_payment_webhook",
+      "history_table": "flyway_schema_history_pay_02",
+      "migrations": [
+        {
+          "installed_rank": 0,
+          "version": null,
+          "description": "<< Flyway Schema Creation >>",
+          "checksum": null,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:16.818957Z",
+          "execution_time": 0
+        },
+        {
+          "installed_rank": 1,
+          "version": "001",
+          "description": "expand baseline",
+          "checksum": -2118725827,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:16.879125Z",
+          "execution_time": 51
+        },
+        {
+          "installed_rank": 2,
+          "version": "002",
+          "description": "expand addenda",
+          "checksum": 276426264,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:16.985771Z",
+          "execution_time": 21
+        },
+        {
+          "installed_rank": 3,
+          "version": "003",
+          "description": "expand validation and migration journal",
+          "checksum": 687232681,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:17.021158Z",
+          "execution_time": 3
+        },
+        {
+          "installed_rank": 4,
+          "version": "004",
+          "description": "expand replay indexes and statistics",
+          "checksum": -717184684,
+          "success": true,
+          "installed_on": "2026-12-08T17:40:46.340947Z",
+          "execution_time": 12
+        }
+      ]
+    },
+    "CORE-INT-01": {
+      "schema": "core_external_integration",
+      "history_table": "flyway_schema_history_int_01",
+      "migrations": [
+        {
+          "installed_rank": 0,
+          "version": null,
+          "description": "<< Flyway Schema Creation >>",
+          "checksum": null,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:18.517160Z",
+          "execution_time": 0
+        },
+        {
+          "installed_rank": 1,
+          "version": "001",
+          "description": "expand baseline",
+          "checksum": -60321884,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:18.571940Z",
+          "execution_time": 60
+        },
+        {
+          "installed_rank": 2,
+          "version": "002",
+          "description": "expand addenda",
+          "checksum": 989290915,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:18.718253Z",
+          "execution_time": 16
+        },
+        {
+          "installed_rank": 3,
+          "version": "003",
+          "description": "expand validation and migration journal",
+          "checksum": 1278906875,
+          "success": true,
+          "installed_on": "2026-12-08T17:37:18.746117Z",
+          "execution_time": 11
+        },
+        {
+          "installed_rank": 4,
+          "version": "004",
+          "description": "expand replay indexes and statistics",
+          "checksum": -1691901751,
+          "success": true,
+          "installed_on": "2026-12-08T17:40:48.044389Z",
+          "execution_time": 12
+        }
+      ]
+    }
+  }
+}

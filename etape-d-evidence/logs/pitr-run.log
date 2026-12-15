@@ -1,0 +1,1 @@
+{"status": "PASS", "rpo_seconds": 1.119, "rto_seconds": 0.226, "pre": {"DB_01": 1, "DB_02": 1}, "post": {"DB_01": 0, "DB_02": 0}}

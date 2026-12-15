@@ -1,0 +1,71 @@
+{
+  "reference": "CORE-API-CONTRACTS-001",
+  "version": "1.0.0-proposal",
+  "status": "PROPOSED",
+  "specifications": [
+    {
+      "service": "CORE-EVT-01",
+      "file": "CORE-API-CONTRACTS-001/openapi/core-evt-01.openapi.yaml",
+      "paths": 11,
+      "operations": 16,
+      "schemas": 32,
+      "status": "PROPOSED"
+    },
+    {
+      "service": "CORE-EVT-02",
+      "file": "CORE-API-CONTRACTS-001/openapi/core-evt-02.openapi.yaml",
+      "paths": 8,
+      "operations": 8,
+      "schemas": 25,
+      "status": "PROPOSED"
+    },
+    {
+      "service": "CORE-PAY-01",
+      "file": "CORE-API-CONTRACTS-001/openapi/core-pay-01.openapi.yaml",
+      "paths": 9,
+      "operations": 14,
+      "schemas": 32,
+      "status": "PROPOSED"
+    },
+    {
+      "service": "CORE-PAY-02",
+      "file": "CORE-API-CONTRACTS-001/openapi/core-pay-02.openapi.yaml",
+      "paths": 9,
+      "operations": 9,
+      "schemas": 25,
+      "status": "PROPOSED"
+    },
+    {
+      "service": "CORE-MDM-01",
+      "file": "CORE-API-CONTRACTS-001/openapi/core-mdm-01.openapi.yaml",
+      "paths": 9,
+      "operations": 14,
+      "schemas": 32,
+      "status": "PROPOSED"
+    },
+    {
+      "service": "CORE-MDM-02",
+      "file": "CORE-API-CONTRACTS-001/openapi/core-mdm-02.openapi.yaml",
+      "paths": 9,
+      "operations": 14,
+      "schemas": 32,
+      "status": "PROPOSED"
+    },
+    {
+      "service": "CORE-INT-01",
+      "file": "CORE-API-CONTRACTS-001/openapi/core-int-01.openapi.yaml",
+      "paths": 12,
+      "operations": 19,
+      "schemas": 36,
+      "status": "PROPOSED"
+    },
+    {
+      "service": "CORE-OBS-01",
+      "file": "CORE-API-CONTRACTS-001/openapi/core-obs-01.openapi.yaml",
+      "paths": 6,
+      "operations": 9,
+      "schemas": 28,
+      "status": "PROPOSED"
+    }
+  ]
+}

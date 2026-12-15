@@ -1,0 +1,17 @@
+# CORE-MDM-02 — preuve d'idempotence REST concurrente (MDM-02-D09)
+# script: infra/scripts/prove-mdm02-idempotency.mjs — 2026-12-09T14:03:17Z
+# service: node dist/main.js :13003 — Keycloak realm agrikonnect-test — OBS :13001 actif
+
+OK   GET namespaces → 200 (reçu 200)
+OK   POST initial → 201 (reçu 201)
+OK   1re réponse Idempotency-Replayed=false (reçu false)
+OK   rejeu Idempotency-Replayed=true (reçu true)
+OK   le rejeu renvoie le même id métier
+     course terminée en 19 ms — codes 201 / 201
+OK   aucune réponse 5xx (reçu 201, 201)
+OK   les deux requêtes aboutissent à 201 (rejeu transparent)
+OK   un seul agrégat créé (ids 01a25b1d-5d9c-7386-8c45-b7b2feb16e9d / 01a25b1d-5d9c-7386-8c45-b7b2feb16e9d)
+OK   exactement une réponse marquée rejouée (reçu false, true)
+OK   une seule ligne Outbox IDENTIFIER_MAPPING_CREATED (reçu 1)
+
+VERDICT : PASS

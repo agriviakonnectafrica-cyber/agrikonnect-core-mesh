@@ -1,0 +1,38 @@
+{
+  "formatVersion": 1,
+  "domain": "AGRIKONNECT_CORE_AUDIT_BATCH_HMAC_SHA256_V1",
+  "canonicalization": "AGRIKONNECT-AUDIT-JCS-1",
+  "batchId": "01a256bd-9dd6-733f-8130-c0bcf1908fab",
+  "periodStart": "2026-12-08T12:00:00.000000Z",
+  "periodEnd": "2026-12-08T13:00:00.000000Z",
+  "createdAt": "2026-12-08T17:39:57.023433Z",
+  "previousBatchId": null,
+  "previousBatchRootHmac": null,
+  "chains": [
+    {
+      "partition": "CORE-CONCURRENT",
+      "fromSequence": 1,
+      "toSequence": 41,
+      "previousHmac": null,
+      "lastHmac": "zuti6rPju3_wLIRvMQHVWp2q2pEZcy4nrUAAvG8uRow",
+      "recordCount": 41,
+      "keyVersions": [
+        1
+      ],
+      "recordIndexSha256": "62c88e4db9a06e20573c0a5cde0ac10a8c113b58d614d81b3e0ea35847358fcb"
+    },
+    {
+      "partition": "CORE-MDM-01",
+      "fromSequence": 1,
+      "toSequence": 6,
+      "previousHmac": null,
+      "lastHmac": "ms1DsomA33JN21aoShbVkhh65oMuv-7ig0QzWfYQ1oE",
+      "recordCount": 6,
+      "keyVersions": [
+        1
+      ],
+      "recordIndexSha256": "796678ec3bfef268b1c7d9d50735ed8798ec21b55d3980293bf1899b84452858"
+    }
+  ],
+  "recordCountTotal": 47
+}

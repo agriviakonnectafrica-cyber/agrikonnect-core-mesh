@@ -1,0 +1,16 @@
+
+> agrikonnect-core-mesh@1.0.0 build
+> npm run build --workspace=@agrikonnect/core-common && npm run build --workspace=@agrikonnect/core-obs-01 && npm run build --workspace=@agrikonnect/core-mdm-01
+
+
+> @agrikonnect/core-common@1.0.0 build
+> tsc -p tsconfig.build.json
+
+
+> @agrikonnect/core-obs-01@1.0.0 build
+> tsc -p tsconfig.build.json
+
+
+> @agrikonnect/core-mdm-01@1.0.0 build
+> tsc -p tsconfig.build.json
+

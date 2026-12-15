@@ -1,0 +1,31 @@
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+Selecting previously unselected package libjemalloc2:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 47748 files and directories currently installed.)
+Preparing to unpack .../libjemalloc2_5.3.0-3_amd64.deb ...
+Unpacking libjemalloc2:amd64 (5.3.0-3) ...
+Selecting previously unselected package liblzf1:amd64.
+Preparing to unpack .../liblzf1_3.6-4+b3_amd64.deb ...
+Unpacking liblzf1:amd64 (3.6-4+b3) ...
+Selecting previously unselected package redis-tools.
+Preparing to unpack .../redis-tools_5%3a8.0.2-3+deb13u3_amd64.deb ...
+Unpacking redis-tools (5:8.0.2-3+deb13u3) ...
+Selecting previously unselected package redis-server.
+Preparing to unpack .../redis-server_5%3a8.0.2-3+deb13u3_amd64.deb ...
+Unpacking redis-server (5:8.0.2-3+deb13u3) ...
+Setting up libjemalloc2:amd64 (5.3.0-3) ...
+Setting up liblzf1:amd64 (3.6-4+b3) ...
+Setting up redis-tools (5:8.0.2-3+deb13u3) ...
+Setting up redis-server (5:8.0.2-3+deb13u3) ...
+invoke-rc.d: policy-rc.d denied execution of start.
+Created symlink '/etc/systemd/system/redis.service' → '/usr/lib/systemd/system/redis-server.service'.
+Created symlink '/etc/systemd/system/multi-user.target.wants/redis-server.service' → '/usr/lib/systemd/system/redis-server.service'.
+/usr/sbin/policy-rc.d returned 101, not running 'start redis-server.service'
+Processing triggers for libc-bin (2.41-12+deb13u5) ...

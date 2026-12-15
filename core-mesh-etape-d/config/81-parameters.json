@@ -1,0 +1,655 @@
+{
+  "reference": "AGRIKONNECT-CORE-ETAPE-D-CONFIG-001",
+  "version": "1.0",
+  "status": "APPROVED_FOR_TEST",
+  "parameters": [
+    {
+      "reserve": "RES-06",
+      "key": "core.backup.rpo_minutes",
+      "unit": "minutes",
+      "value": "15",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-06",
+      "key": "core.backup.rto_minutes",
+      "unit": "minutes",
+      "value": "60",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-06",
+      "key": "core.backup.full.cron",
+      "unit": "cron UTC",
+      "value": "hebdomadaire",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-06",
+      "key": "core.backup.incremental.cron",
+      "unit": "cron UTC",
+      "value": "quotidien",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-06",
+      "key": "core.backup.restore_test.cron",
+      "unit": "cron UTC",
+      "value": "mensuel, base alternée",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-06",
+      "key": "core.backup.dr_exercise.cron",
+      "unit": "cron UTC",
+      "value": "trimestriel, deux bases",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.public",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "vie de la publication + 12 mois",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.internal",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "12 mois en ligne + 24 mois archive",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.confidential",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "12 mois en ligne + 36 mois archive",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.secret",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "12 mois en ligne + 36 mois archive",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.audit_proof",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "24 mois en ligne, 7 ans au total",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.logs",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "30 jours en ligne + 90 jours archive",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.traces",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "7 jours en ligne + 30 jours archive",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.metrics",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "30 jours brutes + 13 mois agrégées",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.backups",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "35 jours + 12 mensuelles",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.outbox_published",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "7 jours",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.dlq_terminal",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "30 jours",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.rest_idempotency",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "7 jours après état terminal",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.inbox_dedup",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "30 jours",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-08",
+      "key": "core.retention.schema_migration",
+      "unit": "durée ISO-8601 ou règle",
+      "value": "vie du service + 1 an",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.slo.api.monthly_availability",
+      "unit": "ratio mensuel",
+      "value": "0.999",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.slo.api.read_p95_ms",
+      "unit": "ms",
+      "value": "300",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.slo.api.write_p95_ms",
+      "unit": "ms",
+      "value": "800",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.slo.event.publish_p95_seconds",
+      "unit": "secondes",
+      "value": "60",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.slo.webhook.ack_p95_ms",
+      "unit": "ms",
+      "value": "2000",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.capacity.api_sustained_rps_per_service",
+      "unit": "requêtes/s",
+      "value": "25",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.capacity.api_peak_rps_per_service",
+      "unit": "requêtes/s",
+      "value": "100",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.capacity.audit_sustained_eps",
+      "unit": "événements/s",
+      "value": "100",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.capacity.audit_peak_eps",
+      "unit": "événements/s",
+      "value": "1000",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.capacity.outbox_test_rows",
+      "unit": "lignes",
+      "value": "1000000",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.capacity.audit_test_rows",
+      "unit": "lignes",
+      "value": "10000000",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.pagination.default_limit",
+      "unit": "éléments",
+      "value": "50",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.pagination.max_limit",
+      "unit": "éléments",
+      "value": "200",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.partition.row_trigger",
+      "unit": "lignes",
+      "value": "50000000",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-10",
+      "key": "core.partition.size_trigger_gb",
+      "unit": "Go",
+      "value": "100",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.retry.max_attempts",
+      "unit": "tentatives",
+      "value": "10",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.retry.base_delay",
+      "unit": "durée ISO-8601",
+      "value": "PT2S",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.retry.multiplier",
+      "unit": "facteur",
+      "value": "2",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.retry.max_delay",
+      "unit": "durée ISO-8601",
+      "value": "PT5M",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.retry.max_elapsed",
+      "unit": "durée ISO-8601",
+      "value": "PT30M",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.retry.jitter",
+      "unit": "algorithme",
+      "value": "full",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.relay.lease_duration",
+      "unit": "durée ISO-8601",
+      "value": "PT1M",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.relay.lease_renewal",
+      "unit": "durée ISO-8601",
+      "value": "PT20S",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.relay.max_in_flight_per_worker",
+      "unit": "messages",
+      "value": "50",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.circuit.failure_ratio",
+      "unit": "ratio",
+      "value": "0.50",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.circuit.window_requests",
+      "unit": "appels",
+      "value": "20",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-12",
+      "key": "core.circuit.open_duration",
+      "unit": "durée ISO-8601",
+      "value": "PT30S",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-16",
+      "key": "core.event.inline_payload_max_bytes",
+      "unit": "octets",
+      "value": "262144",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-16",
+      "key": "core.event.object_payload_max_bytes",
+      "unit": "octets",
+      "value": "5242880",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-16",
+      "key": "core.event.object_orphan_grace",
+      "unit": "durée ISO-8601",
+      "value": "PT24H",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-17",
+      "key": "core.payment.amount_precision",
+      "unit": "chiffres",
+      "value": "19,4",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-17",
+      "key": "core.payment.rounding_mode",
+      "unit": "mode",
+      "value": "HALF_EVEN",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-17",
+      "key": "core.payment.unknown_check_schedule",
+      "unit": "durées ISO-8601",
+      "value": "1m,5m,15m,1h,6h,24h",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-17",
+      "key": "core.payment.refund.partial_allowed",
+      "unit": "booléen",
+      "value": "true si prestataire compatible",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-18",
+      "key": "core.webhook.timestamp_window",
+      "unit": "durée ISO-8601",
+      "value": "PT5M",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-18",
+      "key": "core.webhook.rotation_overlap",
+      "unit": "durée ISO-8601",
+      "value": "PT24H maximum",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-18",
+      "key": "core.webhook.signature_algorithm",
+      "unit": "algorithme",
+      "value": "par adaptateur, HMAC-SHA256 si disponible",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-19",
+      "key": "core.mdm.version_format",
+      "unit": "format",
+      "value": "entier séquentiel par domaine",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-19",
+      "key": "core.mdm.hierarchy_max_depth",
+      "unit": "niveaux",
+      "value": "32",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-19",
+      "key": "core.mdm.cache_ttl",
+      "unit": "durée ISO-8601",
+      "value": "PT15M",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-20",
+      "key": "core.mdm2.conflict_target",
+      "unit": "jours ouvrés",
+      "value": "5",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-20",
+      "key": "core.mdm2.import_max_rows",
+      "unit": "lignes",
+      "value": "50000",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-20",
+      "key": "core.mdm2.import_max_bytes",
+      "unit": "octets",
+      "value": "26214400",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-21",
+      "key": "core.integration.connect_timeout",
+      "unit": "durée ISO-8601",
+      "value": "PT3S",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-21",
+      "key": "core.integration.read_timeout",
+      "unit": "durée ISO-8601",
+      "value": "PT30S",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-21",
+      "key": "core.integration.max_concurrency_per_connector",
+      "unit": "exécutions",
+      "value": "1",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-21",
+      "key": "core.integration.misfire_grace",
+      "unit": "durée ISO-8601",
+      "value": "PT15M",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-21",
+      "key": "core.integration.transform_cpu_budget",
+      "unit": "durée ISO-8601",
+      "value": "PT0.1S",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-21",
+      "key": "core.integration.transform_max_output_bytes",
+      "unit": "octets",
+      "value": "10485760",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-21",
+      "key": "core.integration.max_records_per_execution",
+      "unit": "enregistrements",
+      "value": "10000",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-22",
+      "key": "core.audit.batch_period",
+      "unit": "durée ISO-8601",
+      "value": "PT1H",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-22",
+      "key": "core.audit.anchor_frequency",
+      "unit": "règle",
+      "value": "chaque lot + consolidation quotidienne",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-22",
+      "key": "core.audit.key_rotation_period",
+      "unit": "durée ISO-8601",
+      "value": "P180D",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-22",
+      "key": "core.audit.key_verification_retention",
+      "unit": "règle",
+      "value": "durée des preuves + 90 jours",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-22",
+      "key": "core.audit.offline_copies",
+      "unit": "copies",
+      "value": "2 dont une hors site",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-22",
+      "key": "core.audit.offline_verification_frequency",
+      "unit": "cron UTC",
+      "value": "trimestriel et après rotation",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "RES-22",
+      "key": "core.audit.hmac_key_reference",
+      "unit": "référence Vault",
+      "value": "agrikonnect/<env>/core-obs-01/audit-integrity",
+      "externalization": "Vault",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "MIGRATION",
+      "key": "core.migration.tool",
+      "unit": "outil",
+      "value": "Flyway Community + SQL natif",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "MIGRATION",
+      "key": "core.migration.out_of_order",
+      "unit": "booléen",
+      "value": "false",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "MIGRATION",
+      "key": "core.migration.validate_on_migrate",
+      "unit": "booléen",
+      "value": "true",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    },
+    {
+      "reserve": "MIGRATION",
+      "key": "core.migration.clean_enabled",
+      "unit": "booléen",
+      "value": "false",
+      "externalization": "Vault / config service",
+      "status": "APPROVED_FOR_TEST"
+    }
+  ]
+}

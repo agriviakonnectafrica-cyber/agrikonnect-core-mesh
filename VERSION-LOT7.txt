@@ -1,0 +1,5 @@
+lot=7
+service=CORE-PAY-02
+build=20261211-175659
+install_mode=overlay
+manifest=MANIFEST-LOT7.sha256

@@ -1,0 +1,9 @@
+A more recent version of Flyway is available. Find out more about Flyway 13.13.0 at https://rd.gt/3rXiSlV
+
+Flyway OSS Edition 10.22.0 by Redgate
+
+See release notes here: https://rd.gt/416ObMi
+Database: jdbc:postgresql://127.0.0.1:55432/AGRIKONNECT_DB_01 (PostgreSQL 16.16)
+Successfully validated 5 migrations (execution time 00:00.043s)
+Current version of schema "core_reference_data": 004
+Schema "core_reference_data" is up to date. No migration necessary.

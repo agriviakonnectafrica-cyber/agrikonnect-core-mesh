@@ -1,0 +1,91 @@
+{
+  "reference": "CORE-CONTRACTS-GLOBAL-VERIFICATION-001",
+  "date": "2026-12-08",
+  "status": "PROPOSED",
+  "summary": {
+    "checks_total": 13,
+    "checks_pass": 13,
+    "checks_fail": 0,
+    "manifest_files": 162
+  },
+  "checks": [
+    {
+      "id": "GLOBAL-OPENAPI-RUN",
+      "controle": "verify_openapi.py exécuté avec succès",
+      "resultat": "PASS",
+      "details": "{\"specifications\": 8, \"paths\": 73, \"operations\": 103, \"checks_total\": 1020, \"checks_pass\": 1020, \"checks_fail\": 0, \"delete_operations\": 0, \"implemented\": false}"
+    },
+    {
+      "id": "GLOBAL-OPENAPI-OUT",
+      "controle": "Sortie verify_openapi.py lisible",
+      "resultat": "PASS",
+      "details": "{\"specifications\": 8, \"paths\": 73, \"operations\": 103, \"checks_total\": 1020, \"checks_pass\": 1020, \"checks_fail\": 0, \"delete_operations\": 0, \"implemented\": false}\n"
+    },
+    {
+      "id": "GLOBAL-JSONSCHEMA-RUN",
+      "controle": "verify_events.py exécuté avec succès",
+      "resultat": "PASS",
+      "details": "{\"event_types\": 58, \"payload_definitions\": 25, \"schemas\": 61, \"valid_examples\": 58, \"negative_cases\": 22, \"negative_cases_rejected\": 22, \"checks_total\": 1204, \"checks_pass\": 1204, \"checks_fail\": 0, \"implemented\": false}"
+    },
+    {
+      "id": "GLOBAL-JSONSCHEMA-OUT",
+      "controle": "Sortie verify_events.py lisible",
+      "resultat": "PASS",
+      "details": "{\"event_types\": 58, \"payload_definitions\": 25, \"schemas\": 61, \"valid_examples\": 58, \"negative_cases\": 22, \"negative_cases_rejected\": 22, \"checks_total\": 1204, \"checks_pass\": 1204, \"checks_fail\": 0, \"implemented\": false}\n"
+    },
+    {
+      "id": "GLOBAL-API-SUMMARY",
+      "controle": "Synthèse OpenAPI sans échec",
+      "resultat": "PASS",
+      "details": "{'specifications': 8, 'paths': 73, 'operations': 103, 'checks_total': 1020, 'checks_pass': 1020, 'checks_fail': 0, 'delete_operations': 0, 'implemented': False}"
+    },
+    {
+      "id": "GLOBAL-EVT-SUMMARY",
+      "controle": "Synthèse JSON Schema sans échec",
+      "resultat": "PASS",
+      "details": "{'event_types': 58, 'payload_definitions': 25, 'schemas': 61, 'valid_examples': 58, 'negative_cases': 22, 'negative_cases_rejected': 22, 'checks_total': 1204, 'checks_pass': 1204, 'checks_fail': 0, 'implemented': False}"
+    },
+    {
+      "id": "GLOBAL-COMPAT",
+      "controle": "Baseline sans retrait ni modification",
+      "resultat": "PASS",
+      "details": "{'removed': [], 'changed': []}"
+    },
+    {
+      "id": "GLOBAL-MANIFEST-EXISTS",
+      "controle": "Manifeste SHA-256 présent",
+      "resultat": "PASS",
+      "details": "/home/user/core-mesh-contracts/MANIFEST.sha256"
+    },
+    {
+      "id": "GLOBAL-MANIFEST-FORMAT",
+      "controle": "Manifeste au format SHA-256",
+      "resultat": "PASS",
+      "details": "162"
+    },
+    {
+      "id": "GLOBAL-MANIFEST-HASH",
+      "controle": "Toutes les empreintes du manifeste correspondent",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "GLOBAL-MANIFEST-COMPLETE",
+      "controle": "Manifeste complet sans fichier omis",
+      "resultat": "PASS",
+      "details": "{'manquants': [], 'en_trop': []}"
+    },
+    {
+      "id": "GLOBAL-NO-IMPL",
+      "controle": "Aucun DDL, code de production ou fichier d'environnement",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "GLOBAL-NO-PROD-CLAIM",
+      "controle": "Les preuves indiquent implemented=false",
+      "resultat": "PASS",
+      "details": "{'openapi': False, 'events': False}"
+    }
+  ]
+}

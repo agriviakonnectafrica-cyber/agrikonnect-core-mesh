@@ -1,0 +1,50 @@
+/home/user/core-mesh-etape-d/tests/dynamic_tests.py:68: SyntaxWarning: invalid escape sequence '\_'
+  dbs = [r[0] for r in admin.execute("SELECT datname FROM pg_database WHERE datname LIKE %s ORDER BY 1", ("AGRIKONNECT\_DB\_%",)).fetchall()]
+/home/user/core-mesh-etape-d/tests/dynamic_tests.py:74: SyntaxWarning: invalid escape sequence '\_'
+  schemas = [r[0] for r in conn.execute("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE %s ORDER BY 1", ("core\_%",)).fetchall()]
+/home/user/core-mesh-etape-d/tests/dynamic_tests.py:140: SyntaxWarning: invalid escape sequence '\_'
+  WHERE c.contype='f' AND n.nspname LIKE %s""", ("core\_%",))
+/home/user/core-mesh-etape-d/tests/dynamic_tests.py:143: SyntaxWarning: invalid escape sequence '\_'
+  AND c.conname NOT LIKE %s""", ("core\_%", "fk\_reference\_item\_lineage%"))
+/home/user/core-mesh-etape-d/tests/dynamic_tests.py:143: SyntaxWarning: invalid escape sequence '\_'
+  AND c.conname NOT LIKE %s""", ("core\_%", "fk\_reference\_item\_lineage%"))
+/home/user/core-mesh-etape-d/tests/dynamic_tests.py:146: SyntaxWarning: invalid escape sequence '\_'
+  AND c.conname LIKE %s""", ("core\_%", "fk\_reference\_item\_lineage%"))
+/home/user/core-mesh-etape-d/tests/dynamic_tests.py:146: SyntaxWarning: invalid escape sequence '\_'
+  AND c.conname LIKE %s""", ("core\_%", "fk\_reference\_item\_lineage%"))
+/home/user/core-mesh-etape-d/tests/dynamic_tests.py:150: SyntaxWarning: invalid escape sequence '\_'
+  WHERE c.contype='f' AND n.nspname LIKE %s AND sn.nspname <> dn.nspname""", ("core\_%",))
+[PASS] D-DDL-01 — 2 bases et 8 schémas 5/3 créés
+[PASS] D-DDL-02 — PK/FK/UNIQUE/CHECK/dates positifs et négatifs
+[PASS] D-ISO-01 — 32 rôles, privilèges et isolation 5/3
+[PASS] D-ISO-02 — search_path propriétaire + pg_catalog uniquement
+[PASS] D-APP-01 — Append-only : INSERT oui, UPDATE/DELETE non
+[PASS] D-APP-02 — Contenu publié refusé, transition DEPRECATED autorisée
+[PASS] D-AUD-01 — RECORD avec FK et HMAC vérifié
+[PASS] D-AUD-02 — BATCH sans enregistrement accepté
+[PASS] D-AUD-03 — BATCH avec enregistrement rejeté
+[PASS] D-MDM-01 — Même lignée et même code sur deux versions
+[PASS] D-MDM-02 — Chevauchement rejeté, dérogation historisée
+[PASS] D-MDM-03 — Cycle, parent autre version et profondeur rejetés
+[PASS] D-EVT-01 — Atomicité état/Outbox et doublon détectable
+[PASS] D-EVT-02 — Deux consommateurs concurrents, un seul effet
+[PASS] D-API-01 — Réponse 201 rejouable puis conflit logique 409
+[PASS] D-PAY-01 — UNKNOWN conservé, répétition idempotente bloquée
+[PASS] D-PAY-02 — Signature invalide mise en quarantaine et retraitement historisé
+[PASS] D-MIG-01 — 8 journaux Flyway indépendants, checksums et roll-forward
+[PASS] D-MIG-02 — DROP/TRUNCATE bloqués et clean Flyway désactivé
+[PASS] D-SEC-01 — JWT valide accepté, six invalides refusés sans journaliser le jeton
+[PASS] D-SEC-02 — 27 scopes, refus interservice et SoD
+[PASS] D-SEC-03 — 33 usages et rotations avec vérification historique
+[PASS] D-SEC-04 — Aucun secret/JWT/payload sensible dans les artefacts
+[PASS] D-RES-02 — Rejeu DLQ borné, auditable et idempotent
+[PASS] D-RES-04 — Révocation signature, vérification historique et reprise RB-05
+[PENDING_EXTERNAL] D-AUD-04 — 30 cas RES-22 — exécution externe requise
+[PENDING_EXTERNAL] D-PERF-01 — Volumétrie RES-10 — exécution externe requise
+[PENDING_EXTERNAL] D-BAK-01 — Restauration des deux bases — exécution externe requise
+[PENDING_EXTERNAL] D-BAK-02 — PITR — exécution externe requise
+[PENDING_EXTERNAL] D-HA-01 — Bascule PostgreSQL — exécution externe requise
+[PENDING_EXTERNAL] D-HA-02 — Split-brain et fencing — exécution externe requise
+[PENDING_EXTERNAL] D-RES-01 — Panne Redis Streams — exécution externe requise
+[PENDING_EXTERNAL] D-RES-03 — Bascule PostgreSQL RB-04 — exécution externe requise
+{"status": "CORE_DYNAMIC_COMPLETE", "results": 33}

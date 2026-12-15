@@ -1,0 +1,66 @@
+{
+  "formatVersion": 1,
+  "domain": "AGRIKONNECT_CORE_AUDIT_BATCH_HMAC_SHA256_V1",
+  "canonicalization": "AGRIKONNECT-AUDIT-JCS-1",
+  "batchId": "01a256bd-9ef5-7722-8e92-4464a07db20c",
+  "periodStart": "2026-12-08T13:00:00.000000Z",
+  "periodEnd": "2026-12-08T14:00:00.000000Z",
+  "createdAt": "2026-12-08T17:39:57.313058Z",
+  "previousBatchId": "01a256bd-9e90-7783-89f3-50c12696771c",
+  "previousBatchRootHmac": "LlcUZOuwQVSUiMivNMueksXff6GHvm66d9yvPqo2mHM",
+  "chains": [
+    {
+      "partition": "CORE-BOUNDARY",
+      "fromSequence": 1,
+      "toSequence": 2,
+      "previousHmac": null,
+      "lastHmac": "W86NsjbyGNP5etydgXivT_J7I_dDOXhfmVHRqS0y2Bk",
+      "recordCount": 2,
+      "keyVersions": [
+        1
+      ],
+      "recordIndexSha256": "77e393f46e5c8c86748eb0614d2d8c2d0bcee9a9e362b36451bf81edfb567cc1"
+    },
+    {
+      "partition": "CORE-CONCURRENT",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "partition": "CORE-EMPTY-PARTITION",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "partition": "CORE-MDM-01",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "partition": "CORE-ROTATION",
+      "fromSequence": null,
+      "toSequence": null,
+      "previousHmac": null,
+      "lastHmac": null,
+      "recordCount": 0,
+      "keyVersions": [],
+      "recordIndexSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "recordCountTotal": 2
+}

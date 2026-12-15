@@ -1,0 +1,174 @@
+
+> agrikonnect-core-mesh@1.0.0 test:unit
+> npm run test:unit --workspace=@agrikonnect/core-common && npm run test:unit --workspace=@agrikonnect/core-obs-01 && npm run test:unit --workspace=@agrikonnect/core-mdm-01 && npm run test:unit --workspace=@agrikonnect/core-mdm-02 && npm run test:unit --workspace=@agrikonnect/core-evt-01 && npm run test:unit --workspace=@agrikonnect/core-evt-02 && npm run test:unit --workspace=@agrikonnect/core-pay-01 && npm run test:unit --workspace=@agrikonnect/core-pay-02
+
+
+> @agrikonnect/core-common@1.0.0 test:unit
+> jest --runInBand --forceExit --testPathPattern=test/unit
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/packages/core-common/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+PASS test/unit/lot0.spec.ts
+  Lot 0 — identifiants, temps et JCS
+    ✓ génère des UUIDv7 RFC 9562 avec version et variante correctes (324 ms)
+    ✓ normalise les instants RFC 3339 en UTC à la microseconde (22 ms)
+    ✓ applique JCS RFC 8785 et exige des chaînes NFC (3 ms)
+  Lot 0 — configuration externalisée
+    ✓ valide exactement les 81 paramètres approuvés pour le test (10 ms)
+    ✓ valide les 33 usages de clés sans exposer de matière secrète (10 ms)
+    ✓ refuse une configuration runtime incomplète ou implicite (4 ms)
+  Lot 0 — corrélation, pagination et masquage
+    ✓ propage correlation_id/causation_id et conserve la trace W3C entrante (2 ms)
+    ✓ rejette les en-têtes de corrélation invalides (1 ms)
+    ✓ produit des curseurs opaques bornés et des limites configurées (3 ms)
+    ✓ masque secrets, JWT, données métier et références personnelles dans les journaux (1 ms)
+    ✓ écrit des logs JSON UTC corrélés sans fuite de secret (2 ms)
+  Lot 0 — isolation SQL
+    ✓ refuse tout accès SQL hors schéma propriétaire (3 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        1.577 s, estimated 3 s
+Ran all test suites matching /test\/unit/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+> @agrikonnect/core-obs-01@1.0.0 test:unit
+> jest --runInBand --forceExit --testPathPattern=test/unit
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/services/core-obs-01/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+PASS test/unit/obs.spec.ts
+  CORE-OBS-01 — garde-fous HTTP
+    ✓ exige un UUIDv7 minuscule pour les identifiants de ressource (15 ms)
+    ✓ produit des refus D08 typés et non rétentifs (1 ms)
+    ✓ exige une clé d’idempotence non vide bornée à 255 caractères (6 ms)
+  CORE-OBS-01 — vérification HMAC
+    ✓ compare sans court-circuit deux empreintes base64url
+  CORE-OBS-01 — enveloppe canonique de traçabilité
+    ✓ construit une enveloppe stable et refuse une trace non chaînée (11 ms)
+    ✓ ne divulgue jamais eventData dans la réponse publique par défaut (1 ms)
+  CORE-OBS-01 — contrat OpenAPI local
+    ✓ couvre les six chemins exposés sous /api/v1 et le format d’erreur D08 (3 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        0.964 s, estimated 1 s
+Ran all test suites matching /test\/unit/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+> @agrikonnect/core-mdm-01@1.0.0 test:unit
+> jest --runInBand --forceExit --testPathPattern=test/unit
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/services/core-mdm-01/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+PASS test/unit/contracts.spec.ts
+PASS test/unit/hierarchy-reference.service.spec.ts
+PASS test/unit/mdm-policy.spec.ts
+PASS test/unit/version-state.spec.ts
+
+Test Suites: 4 passed, 4 total
+Tests:       66 passed, 66 total
+Snapshots:   0 total
+Time:        1.734 s, estimated 2 s
+Ran all test suites matching /test\/unit/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+> @agrikonnect/core-mdm-02@1.0.0 test:unit
+> jest --runInBand --forceExit --testPathPattern=test/unit
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/services/core-mdm-02/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+PASS test/unit/mapping-policy.spec.ts
+PASS test/unit/contracts.spec.ts
+PASS test/unit/mapping-state.spec.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       61 passed, 61 total
+Snapshots:   0 total
+Time:        1.393 s, estimated 2 s
+Ran all test suites matching /test\/unit/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+> @agrikonnect/core-evt-01@1.0.0 test:unit
+> jest --runInBand --forceExit --testPathPattern=test/unit
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/services/core-evt-01/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+PASS test/unit/schema-compatibility.spec.ts
+PASS test/unit/contracts.spec.ts
+PASS test/unit/schema-lifecycle.spec.ts
+PASS test/unit/event-naming.spec.ts
+
+Test Suites: 4 passed, 4 total
+Tests:       61 passed, 61 total
+Snapshots:   0 total
+Time:        1.817 s, estimated 2 s
+Ran all test suites matching /test\/unit/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+> @agrikonnect/core-evt-02@1.0.0 test:unit
+> jest --runInBand --forceExit --testPathPattern=test/unit
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/services/core-evt-02/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+PASS test/unit/hybrid-payload.spec.ts
+PASS test/unit/contracts.spec.ts
+PASS test/unit/job-state-machine.spec.ts
+PASS test/unit/retry-policy.spec.ts
+
+Test Suites: 4 passed, 4 total
+Tests:       52 passed, 52 total
+Snapshots:   0 total
+Time:        1.204 s, estimated 2 s
+Ran all test suites matching /test\/unit/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+> @agrikonnect/core-pay-01@1.0.0 test:unit
+> jest --runInBand --forceExit --testPathPattern=test/unit
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/services/core-pay-01/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+PASS test/unit/d08-errors.spec.ts
+PASS test/unit/event-payloads.spec.ts
+PASS test/unit/provider-classification.spec.ts
+PASS test/unit/money.spec.ts
+PASS test/unit/contracts.spec.ts
+PASS test/unit/redaction.spec.ts
+PASS test/unit/operation-status.spec.ts
+
+Test Suites: 7 passed, 7 total
+Tests:       109 passed, 109 total
+Snapshots:   0 total
+Time:        1.682 s, estimated 3 s
+Ran all test suites matching /test\/unit/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+> @agrikonnect/core-pay-02@1.0.0 test:unit
+> jest --runInBand --forceExit --testPathPattern=test/unit
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/services/core-pay-02/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+PASS test/unit/d08-errors.spec.ts
+PASS test/unit/contracts.spec.ts
+PASS test/unit/provider-catalog.spec.ts
+PASS test/unit/event-payloads.spec.ts
+PASS test/unit/redaction.spec.ts
+{"timestamp":"2026-12-11T15:49:49.777Z","level":"WARN","service":"CORE-PAY-02","environment":"test","instance":"CORE-PAY-02-42809","correlation_id":null,"trace_id":null,"span_id":null,"operation":"provider_catalog_load","outcome":"FAILURE","error_code":"PROVIDER_CATALOG_ABSENT","data_classification":"INTERNE","duration_ms":null,"message":"CORE_PAY_02_PROVIDERS_FILE absent : aucun fournisseur accepté (fail-closed).","attributes":{}}
+PASS test/unit/signature.spec.ts
+
+Test Suites: 6 passed, 6 total
+Tests:       121 passed, 121 total
+Snapshots:   0 total
+Time:        1.416 s, estimated 2 s
+Ran all test suites matching /test\/unit/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

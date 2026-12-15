@@ -1,0 +1,36 @@
+{
+  "reference": "CORE-EVENT-TRANSPORT-001",
+  "version": "1.0.0-proposal",
+  "status": "PROPOSED",
+  "broker": "Redis Streams — phase 1 (RES-01)",
+  "deliveryGuarantee": "at-least-once",
+  "exactlyOnceEndToEnd": false,
+  "producerPattern": [
+    "Écrire l'état métier et technical_outbox_event dans la même transaction locale.",
+    "Le relayeur lit les lignes disponibles, publie dans Redis Streams, puis marque la publication.",
+    "Un échec après publication mais avant marquage peut produire un doublon : le consommateur doit être idempotent."
+  ],
+  "consumerPattern": [
+    "Valider l'enveloppe et le schéma avant traitement.",
+    "Dédupliquer par (consumerService, idempotencyKey) dans un magasin durable.",
+    "Appliquer l'effet métier et enregistrer la déduplication dans la même transaction locale.",
+    "Accuser réception seulement après persistance ; les paramètres de retry/DLQ restent TBD (RES-12)."
+  ],
+  "streamNaming": "core-mesh.<domain>.<entity>.v1",
+  "consumerGroupNaming": "cg.<consumer-service>.<event-type>.v1",
+  "deadLetterStreamNaming": "core-mesh.dlq.<domain>.v1 — rétention TBD (RES-12)",
+  "partitionOrdering": "Ordre local par partitionKey ; aucun ordre global ni exactly-once.",
+  "checkpoint": "Un checkpoint par source/nom/partition dans CORE-EVT-02 ; sémantique exacte à confirmer.",
+  "payloadMode": "TBD — inline ou référence (RES-16) ; les exemples inline servent uniquement à la validation.",
+  "limits": {
+    "retryThresholds": "TBD (RES-12)",
+    "maxPayloadBytes": "TBD (RES-16)",
+    "retention": "TBD (RES-08/RES-12)"
+  },
+  "addendumDependencies": [
+    "technical_outbox_event : ajouter schema_version, partition_key, data_classification et producer_instance si retenus.",
+    "event_relay_job : ajouter event_type, partition_key, data_classification, causation_id et producer_instance si retenus.",
+    "technical_inbox_receipt : proposition de magasin de déduplication consommateur, unicité (consumer_service, idempotency_key), à ajouter par addendum si approuvé."
+  ],
+  "x-no-ddl-executed": true
+}

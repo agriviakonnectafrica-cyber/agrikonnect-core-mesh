@@ -1,0 +1,41 @@
+213668:C 08 Dec 2026 17:47:53.198 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+213668:C 08 Dec 2026 17:47:53.198 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+213668:C 08 Dec 2026 17:47:53.198 * Redis version=8.0.2, bits=64, commit=00000000, modified=0, pid=213668, just started
+213668:C 08 Dec 2026 17:47:53.198 * Configuration loaded
+213668:M 08 Dec 2026 17:47:53.199 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+213668:M 08 Dec 2026 17:47:53.199 * monotonic clock: POSIX clock_gettime
+213668:M 08 Dec 2026 17:47:53.199 * Running mode=standalone, port=56380.
+213668:M 08 Dec 2026 17:47:53.200 * Server initialized
+213668:M 08 Dec 2026 17:47:53.200 * Reading RDB base file on AOF loading...
+213668:M 08 Dec 2026 17:47:53.200 * Loading RDB produced by version 8.0.2
+213668:M 08 Dec 2026 17:47:53.200 * RDB age 49 seconds
+213668:M 08 Dec 2026 17:47:53.200 * RDB memory usage when created 0.64 Mb
+213668:M 08 Dec 2026 17:47:53.200 * RDB is base AOF
+213668:M 08 Dec 2026 17:47:53.200 * Done loading RDB, keys loaded: 0, keys expired: 0.
+213668:M 08 Dec 2026 17:47:53.200 * DB loaded from base file appendonly.aof.1.base.rdb: 0.000 seconds
+213668:M 08 Dec 2026 17:47:53.202 * DB loaded from incr file appendonly.aof.1.incr.aof: 0.002 seconds
+213668:M 08 Dec 2026 17:47:53.202 * DB loaded from append only file: 0.002 seconds
+213668:M 08 Dec 2026 17:47:53.202 * Opening AOF incr file appendonly.aof.1.incr.aof on server start
+213668:M 08 Dec 2026 17:47:53.202 * Ready to accept connections tcp
+214005:C 08 Dec 2026 17:48:05.771 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+214005:C 08 Dec 2026 17:48:05.771 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+214005:C 08 Dec 2026 17:48:05.771 * Redis version=8.0.2, bits=64, commit=00000000, modified=0, pid=214005, just started
+214005:C 08 Dec 2026 17:48:05.771 * Configuration loaded
+214005:M 08 Dec 2026 17:48:05.771 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+214005:M 08 Dec 2026 17:48:05.771 * monotonic clock: POSIX clock_gettime
+214005:M 08 Dec 2026 17:48:05.772 * Running mode=standalone, port=56380.
+214005:M 08 Dec 2026 17:48:05.772 * Server initialized
+214005:M 08 Dec 2026 17:48:05.772 * Reading RDB base file on AOF loading...
+214005:M 08 Dec 2026 17:48:05.772 * Loading RDB produced by version 8.0.2
+214005:M 08 Dec 2026 17:48:05.772 * RDB age 61 seconds
+214005:M 08 Dec 2026 17:48:05.772 * RDB memory usage when created 0.64 Mb
+214005:M 08 Dec 2026 17:48:05.772 * RDB is base AOF
+214005:M 08 Dec 2026 17:48:05.772 * Done loading RDB, keys loaded: 0, keys expired: 0.
+214005:M 08 Dec 2026 17:48:05.772 * DB loaded from base file appendonly.aof.1.base.rdb: 0.000 seconds
+214005:M 08 Dec 2026 17:48:05.775 * DB loaded from incr file appendonly.aof.1.incr.aof: 0.002 seconds
+214005:M 08 Dec 2026 17:48:05.775 * DB loaded from append only file: 0.003 seconds
+214005:M 08 Dec 2026 17:48:05.775 * Opening AOF incr file appendonly.aof.1.incr.aof on server start
+214005:M 08 Dec 2026 17:48:05.775 * Ready to accept connections tcp
+214005:M 08 Dec 2026 17:48:10.382 * User requested shutdown...
+214005:M 08 Dec 2026 17:48:10.382 * Calling fsync() on the AOF file.
+214005:M 08 Dec 2026 17:48:10.384 # Redis is now ready to exit, bye bye...

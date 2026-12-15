@@ -1,0 +1,1 @@
+{"status": "PASS", "root": "/home/user/CORE-ETAPE-D-EVIDENCE-001", "files": 276, "transverse": "33/33 PASS", "res22": "30/30 PASS", "migrations": 32, "manifest": "MANIFEST-ETAPE-D.sha256", "manifest_sha256": "f54d43e73b507e45e67f1c3535b57849aba12fc829c0ce8271c6f42acd33f90b", "gate_f": "BLOCKED", "production_code": false}

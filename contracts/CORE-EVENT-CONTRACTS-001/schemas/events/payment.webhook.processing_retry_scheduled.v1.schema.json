@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.webhook.processing_retry_scheduled.v1/1.0.0",
+  "title": "Nouveau traitement de webhook programmé",
+  "description": "Nouveau traitement de webhook programmé — contrat proposé.",
+  "allOf": [
+    {
+      "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/envelope.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "const": "payment.webhook.processing_retry_scheduled.v1"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "schemaVersion": {
+          "const": "1.0.0"
+        }
+      },
+      "required": [
+        "eventType",
+        "eventVersion",
+        "schemaVersion"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "payload": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "payload"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payloads.schema.json#/$defs/WebhookProcessing"
+          }
+        }
+      }
+    }
+  ],
+  "x-status": "PROPOSED",
+  "x-compatibility": "BACKWARD",
+  "x-producer": "CORE-PAY-02",
+  "x-consumers": [
+    "CORE-OBS-01"
+  ],
+  "x-partition-key": "payload.webhookReceiptId",
+  "x-idempotency-key": "processingId + RETRY_SCHEDULED",
+  "x-data-classification": "confidentiel",
+  "x-stream": "core-mesh.payment.webhook.v1",
+  "x-payload-definition": "WebhookProcessing",
+  "x-retry-thresholds": "TBD (RES-12)",
+  "x-max-payload-size": "TBD (RES-16)"
+}

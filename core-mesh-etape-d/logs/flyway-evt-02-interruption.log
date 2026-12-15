@@ -1,0 +1,32 @@
+A more recent version of Flyway is available. Find out more about Flyway 13.13.0 at https://rd.gt/3rXiSlV
+
+Flyway OSS Edition 10.22.0 by Redgate
+
+See release notes here: https://rd.gt/416ObMi
+Database: jdbc:postgresql://127.0.0.1:55432/AGRIKONNECT_DB_02 (PostgreSQL 16.16)
+Successfully validated 5 migrations (execution time 00:00.044s)
+Current version of schema "core_event_relay": 003
+Migrating schema "core_event_relay" to version "004 - expand replay indexes and statistics"
+ERROR: Migration of schema "core_event_relay" to version "004 - expand replay indexes and statistics" failed! Changes successfully rolled back.
+ERROR: Script V004__expand_replay_indexes_and_statistics.sql failed
+------------------------------------------------------------
+SQL State  : 42601
+Error Code : 0
+Message    : ERROR: syntax error at or near "INSTRUCTION_SQL_INVALIDE_POUR_TEST_DE_ROLLBACK"
+  Position: 1
+Location   : /home/user/core-mesh-etape-d/migrations/evt-02/V004__expand_replay_indexes_and_statistics.sql (/home/user/core-mesh-etape-d/migrations/evt-02/V004__expand_replay_indexes_and_statistics.sql)
+Line       : 3
+Statement  : Run Flyway with -X option to see the actual statement causing the problem
+
+Caused by: Script V004__expand_replay_indexes_and_statistics.sql failed
+------------------------------------------------------------
+SQL State  : 42601
+Error Code : 0
+Message    : ERROR: syntax error at or near "INSTRUCTION_SQL_INVALIDE_POUR_TEST_DE_ROLLBACK"
+  Position: 1
+Location   : /home/user/core-mesh-etape-d/migrations/evt-02/V004__expand_replay_indexes_and_statistics.sql (/home/user/core-mesh-etape-d/migrations/evt-02/V004__expand_replay_indexes_and_statistics.sql)
+Line       : 3
+Statement  : Run Flyway with -X option to see the actual statement causing the problem
+
+Caused by: org.postgresql.util.PSQLException: ERROR: syntax error at or near "INSTRUCTION_SQL_INVALIDE_POUR_TEST_DE_ROLLBACK"
+  Position: 1

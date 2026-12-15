@@ -1,0 +1,54 @@
+# CORE-MDM-02 — Matrice des rôles et séparation des responsabilités (MDM-02-D07 réserves D13)
+# relevé le 2026-12-09T13:10:38Z — source : pg_roles / has_table_privilege / has_schema_privilege
+
+## 1. Rôles PostgreSQL
+       rolname        | rolsuper | rolcreatedb | rolcreaterole | rolcanlogin | rolinherit 
+----------------------+----------+-------------+---------------+-------------+------------
+ core_mdm_02_migrator | f        | f           | f             | t           | f
+ core_mdm_02_owner    | f        | f           | f             | f           | f
+ core_mdm_02_readonly | f        | f           | f             | f           | f
+ core_mdm_02_runtime  | f        | f           | f             | t           | f
+(4 rows)
+
+## 2. Privilèges par table
+          table_name           | runtime_select | runtime_insert | runtime_update | runtime_delete | readonly_select 
+-------------------------------+----------------+----------------+----------------+----------------+-----------------
+ identifier_namespace          | t              | t              | t              | f              | f
+ identifier_mapping            | t              | t              | t              | f              | f
+ identifier_mapping_history    | t              | t              | f              | f              | f
+ identifier_mapping_validation | t              | t              | f              | f              | f
+ technical_outbox_event        | t              | t              | t              | f              | f
+ technical_idempotency_record  | t              | t              | t              | f              | t
+ technical_inbox_receipt       | t              | t              | t              | f              | t
+ technical_schema_migration    | f              | f              | f              | f              | t
+(8 rows)
+
+## 3. Scopes OAuth2 et habilitations
+| Client M2M | Scopes | Usage autorisé | SoD |
+|---|---|---|---|
+| core-mdm-02-editor | read, edit | créer namespaces/correspondances, PATCH champs non statutaires, transitions SUSPENDED/REVOKED/MERGED | ne peut ni valider ni résoudre |
+| core-mdm-02-validator | read, validate | créer des validations, décider VALIDATED/REJECTED | ne peut pas valider sa propre création (403 SOD_VIOLATION) |
+| core-mdm-02-resolver | read, resolve | résoudre un CONFLICT avec justification | ne peut pas résoudre sa propre création (403 SOD_VIOLATION) |
+| core-mdm-02-reader | read | lecture namespaces, correspondances, historiques, validations, résolution | aucun droit d'écriture |
+| core-mdm-02-editor-validator | read, edit, validate | preuve négative : le refus de validation par l'auteur vient de la règle SoD, pas du scope | 403 SOD_VIOLATION observé |
+| core-mdm-02-editor-resolver | read, edit, resolve | preuve négative : le refus de résolution par l'auteur vient de la règle SoD | 403 SOD_VIOLATION observé |
+| core-mdm-02-audit-client | core_obs_01.ingest | émission des traces d'audit vers CORE-OBS-01 | n'accède pas à l'API métier (audience core-obs-01) |
+
+## 4. Séparation des responsabilités (SoD) — règles appliquées
+- D07 : `created_by` ≠ acteur validant, vérifié en base (`identifier_mapping.created_by`) à chaque décision.
+- D07/D10 : `created_by` ≠ acteur résolvant, vérifié à chaque résolution de conflit.
+- D08 : la réactivation exige une validation `VALIDATED` postérieure à la suspension (`identifier_mapping_validation.validated_at > identifier_mapping.updated_at` au moment de la suspension).
+- D09 : l'état CONFLICT n'est franchissable que par le scope `resolve`, jamais par `validate`.
+- D13 : la matrice ci-dessus est la formalisation attendue par le verdict Lot 2 ; elle reste PROPOSED jusqu'à GATE-F.
+
+## 5. Matrice runtime × statuts (transitions autorisées par scope)
+| Transition | Scope requis | SoD |
+|---|---|---|
+| PENDING_VALIDATION → ACTIVE | validate | créateur exclu |
+| PENDING_VALIDATION → REJECTED | validate | créateur exclu |
+| PENDING_VALIDATION → CONFLICT | automatique (création) | — |
+| ACTIVE → SUSPENDED | edit | — |
+| ACTIVE/SUSPENDED → REVOKED | edit | — |
+| ACTIVE → MERGED | edit | — |
+| SUSPENDED → ACTIVE | validate (re-validation obligatoire) | créateur exclu |
+| CONFLICT → ACTIVE/REJECTED | resolve + justification | créateur exclu |

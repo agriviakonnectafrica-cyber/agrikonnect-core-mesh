@@ -1,0 +1,4 @@
+
+> agrikonnect-core-mesh@1.0.0 lint
+> tsc -p packages/core-common/tsconfig.build.json --noEmit && tsc -p services/core-obs-01/tsconfig.build.json --noEmit && tsc -p services/core-mdm-01/tsconfig.build.json --noEmit
+

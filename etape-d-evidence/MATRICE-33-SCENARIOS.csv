@@ -1,0 +1,34 @@
+id,status,summary,started_at,finished_at,evidence
+D-API-01,PASS,Réponse 201 rejouable puis conflit logique 409,2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.902108Z,
+D-APP-01,PASS,"Append-only : INSERT oui, UPDATE/DELETE non",2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.781145Z,
+D-APP-02,PASS,"Contenu publié refusé, transition DEPRECATED autorisée",2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.794082Z,
+D-AUD-01,PASS,"RECORD avec FK, HMAC et chaîne vérifiés",2026-12-08T17:43:35.146048Z,2026-12-08T18:13:58.107048Z,evidence/res22-results.json
+D-AUD-02,PASS,BATCH sans enregistrement créé et accepté,2026-12-08T17:43:35.146048Z,2026-12-08T18:13:58.107066Z,evidence/res22-results.json
+D-AUD-03,PASS,BATCH avec enregistrement rejeté par contrainte,2026-12-08T17:43:35.146048Z,2026-12-08T18:13:58.107082Z,evidence/res22-results.json
+D-AUD-04,PASS,Protocole RES-22 complet : 30/30 cas dynamiques PASS,2026-12-08T17:43:35.146048Z,2026-12-08T18:13:58.105335Z,evidence/res22-results.json;logs/res22-core-run.log
+D-BAK-01,PASS,Restauration logique isolée de chaque base et privilèges vérifiés,2026-12-08T17:43:35.146048Z,2026-12-08T18:13:58.105413Z,evidence/backup-restore/restore-verification.json;logs/backup-restore-backup.log;logs/backup-restore-restore.log;logs/backup-restore-verify.log
+D-BAK-02,PASS,"PITR UTC des deux bases, marqueurs et rapprochement RES-22",2026-12-08T17:43:35.146048Z,2026-12-08T18:13:58.106824Z,evidence/pitr/pitr-verification.json;logs/pitr-prepare.log;logs/pitr-run.log
+D-DDL-01,PASS,2 bases et 8 schémas 5/3 créés,2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.173235Z,
+D-DDL-02,PASS,PK/FK/UNIQUE/CHECK/dates positifs et négatifs,2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.351189Z,
+D-EVT-01,PASS,Atomicité état/Outbox et doublon détectable,2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.872699Z,
+D-EVT-02,PASS,"Deux consommateurs concurrents, un seul effet",2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.890259Z,
+D-HA-01,PASS,"Bascule physique avec fencing, RPO/RTO mesurés",2026-12-08T17:43:35.146048Z,2026-12-08T18:13:58.106884Z,evidence/ha-failover/ha-verification.json;logs/ha-failover.log
+D-HA-02,PASS,"Ancien primaire isolé/lecture seule, double écriture refusée",2026-12-08T17:43:35.146048Z,2026-12-08T18:13:58.106921Z,evidence/ha-failover/ha-verification.json;logs/ha-splitbrain.log
+D-ISO-01,PASS,"32 rôles, privilèges et isolation 5/3",2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.632839Z,
+D-ISO-02,PASS,search_path propriétaire + pg_catalog uniquement,2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.763026Z,
+D-MDM-01,PASS,Même lignée et même code sur deux versions,2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.815820Z,
+D-MDM-02,PASS,"Chevauchement rejeté, dérogation historisée",2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.829752Z,
+D-MDM-03,PASS,"Cycle, parent autre version et profondeur rejetés",2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.857357Z,
+D-MIG-01,PASS,"8 journaux Flyway indépendants, checksums et roll-forward",2026-12-08T17:43:35.146048Z,2026-12-08T17:44:01.127389Z,
+D-MIG-02,PASS,DROP/TRUNCATE bloqués et clean Flyway désactivé,2026-12-08T17:43:35.146048Z,2026-12-08T17:44:12.698073Z,
+D-PAY-01,PASS,"UNKNOWN conservé, répétition idempotente bloquée",2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.915768Z,
+D-PAY-02,PASS,Signature invalide mise en quarantaine et retraitement historisé,2026-12-08T17:43:35.146048Z,2026-12-08T17:43:35.948352Z,
+D-PERF-01,PASS,Volumétrie RES-10 exécutée et plans mesurés,2026-12-08T17:43:35.146048Z,2026-12-08T18:13:58.105373Z,evidence/performance/performance-results.json;logs/performance-load.log;logs/performance-measure.log
+D-RES-01,PASS,"Panne Redis SIGKILL, reprise AOF et absence de double effet",2026-12-08T17:43:35.146048Z,2026-12-08T18:13:58.106950Z,evidence/redis-rb01/redis-rb01-verification.json;logs/redis-rb01-prepare.log;logs/redis-rb01-crash.log;logs/redis-rb01-restart.log;logs/redis-rb01-verify.log
+D-RES-02,PASS,"Rejeu DLQ borné, auditable et idempotent",2026-12-08T17:43:35.146048Z,2026-12-08T17:44:13.024083Z,
+D-RES-03,PASS,Bascule PostgreSQL RB-04 et reconstruction de l'ancien primaire,2026-12-08T17:43:35.146048Z,2026-12-08T18:13:58.107018Z,evidence/ha-failover/ha-verification.json;logs/ha-rebuild-rb04.log
+D-RES-04,PASS,"Révocation signature, vérification historique et reprise RB-05",2026-12-08T17:43:35.146048Z,2026-12-08T17:44:13.051467Z,
+D-SEC-01,PASS,"JWT valide accepté, six invalides refusés sans journaliser le jeton",2026-12-08T17:43:35.146048Z,2026-12-08T17:44:12.785740Z,
+D-SEC-02,PASS,"27 scopes, refus interservice et SoD",2026-12-08T17:43:35.146048Z,2026-12-08T17:44:12.790502Z,
+D-SEC-03,PASS,33 usages et rotations avec vérification historique,2026-12-08T17:43:35.146048Z,2026-12-08T17:44:12.997521Z,
+D-SEC-04,PASS,Aucun secret/JWT/payload sensible dans les artefacts,2026-12-08T17:43:35.146048Z,2026-12-08T17:44:13.007722Z,

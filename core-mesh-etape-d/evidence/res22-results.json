@@ -1,0 +1,394 @@
+{
+  "reference": "res22-results.json",
+  "started_at": "2026-12-08T17:39:56.461776Z",
+  "updated_at": "2026-12-08T18:13:58.105316Z",
+  "counts": {
+    "PASS": 30
+  },
+  "results": [
+    {
+      "id": "AUD-T01",
+      "status": "PASS",
+      "summary": "Genèse séquence 1 et previousHmac NULL",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:56.530447Z",
+      "details": {
+        "sequence": 1,
+        "hmac_valid": true
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T02",
+      "status": "PASS",
+      "summary": "Cinq traces chaînées",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:56.601877Z",
+      "details": {
+        "records": 5
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T03",
+      "status": "PASS",
+      "summary": "Canonicalisation JCS indépendante de l'ordre",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:56.604474Z",
+      "details": {
+        "library": "rfc8785 0.1.4"
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T04",
+      "status": "PASS",
+      "summary": "Null, absence et objet vide non ambigus",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:56.618664Z",
+      "details": {
+        "representations": 3
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T05",
+      "status": "PASS",
+      "summary": "NFC obligatoire, UTC et six décimales",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:56.619245Z",
+      "details": {
+        "nfc": true,
+        "precision": 6
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T06",
+      "status": "PASS",
+      "summary": "Altérations détectées sur la copie canonique",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:56.646206Z",
+      "details": {
+        "mutations": 21
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T07",
+      "status": "PASS",
+      "summary": "Suppression détectée dans la copie",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:56.680965Z",
+      "details": {
+        "failures": 3
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T08",
+      "status": "PASS",
+      "summary": "Insertion/réordonnancement détectés",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:56.681306Z",
+      "details": {
+        "reorder_detected": true,
+        "duplicate_detected": true
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T09",
+      "status": "PASS",
+      "summary": "Rejeu détecté par les clés d'idempotence",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:56.724677Z",
+      "details": {
+        "outbox_rows": 1
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T10",
+      "status": "PASS",
+      "summary": "40 insertions concurrentes sans fork",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:56.960998Z",
+      "details": {
+        "records": 40,
+        "seconds": 0.159,
+        "eps": 251.27
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T11",
+      "status": "PASS",
+      "summary": "Rollback transactionnel sans trou",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:56.994655Z",
+      "details": {
+        "next_sequence": 41
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T12",
+      "status": "PASS",
+      "summary": "Contrôle RECORD avec FK 1:N",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.013429Z",
+      "details": {
+        "check_id": "01a256bd-9dcc-7ff5-8e78-5eb70fb5fe65"
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T13",
+      "status": "PASS",
+      "summary": "Lot BATCH valide sans audit_record_id",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.042546Z",
+      "details": {
+        "records": 47
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T14",
+      "status": "PASS",
+      "summary": "BATCH avec FK rejeté par CHECK",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.050615Z",
+      "details": {
+        "sqlstate": "23514",
+        "message": "new row for relation \"audit_integrity_check\" violates check constraint \"ck_audit_integrity_check_scope_strict\""
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T15",
+      "status": "PASS",
+      "summary": "Altération de lot détectée, preuve FAIL conservée",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.060451Z",
+      "details": {
+        "index_entries": 47
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T16",
+      "status": "PASS",
+      "summary": "Bornes début inclus / fin exclue",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.177158Z",
+      "details": {
+        "period1": 2,
+        "period2": 1
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T17",
+      "status": "PASS",
+      "summary": "Partition vide représentée avec compteur zéro",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.227346Z",
+      "details": {
+        "partition": "CORE-EMPTY-PARTITION"
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T18",
+      "status": "PASS",
+      "summary": "Rotation sans rupture historique",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.289094Z",
+      "details": {
+        "old_version": 1,
+        "new_version": 2
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T19",
+      "status": "PASS",
+      "summary": "Lot de transition multi-versions ancré",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.455577Z",
+      "details": {
+        "key_versions": [
+          2,
+          3
+        ]
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T20",
+      "status": "PASS",
+      "summary": "Retrait de clé explicite puis restauration contrôlée",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.468884Z",
+      "details": {
+        "retired_version": 1,
+        "restored": true
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T21",
+      "status": "PASS",
+      "summary": "Nouvelle genèse/ancre de reprise, période marquée",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.592986Z",
+      "details": {
+        "new_key_version": 4,
+        "recovery_partition": "CORE-RECOVERY-20261208T173956"
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T22",
+      "status": "PASS",
+      "summary": "Deux copies relues et vérifiées en lecture seule",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.655877Z",
+      "details": {
+        "copies": 2,
+        "offsite": true,
+        "limitation": "répertoires distincts et chmod 0444/0555 ; supports physiques non disponibles"
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T23",
+      "status": "PASS",
+      "summary": "Fichier manquant et altération détectés",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.674503Z",
+      "details": {
+        "missing_failures": 1,
+        "altered_failures": 2
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T24",
+      "status": "PASS",
+      "summary": "Continuité des ancres et suppression détectée",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.675191Z",
+      "details": {
+        "anchors": 4
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T25",
+      "status": "PASS",
+      "summary": "Restauration PITR UTC des deux bases et rapprochement indépendant",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T18:13:58.105132Z",
+      "details": {
+        "target": "2026-12-08T17:46:12.437334Z",
+        "rpo_seconds": 1.119,
+        "rto_seconds": 0.226,
+        "pre_target_markers": {
+          "DB_01": 1,
+          "DB_02": 1
+        },
+        "post_target_markers": {
+          "DB_01": 0,
+          "DB_02": 0
+        },
+        "audit_chains_valid": true,
+        "independent_anchor": "PASS"
+      },
+      "evidence": [
+        "evidence/pitr/pitr-verification.json",
+        "evidence/pitr/independent-anchor-verification.log",
+        "logs/pitr-prepare.log",
+        "logs/pitr-run.log"
+      ]
+    },
+    {
+      "id": "AUD-T26",
+      "status": "PASS",
+      "summary": "Privilèges runtime et triggers append-only vérifiés",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:57.754058Z",
+      "details": {
+        "tables_roles": 10,
+        "trigger": {
+          "sqlstate": "55000",
+          "message": "Mutation interdite sur la table append-only core_audit_event.audit_record"
+        }
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T27",
+      "status": "PASS",
+      "summary": "Vault indisponible : aucun HMAC ni enregistrement, reprise sûre",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:58.223009Z",
+      "details": {
+        "records_preserved": 7
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T28",
+      "status": "PASS",
+      "summary": "Aucune clé, référence acteur/ressource ou payload en clair dans les preuves",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:58.227534Z",
+      "details": {
+        "files_scanned": 90
+      },
+      "evidence": []
+    },
+    {
+      "id": "AUD-T29",
+      "status": "PASS",
+      "summary": "Volumétrie RES-10 mesurée et chaîne HMAC réelle échantillonnée",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T18:13:58.105251Z",
+      "details": {
+        "audit_rows_loaded": 10000000,
+        "outbox_rows_loaded": 1000000,
+        "audit_storage_bytes": 10075545600,
+        "audit_insert_seconds": 550.969,
+        "index_build_seconds": 269.344,
+        "real_hmac_records": 1000,
+        "real_hmac_ingestion_eps": 378.41,
+        "real_hmac_verification_eps": 771.27,
+        "chain_valid": true,
+        "partitioning_decision": "AUCUN partitionnement initial : 10 000 000 lignes < 50 000 000 et taille mesurée < 100 Go ; réévaluation sur seuil durable ou dégradation",
+        "gin_decision": "CONSERVÉ pour les requêtes de containment mesurées",
+        "limitation": "Les 10 M lignes de charge servent aux plans/stockage ; la chaîne HMAC réelle est mesurée sur 1 000 traces dédiées, sans présenter les lignes synthétiques comme des preuves HMAC."
+      },
+      "evidence": [
+        "evidence/performance/performance-results.json",
+        "logs/performance-load.log",
+        "logs/performance-measure.log",
+        "logs/performance-cleanup.log"
+      ]
+    },
+    {
+      "id": "AUD-T30",
+      "status": "PASS",
+      "summary": "Second opérateur technique, jeton et processus distincts",
+      "started_at": "2026-12-08T17:39:56.461776Z",
+      "finished_at": "2026-12-08T17:39:58.451972Z",
+      "details": {
+        "returncode": 0,
+        "limitation": "double contrôle humain non simulé ; indépendance du processus et du jeton démontrée"
+      },
+      "evidence": []
+    }
+  ]
+}

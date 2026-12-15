@@ -1,0 +1,438 @@
+{
+  "reference": "CORE-COM-ADD-01",
+  "statut": "PROPOSED",
+  "genereLe": "2026-12-10T16:42:17Z",
+  "api": {
+    "paths": 53,
+    "operations": 63
+  },
+  "evenements": {
+    "events": 7,
+    "negativeCases": 31
+  },
+  "total": 70,
+  "pass": 70,
+  "fail": 0,
+  "controles": [
+    {
+      "id": "API-001",
+      "controle": "Document OpenAPI 3.1 valide (openapi-spec-validator)",
+      "resultat": "PASS",
+      "details": "OK"
+    },
+    {
+      "id": "API-002",
+      "controle": "Version OpenAPI 3.1.0",
+      "resultat": "PASS",
+      "details": "3.1.0"
+    },
+    {
+      "id": "API-003",
+      "controle": "53 chemins",
+      "resultat": "PASS",
+      "details": "53"
+    },
+    {
+      "id": "API-004",
+      "controle": "63 opérations",
+      "resultat": "PASS",
+      "details": "63"
+    },
+    {
+      "id": "API-005",
+      "controle": "operationId uniques",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-006",
+      "controle": "Statut PROPOSED partout (document et opérations)",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "API-007",
+      "controle": "Aucune syntaxe Express :param dans les chemins",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "API-008",
+      "controle": "Toute opération (hors santé) exige une sécurité",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-009",
+      "controle": "Paramètres de chemin déclarés exactement",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-010",
+      "controle": "4 opérations d'intégration inter-blocs",
+      "resultat": "PASS",
+      "details": "['/api/v1/integration/conversations', '/api/v1/integration/notifications', '/api/v1/integration/sms', '/api/v1/integration/directory']"
+    },
+    {
+      "id": "API-011",
+      "controle": "Intégration : portée Keycloak dédiée et Idempotency-Key obligatoire",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-012",
+      "controle": "Un jeton de service n'ouvre aucune route utilisateur",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-013",
+      "controle": "Jeton d'appel : audioOnly = true imposé",
+      "resultat": "PASS",
+      "details": "{'const': True}"
+    },
+    {
+      "id": "API-014",
+      "controle": "Session d'appel : media = AUDIO imposé",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "API-015",
+      "controle": "Jeton Push en écriture seule",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "API-016",
+      "controle": "Pièces jointes : aucun type VIDEO",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "API-017",
+      "controle": "SMS d'intégration : numéro explicite réservé à purpose=OTP",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "API-018",
+      "controle": "Temps réel /realtime décrit (rooms user:/org:, sendGuard)",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "API-V1-OK-IntegrationNotificationRequest",
+      "controle": "IntegrationNotificationRequest : le corps envoyé par l'adaptateur V1 est accepté",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-V1-OK-IntegrationSmsRequest",
+      "controle": "IntegrationSmsRequest : le corps envoyé par l'adaptateur V1 est accepté",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-V1-OK-IntegrationDirectoryRequest",
+      "controle": "IntegrationDirectoryRequest : le corps envoyé par l'adaptateur V1 est accepté",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-V1-OK-IntegrationConversationRequest",
+      "controle": "IntegrationConversationRequest : le corps envoyé par l'adaptateur V1 est accepté",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-V1-KO-IntegrationSmsRequest",
+      "controle": "IntegrationSmsRequest : corps hors règle refusé",
+      "resultat": "PASS",
+      "details": "[\"{'userId': None, 'phone': '+243810000000', 'text': 'Alerte', 'purpose': 'ALERT'} is not valid under any of the given schemas\"]"
+    },
+    {
+      "id": "API-V1-KO-IntegrationConversationRequest",
+      "controle": "IntegrationConversationRequest : corps hors règle refusé",
+      "resultat": "PASS",
+      "details": "[\"'cooperative' does not match '^V(10|[1-9])\\\\\\\\.[A-Z][A-Z0-9_]{1,39}$'\"]"
+    },
+    {
+      "id": "API-PARITY-001",
+      "controle": "Parité exacte avec l'atelier (chemins x méthodes)",
+      "resultat": "PASS",
+      "details": "manquants=[] ; en trop=[]"
+    },
+    {
+      "id": "API-PARITY-002",
+      "controle": "Atelier : 53 chemins / 63 opérations",
+      "resultat": "PASS",
+      "details": "53 / 63"
+    },
+    {
+      "id": "EVT-META-001",
+      "controle": "Schémas JSON Schema 2020-12 valides (enveloppe canonique incluse)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EVT-STR-001",
+      "controle": "Les 7 événements comm.*.v1 exactement",
+      "resultat": "PASS",
+      "details": "['comm.call.ended.v1', 'comm.call.started.v1', 'comm.conversation.opened.v1', 'comm.message.sent.v1', 'comm.notification.requested.v1', 'comm.push.dispatched.v1', 'comm.status.published.v1']"
+    },
+    {
+      "id": "EVT-STR-002",
+      "controle": "7 schémas et 7 exemples",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EVT-CAT-001",
+      "controle": "Catalogue valide selon son schéma dérivé du canonique",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EVT-CAT-002",
+      "controle": "Catalogue en statut PROPOSED, compatibilité BACKWARD",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EVT-CAT-003",
+      "controle": "Producteur unique CORE-INT-01",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EVT-PII-001",
+      "controle": "Aucun champ de donnée personnelle ou secret dans les payloads",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EVT-PII-002",
+      "controle": "Payloads fermés (additionalProperties: false)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EVT-ENV-001",
+      "controle": "Enveloppe canonique sans tenantId",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EVT-EX-comm.conversation.opened.v1",
+      "controle": "comm.conversation.opened.v1 : exemple valide (enveloppe canonique + payload)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EVT-KEY-comm.conversation.opened.v1",
+      "controle": "comm.conversation.opened.v1 : clés de partition et d'idempotence résolubles",
+      "resultat": "PASS",
+      "details": "payload.conversationId / conversationId + OPENED"
+    },
+    {
+      "id": "EVT-KEY-EX-comm.conversation.opened.v1",
+      "controle": "comm.conversation.opened.v1 : clés de l'exemple conformes aux formules",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EVT-STREAM-comm.conversation.opened.v1",
+      "controle": "comm.conversation.opened.v1 : nom de stream conforme",
+      "resultat": "PASS",
+      "details": "core-mesh.comm.conversation.v1"
+    },
+    {
+      "id": "EVT-EX-comm.message.sent.v1",
+      "controle": "comm.message.sent.v1 : exemple valide (enveloppe canonique + payload)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EVT-KEY-comm.message.sent.v1",
+      "controle": "comm.message.sent.v1 : clés de partition et d'idempotence résolubles",
+      "resultat": "PASS",
+      "details": "payload.conversationId / messageId + SENT"
+    },
+    {
+      "id": "EVT-KEY-EX-comm.message.sent.v1",
+      "controle": "comm.message.sent.v1 : clés de l'exemple conformes aux formules",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EVT-STREAM-comm.message.sent.v1",
+      "controle": "comm.message.sent.v1 : nom de stream conforme",
+      "resultat": "PASS",
+      "details": "core-mesh.comm.message.v1"
+    },
+    {
+      "id": "EVT-EX-comm.call.started.v1",
+      "controle": "comm.call.started.v1 : exemple valide (enveloppe canonique + payload)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EVT-KEY-comm.call.started.v1",
+      "controle": "comm.call.started.v1 : clés de partition et d'idempotence résolubles",
+      "resultat": "PASS",
+      "details": "payload.callId / callId + STARTED"
+    },
+    {
+      "id": "EVT-KEY-EX-comm.call.started.v1",
+      "controle": "comm.call.started.v1 : clés de l'exemple conformes aux formules",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EVT-STREAM-comm.call.started.v1",
+      "controle": "comm.call.started.v1 : nom de stream conforme",
+      "resultat": "PASS",
+      "details": "core-mesh.comm.call.v1"
+    },
+    {
+      "id": "EVT-EX-comm.call.ended.v1",
+      "controle": "comm.call.ended.v1 : exemple valide (enveloppe canonique + payload)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EVT-KEY-comm.call.ended.v1",
+      "controle": "comm.call.ended.v1 : clés de partition et d'idempotence résolubles",
+      "resultat": "PASS",
+      "details": "payload.callId / callId + ENDED"
+    },
+    {
+      "id": "EVT-KEY-EX-comm.call.ended.v1",
+      "controle": "comm.call.ended.v1 : clés de l'exemple conformes aux formules",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EVT-STREAM-comm.call.ended.v1",
+      "controle": "comm.call.ended.v1 : nom de stream conforme",
+      "resultat": "PASS",
+      "details": "core-mesh.comm.call.v1"
+    },
+    {
+      "id": "EVT-EX-comm.notification.requested.v1",
+      "controle": "comm.notification.requested.v1 : exemple valide (enveloppe canonique + payload)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EVT-KEY-comm.notification.requested.v1",
+      "controle": "comm.notification.requested.v1 : clés de partition et d'idempotence résolubles",
+      "resultat": "PASS",
+      "details": "payload.notificationRequestId / notificationRequestId + REQUESTED"
+    },
+    {
+      "id": "EVT-KEY-EX-comm.notification.requested.v1",
+      "controle": "comm.notification.requested.v1 : clés de l'exemple conformes aux formules",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EVT-STREAM-comm.notification.requested.v1",
+      "controle": "comm.notification.requested.v1 : nom de stream conforme",
+      "resultat": "PASS",
+      "details": "core-mesh.comm.notification.v1"
+    },
+    {
+      "id": "EVT-EX-comm.status.published.v1",
+      "controle": "comm.status.published.v1 : exemple valide (enveloppe canonique + payload)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EVT-KEY-comm.status.published.v1",
+      "controle": "comm.status.published.v1 : clés de partition et d'idempotence résolubles",
+      "resultat": "PASS",
+      "details": "payload.statusId / statusId + PUBLISHED"
+    },
+    {
+      "id": "EVT-KEY-EX-comm.status.published.v1",
+      "controle": "comm.status.published.v1 : clés de l'exemple conformes aux formules",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EVT-STREAM-comm.status.published.v1",
+      "controle": "comm.status.published.v1 : nom de stream conforme",
+      "resultat": "PASS",
+      "details": "core-mesh.comm.status.v1"
+    },
+    {
+      "id": "EVT-EX-comm.push.dispatched.v1",
+      "controle": "comm.push.dispatched.v1 : exemple valide (enveloppe canonique + payload)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EVT-KEY-comm.push.dispatched.v1",
+      "controle": "comm.push.dispatched.v1 : clés de partition et d'idempotence résolubles",
+      "resultat": "PASS",
+      "details": "payload.recipientId / dispatchId + DISPATCHED"
+    },
+    {
+      "id": "EVT-KEY-EX-comm.push.dispatched.v1",
+      "controle": "comm.push.dispatched.v1 : clés de l'exemple conformes aux formules",
+      "resultat": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EVT-STREAM-comm.push.dispatched.v1",
+      "controle": "comm.push.dispatched.v1 : nom de stream conforme",
+      "resultat": "PASS",
+      "details": "core-mesh.comm.push.v1"
+    },
+    {
+      "id": "EVT-NEG-001",
+      "controle": "31 cas négatifs tous rejetés",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "DDL-PROOF-001",
+      "controle": "Preuve PostgreSQL du DDL entièrement PASS",
+      "resultat": "PASS",
+      "details": "49/49 — PGlite 0.6.3 (PostgreSQL compilé en WebAssembly, base jetable en mémoire)"
+    },
+    {
+      "id": "SEAL-CONTRACTS",
+      "controle": "contracts/MANIFEST.sha256 intact (aucun contrat scellé modifié)",
+      "resultat": "PASS",
+      "details": "162/162 ; écarts=[]"
+    },
+    {
+      "id": "SEAL-MANIFEST-LOT0-1.sha256",
+      "controle": "MANIFEST-LOT0-1.sha256 : état scellé documenté inchangé (53/56)",
+      "resultat": "PASS",
+      "details": "53/56 ; écarts=['package.json', 'packages/core-common/src/config/config.service.ts', 'services/core-obs-01/test/integration/obs.integration.spec.ts']"
+    },
+    {
+      "id": "SEAL-MANIFEST-LOT2.sha256",
+      "controle": "MANIFEST-LOT2.sha256 : état scellé documenté inchangé (56/56)",
+      "resultat": "PASS",
+      "details": "56/56 ; écarts=[]"
+    },
+    {
+      "id": "SEAL-MANIFEST-LOT3.sha256",
+      "controle": "MANIFEST-LOT3.sha256 : état scellé documenté inchangé (55/55)",
+      "resultat": "PASS",
+      "details": "55/55 ; écarts=[]"
+    },
+    {
+      "id": "SEAL-MANIFEST-LOT4.sha256",
+      "controle": "MANIFEST-LOT4.sha256 : état scellé documenté inchangé (50/50)",
+      "resultat": "PASS",
+      "details": "50/50 ; écarts=[]"
+    }
+  ]
+}

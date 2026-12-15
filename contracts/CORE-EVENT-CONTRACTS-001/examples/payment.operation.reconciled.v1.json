@@ -1,0 +1,27 @@
+{
+  "eventId": "018f0f2e-7c1a-78f3-8ea5-0000000008f3",
+  "eventType": "payment.operation.reconciled.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-PAY-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-78f4-8eac-0000000008f4",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7899-8c2f-000000000899:RECONCILED",
+  "partitionKey": "018f0f2e-7c1a-7899-8c2f-000000000899",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "operationId": "018f0f2e-7c1a-7899-8c2f-000000000899",
+    "providerId": "018f0f2e-7c1a-789a-8c36-00000000089a",
+    "connectorConfigurationId": "018f0f2e-7c1a-789b-8c3d-00000000089b",
+    "operationReference": "example-operationreference",
+    "operationType": "example-operationtype",
+    "operationStatus": "RECONCILED",
+    "amount": "1250.0000",
+    "currency": "XOF",
+    "requestingService": "example-requestingservice",
+    "requestedAt": "2026-12-08T12:00:00Z"
+  }
+}

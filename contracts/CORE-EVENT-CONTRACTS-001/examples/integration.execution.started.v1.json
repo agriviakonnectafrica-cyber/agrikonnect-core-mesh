@@ -1,0 +1,25 @@
+{
+  "eventId": "018f0f2e-7c1a-73e3-8b35-0000000013e3",
+  "eventType": "integration.execution.started.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-INT-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-73e4-8b3c-0000000013e4",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7389-88bf-000000001389:STARTED",
+  "partitionKey": "018f0f2e-7c1a-7389-88bf-000000001389",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "executionId": "018f0f2e-7c1a-7389-88bf-000000001389",
+    "integrationDefinitionId": "018f0f2e-7c1a-738a-88c6-00000000138a",
+    "connectorConfigurationId": "018f0f2e-7c1a-738b-88cd-00000000138b",
+    "executionReference": "example-executionreference",
+    "executionStatus": "RUNNING",
+    "requestingService": "example-requestingservice",
+    "correlationId": "018f0f2e-7c1a-738c-88d4-00000000138c",
+    "queuedAt": "2026-12-08T12:00:00Z"
+  }
+}

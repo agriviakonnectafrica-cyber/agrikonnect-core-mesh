@@ -1,0 +1,23 @@
+{
+  "eventId": "018f0f2e-7c1a-73df-8b19-0000000003df",
+  "eventType": "event.consumer_registration.registered.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-EVT-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-73e0-8b20-0000000003e0",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7385-88a3-000000000385",
+  "partitionKey": "018f0f2e-7c1a-7386-88aa-000000000386",
+  "dataClassification": "interne",
+  "payload": {
+    "registrationId": "018f0f2e-7c1a-7385-88a3-000000000385",
+    "eventDefinitionId": "018f0f2e-7c1a-7386-88aa-000000000386",
+    "consumerService": "example-consumerservice",
+    "subscriptionMode": "example-subscriptionmode",
+    "status": "ACTIVE",
+    "registeredAt": "2026-12-08T12:00:00Z"
+  }
+}

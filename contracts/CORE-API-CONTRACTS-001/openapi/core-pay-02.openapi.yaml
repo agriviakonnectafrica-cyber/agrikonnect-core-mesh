@@ -1,0 +1,1128 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: AGRIKONNECT CORE-MESH — CORE-PAY-02 Payment Webhook API
+  version: 1.0.0-proposal
+  description: 'Réception durable, signature, déduplication, traitement et rapprochement des notifications de paiement.
+
+
+    Statut PROPOSED : aucun endpoint n''est implémenté ou déployé.'
+  x-status: PROPOSED
+  x-gate: GATE-E PENDING_APPROVAL
+  x-service-code: CORE-PAY-02
+  x-component: COMP-03
+  x-logical-database: core_payment_webhook
+  x-physical-database: AGRIKONNECT_DB_01
+  x-mono-tenant: true
+  x-tenant-id: false
+  x-audit-record-pk: N/A
+  x-deprecation-policy: Toute dépréciation est annoncée, datée et historisée ; aucune suppression silencieuse. Les en-têtes
+    Deprecation/Sunset seront ajoutés lors d'une dépréciation effective.
+  x-idempotency-conventions: Idempotency-Key sur POST/PATCH/actions ; unicité métier ou stockage durable de déduplication
+    à confirmer avant GATE-E.
+  x-sensitive-data-policy: Aucun secret, mot de passe, token, clé privée ou credential en clair. Les champs sensibles sont
+    exclus ou writeOnly/minimisés.
+servers:
+- url: /
+  description: Serveur relatif ; origine et routage APISIX à configurer sans exposer directement les services internes.
+security:
+- oauth2: []
+tags:
+- name: PaymentWebhookReceipt
+  description: Ressource PaymentWebhookReceipt — core_payment_webhook.payment_webhook_receipt
+- name: PaymentWebhookProcessing
+  description: Ressource PaymentWebhookProcessing — core_payment_webhook.payment_webhook_processing
+- name: PaymentWebhookEventReference
+  description: Ressource PaymentWebhookEventReference — core_payment_webhook.payment_webhook_event_reference
+paths:
+  /api/v1/payment-webhook-event-references/{id}:
+    get:
+      operationId: getPaymentWebhookEventReference
+      summary: Lire PaymentWebhookEventReference
+      tags:
+      - PaymentWebhookEventReference
+      security:
+      - oauth2:
+        - core_pay_02.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Ressource trouvée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentWebhookEventReference'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-status: PROPOSED
+  /api/v1/payment-webhook-event-references/{id}/publication:
+    post:
+      operationId: publishPaymentWebhookReference
+      summary: Publier ou republier une référence de rapprochement
+      tags:
+      - PaymentWebhookEventReference
+      security:
+      - oauth2:
+        - core_pay_02.operate
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      responses:
+        '200':
+          description: Action acceptée ou exécutée selon son état.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentWebhookEventReference'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicationRetryAction'
+      x-idempotency-policy: Action idempotente par Idempotency-Key et état courant ; persistance de la clé à confirmer si
+        aucune unicité métier ne la couvre.
+  /api/v1/payment-webhook-processing/{id}:
+    get:
+      operationId: getPaymentWebhookProcessing
+      summary: Lire PaymentWebhookProcessing
+      tags:
+      - PaymentWebhookProcessing
+      security:
+      - oauth2:
+        - core_pay_02.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Ressource trouvée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentWebhookProcessing'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-status: PROPOSED
+  /api/v1/payment-webhook-receipts:
+    get:
+      operationId: listPaymentWebhookReceipt
+      summary: Lister PaymentWebhookReceipt
+      tags:
+      - PaymentWebhookReceipt
+      security:
+      - oauth2:
+        - core_pay_02.read
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: providerCode
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `providerCode`.
+      - name: providerEnvironment
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `providerEnvironment`.
+      - name: receiptStatus
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `receiptStatus`.
+      - name: notificationType
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `notificationType`.
+      responses:
+        '200':
+          description: Page de résultats.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentWebhookReceiptList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+  /api/v1/payment-webhook-receipts/{id}:
+    get:
+      operationId: getPaymentWebhookReceipt
+      summary: Lire PaymentWebhookReceipt
+      tags:
+      - PaymentWebhookReceipt
+      security:
+      - oauth2:
+        - core_pay_02.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Ressource trouvée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentWebhookReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-status: PROPOSED
+  /api/v1/payment-webhook-receipts/{id}/event-references:
+    get:
+      operationId: listPaymentWebhookEventReference
+      summary: Lister PaymentWebhookEventReference
+      tags:
+      - PaymentWebhookEventReference
+      security:
+      - oauth2:
+        - core_pay_02.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: referenceStatus
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `referenceStatus`.
+      - name: eventType
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `eventType`.
+      responses:
+        '200':
+          description: Page de résultats.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentWebhookEventReferenceList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+  /api/v1/payment-webhook-receipts/{id}/processing-attempts:
+    get:
+      operationId: listPaymentWebhookProcessing
+      summary: Lister PaymentWebhookProcessing
+      tags:
+      - PaymentWebhookProcessing
+      security:
+      - oauth2:
+        - core_pay_02.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: processingStatus
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `processingStatus`.
+      responses:
+        '200':
+          description: Page de résultats.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentWebhookProcessingList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+  /api/v1/payment-webhook-receipts/{id}/reprocessing:
+    post:
+      operationId: reprocessPaymentWebhook
+      summary: Retraiter un reçu persisté sans modifier sa preuve initiale
+      tags:
+      - PaymentWebhookReceipt
+      security:
+      - oauth2:
+        - core_pay_02.reprocess
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      responses:
+        '202':
+          description: Action acceptée ou exécutée selon son état.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentWebhookReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReprocessingAction'
+      x-idempotency-policy: Action idempotente par Idempotency-Key et état courant ; persistance de la clé à confirmer si
+        aucune unicité métier ne la couvre.
+  /api/v1/payment-webhooks/{providerCode}/{environment}:
+    post:
+      operationId: receivePaymentWebhook
+      summary: Recevoir et persister une notification fournisseur avant traitement
+      tags:
+      - PaymentWebhookReceipt
+      security:
+      - providerSignature: []
+      parameters:
+      - $ref: '#/components/parameters/ProviderCode'
+      - $ref: '#/components/parameters/ProviderEnvironment'
+      - $ref: '#/components/parameters/ProviderNotificationId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookPayload'
+      responses:
+        '202':
+          description: Notification nouvellement persistée avant traitement.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentWebhookReceipt'
+        '200':
+          description: Notification déjà connue ; reçu existant retourné sans double traitement.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentWebhookReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      x-dedup-scope: providerCode + environment + X-Provider-Notification-Id si présent ; stratégie de secours non tranchée
+        (PAY-02-D03).
+      x-payload-persistence: Le corps brut n'est pas stocké dans PostgreSQL ; une référence protégée est conservée. Taille
+        maximale TBD (RES-16).
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: OAuth 2.0 Client Credentials / JWT court. URL Keycloak non opérationnelle, à remplacer après configuration
+        (RES-03).
+      flows:
+        clientCredentials:
+          tokenUrl: https://keycloak.agrikonnect.invalid/realms/agrikonnect/protocol/openid-connect/token
+          scopes:
+            core_pay_02.read: Lire reçus, traitements et références.
+            core_pay_02.operate: Publier une référence de rapprochement.
+            core_pay_02.reprocess: Autoriser un retraitement contrôlé.
+    oidc:
+      type: openIdConnect
+      description: Découverte OIDC proposée ; URL non opérationnelle.
+      openIdConnectUrl: https://keycloak.agrikonnect.invalid/realms/agrikonnect/.well-known/openid-configuration
+    mutualTLS:
+      type: mutualTLS
+      description: mTLS lorsque pertinent, supporté et confirmé (D05/D20).
+    providerSignature:
+      type: apiKey
+      in: header
+      name: X-Provider-Signature
+      description: Signature fournisseur ; en-tête et algorithme exacts à lier au contrat de chaque fournisseur (RES-18).
+  schemas:
+    UuidV7:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+      description: UUIDv7 canonique en minuscules.
+    Uuid:
+      type: string
+      format: uuid
+      description: UUID de corrélation, sans contrainte de version.
+    Timestamp:
+      type: string
+      format: date-time
+      description: Instant RFC 3339 ; stockage et échanges en UTC.
+      examples:
+      - '2026-12-08T12:00:00Z'
+    DecimalAmount:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,14})(\.[0-9]{1,4})?$
+      description: Montant non négatif sérialisé en chaîne, NUMERIC(19,4) PROPOSED ; RES-17 à arbitrer.
+      examples:
+      - '1250.0000'
+    Money:
+      type: object
+      additionalProperties: false
+      properties:
+        amount:
+          $ref: '#/components/schemas/DecimalAmount'
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+      required:
+      - amount
+      - currency
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        field:
+          type:
+          - string
+          - 'null'
+        code:
+          type: string
+        message:
+          type: string
+        rejectedValue:
+          description: Valeur non sensible uniquement ; ne jamais retourner un secret.
+      required:
+      - code
+      - message
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          description: Code stable, lisible par machine.
+          examples:
+          - VALIDATION_FAILED
+        message:
+          type: string
+          description: Message exploitable, sans secret ni payload sensible.
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+        timestamp:
+          $ref: '#/components/schemas/Timestamp'
+        retryable:
+          type: boolean
+        traceId:
+          type:
+          - string
+          - 'null'
+        spanId:
+          type:
+          - string
+          - 'null'
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+      required:
+      - code
+      - message
+      - correlationId
+      - timestamp
+      - retryable
+      x-decision: D08
+    PageInfo:
+      type: object
+      additionalProperties: false
+      properties:
+        nextCursor:
+          type:
+          - string
+          - 'null'
+        hasMore:
+          type: boolean
+      required:
+      - nextCursor
+      - hasMore
+    LifecycleAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type:
+          - string
+          - 'null'
+        expectedCurrentStatus:
+          type:
+          - string
+          - 'null'
+      required:
+      - reason
+    RevocationAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+        effectiveAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+      required:
+      - reason
+    RetryAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+        notBefore:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+      required:
+      - reason
+      x-thresholds: RES-12 TBD
+    CancellationAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
+    ReconciliationAction:
+      type: object
+      additionalProperties: false
+      properties:
+        outcome:
+          type: string
+          enum:
+          - MATCHED
+          - NOT_FOUND
+          - STILL_UNKNOWN
+        externalOperationReference:
+          type:
+          - string
+          - 'null'
+        evidenceReference:
+          type:
+          - string
+          - 'null'
+        note:
+          type:
+          - string
+          - 'null'
+      required:
+      - outcome
+      - note
+    ReprocessingAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
+      x-preservation: Le reçu initial reste inchangé ; chaque tentative est historisée.
+    PublicationRetryAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
+    ReferenceVersionTransition:
+      type: object
+      additionalProperties: false
+      properties:
+        targetStatus:
+          type: string
+          enum:
+          - VALIDATED
+          - PUBLISHED
+          - DEPRECATED
+          - RETIRED
+        reason:
+          type:
+          - string
+          - 'null'
+        expectedCurrentStatus:
+          type:
+          - string
+          - 'null'
+      required:
+      - targetStatus
+    MappingResolutionAction:
+      type: object
+      additionalProperties: false
+      properties:
+        resolution:
+          type: string
+          enum:
+          - CONFIRMED
+          - REJECTED
+          - CONFLICT_RESOLVED
+        targetIdentifier:
+          type:
+          - string
+          - 'null'
+        justification:
+          type: string
+          minLength: 1
+        evidenceReference:
+          type:
+          - string
+          - 'null'
+      required:
+      - resolution
+      - justification
+      x-no-automatic-merge: true
+    WebhookPayload:
+      type: object
+      additionalProperties: true
+      description: Payload fournisseur reçu puis persisté en stockage protégé ; taille et contrat fournisseur TBD (RES-16/RES-18).
+    AcceptedResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+        resource:
+          type: object
+          additionalProperties: true
+      required:
+      - status
+      - correlationId
+    PaymentWebhookReceipt:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV7'
+          readOnly: true
+        providerCode:
+          type: string
+        providerEnvironment:
+          type: string
+          description: Harmonisation GATE-A.
+        externalNotificationId:
+          type:
+          - string
+          - 'null'
+        notificationType:
+          type: string
+        payloadHash:
+          type: string
+          minLength: 1
+          description: Empreinte ou référence d'intégrité ; algorithme selon arbitrage.
+        payloadReference:
+          type: string
+          minLength: 1
+          description: Référence au stockage protégé ; pas de payload inline dans l'harmonisation GATE-A.
+        signatureValidationStatus:
+          type: string
+          description: Harmonisation GATE-A.
+        receiptStatus:
+          type: string
+          x-status-catalog: PENDING_APPROVAL
+        receivedAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+        verifiedAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+          readOnly: true
+      required:
+      - id
+      - notificationType
+      - payloadHash
+      - payloadReference
+      - providerCode
+      - providerEnvironment
+      - receiptStatus
+      - receivedAt
+      - signatureValidationStatus
+      x-persistence:
+        logicalDatabase: core_payment_webhook
+        table: payment_webhook_receipt
+        classification: Secret
+        status: PROPOSED
+      x-excluded-sensitive-fields: []
+    PaymentWebhookReceiptList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentWebhookReceipt'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+      required:
+      - items
+      - page
+    PaymentWebhookProcessing:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV7'
+          readOnly: true
+        webhookReceiptId:
+          $ref: '#/components/schemas/UuidV7'
+        processingAttempt:
+          type: integer
+          format: int32
+          description: Harmonisation GATE-A de processing_number.
+        processingStatus:
+          type: string
+          x-status-catalog: PENDING_APPROVAL
+        processingResultCode:
+          type:
+          - string
+          - 'null'
+        errorSummary:
+          type:
+          - string
+          - 'null'
+          description: Résumé masqué ; harmonisation GATE-A de error_code/error_message.
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+        startedAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+        completedAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+          readOnly: true
+        nextRetryAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+          readOnly: true
+          description: Réintégré par GATE-A.
+      required:
+      - correlationId
+      - id
+      - processingAttempt
+      - processingStatus
+      - startedAt
+      - webhookReceiptId
+      x-persistence:
+        logicalDatabase: core_payment_webhook
+        table: payment_webhook_processing
+        classification: Confidentiel
+        status: PROPOSED
+      x-excluded-sensitive-fields: []
+    PaymentWebhookProcessingList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentWebhookProcessing'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+      required:
+      - items
+      - page
+    PaymentWebhookEventReference:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV7'
+          readOnly: true
+        webhookReceiptId:
+          $ref: '#/components/schemas/UuidV7'
+        eventType:
+          type: string
+          description: Harmonisation GATE-A de event_code.
+        externalOperationReference:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+        internalOperationReference:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          description: Référence logique sans FK vers CORE-PAY-01.
+        destinationService:
+          type:
+          - string
+          - 'null'
+          description: Conservé du DICT ; PENDING_APPROVAL avec COMP-02.
+        referenceStatus:
+          type: string
+          x-status-catalog: PENDING_APPROVAL
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+        publishedAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+          readOnly: true
+          description: Conservé du DICT pour l'historique de publication.
+      required:
+      - createdAt
+      - eventType
+      - id
+      - referenceStatus
+      - webhookReceiptId
+      x-persistence:
+        logicalDatabase: core_payment_webhook
+        table: payment_webhook_event_reference
+        classification: Confidentiel
+        status: PROPOSED
+      x-excluded-sensitive-fields: []
+    PaymentWebhookEventReferenceList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentWebhookEventReference'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+      required:
+      - items
+      - page
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      description: UUIDv7 de la ressource ciblée ou de la ressource parente selon le chemin.
+      schema:
+        $ref: '#/components/schemas/UuidV7'
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Curseur opaque retourné par la page précédente.
+      schema:
+        type: string
+        minLength: 1
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Nombre maximal demandé. La borne effective du serveur reste configurable et TBD (RES-10).
+      schema:
+        type: integer
+        minimum: 1
+    CorrelationHeader:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Corrélation de bout en bout ; générée par le serveur si absente.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    CausationHeader:
+      name: X-Causation-Id
+      in: header
+      required: false
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    IdempotencyHeader:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Clé opaque de répétition sûre. Même clé + même contenu = même résultat ; même clé + contenu différent =
+        409.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: ETag de la représentation lue, pour éviter les mises à jour concurrentes perdues.
+      schema:
+        type: string
+        minLength: 1
+    ProviderCode:
+      name: providerCode
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    ProviderEnvironment:
+      name: environment
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    ProviderNotificationId:
+      name: X-Provider-Notification-Id
+      in: header
+      required: false
+      description: Identifiant externe facultatif selon le fournisseur ; clé de déduplication privilégiée.
+      schema:
+        type: string
+        minLength: 1
+  headers:
+    X-Correlation-Id:
+      description: Corrélation de la réponse.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    ETag:
+      description: Version de représentation pour contrôle de concurrence.
+      schema:
+        type: string
+    Idempotency-Replayed:
+      description: true si la réponse persistée est rejouée.
+      schema:
+        type: boolean
+    Retry-After:
+      description: Délai ou date de nouvelle tentative ; valeur déterminée par la politique RES-12.
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Requête invalide.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Authentification ou signature invalide.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Scope ou habilitation insuffisant.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Ressource introuvable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflit d'état, d'unicité ou de réutilisation d'Idempotency-Key.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    PreconditionFailed:
+      description: ETag ou précondition d'état non satisfaite.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UnprocessableEntity:
+      description: Validation métier ou contrat non satisfait.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Limite de débit atteinte ; politique RES-10/RES-12 à configurer.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Erreur interne sans fuite d'information sensible.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServiceUnavailable:
+      description: Dépendance indisponible ; répétition seulement si sûre.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+x-contract-limits:
+- Aucune implémentation, aucun déploiement et aucune migration.
+- 'Pagination : borne effective TBD (RES-10).'
+- 'Idempotence durable : couverture par unicité métier ou complément technique à confirmer avant GATE-E.'
+- Les catalogues de statuts restent PROPOSED/PENDING_APPROVAL.

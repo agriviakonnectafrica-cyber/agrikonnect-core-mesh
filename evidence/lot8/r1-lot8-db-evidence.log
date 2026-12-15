@@ -1,0 +1,66 @@
+=== CORE-INT-01 — PREUVES BANC (2026-12-11) ===
+
+--- tables DB_02 (9) ---
+tablename
+connector_configuration
+integration_definition
+integration_error
+integration_execution
+technical_idempotency_record
+technical_inbox_receipt
+technical_outbox_event
+technical_schema_migration
+transformation_definition
+(9 rows)
+
+--- V005 colonnes ---
+column_name'|'data_type'|'is_nullable
+attempt_count'|'integer'|'NO
+last_error_code'|'text'|'YES
+lease_expires_at'|'timestamp with time zone'|'YES
+lease_owner'|'text'|'YES
+next_retry_at'|'timestamp with time zone'|'YES
+(5 rows)
+
+--- V005 CHECK ---
+conname
+ck_integration_execution_attempt_count
+ck_integration_execution_lease_pair
+ck_integration_execution_lease_running
+ck_integration_execution_retry_scheduled
+ck_integration_execution_snapshot_no_inline_secret
+ck_integration_execution_status
+ck_integration_execution_times
+ck_integration_execution_transformation_pair
+(8 rows)
+
+--- V005 index partiels ---
+indexname
+idx_integration_execution_claimable
+idx_integration_execution_lease
+(2 rows)
+
+--- journal de migration ---
+version'|'success'|'environment
+V005'|'t'|'TEST_ETAPE_D
+(1 row)
+
+--- outbox ---
+event_type'|'publication_status'|'count
+integration.execution.cancelled.v1'|'PENDING'|'7
+integration.execution.queued.v1'|'PENDING'|'31
+integration.execution.retry_scheduled.v1'|'PENDING'|'5
+(3 rows)
+
+--- executions ---
+execution_status'|'count
+CANCELLED'|'7
+PARTIALLY_SUCCEEDED'|'4
+QUEUED'|'14
+RUNNING'|'6
+(4 rows)
+
+--- violations secret snapshot (attendu 0) ---
+count
+0
+(1 row)

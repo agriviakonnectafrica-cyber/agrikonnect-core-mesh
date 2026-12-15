@@ -1,0 +1,1261 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: AGRIKONNECT CORE-MESH — CORE-OBS-01 Audit Event API
+  version: 1.0.0-proposal
+  description: 'Ingestion et consultation append-only des traces, contextes et contrôles d''intégrité. Aucune route UPDATE/DELETE.
+
+
+    Statut PROPOSED : aucun endpoint n''est implémenté ou déployé.'
+  x-status: PROPOSED
+  x-gate: GATE-E PENDING_APPROVAL
+  x-service-code: CORE-OBS-01
+  x-component: COMP-06
+  x-logical-database: core_audit_event
+  x-physical-database: AGRIKONNECT_DB_01
+  x-mono-tenant: true
+  x-tenant-id: false
+  x-audit-record-pk: id
+  x-deprecation-policy: Toute dépréciation est annoncée, datée et historisée ; aucune suppression silencieuse. Les en-têtes
+    Deprecation/Sunset seront ajoutés lors d'une dépréciation effective.
+  x-idempotency-conventions: Idempotency-Key sur POST/PATCH/actions ; unicité métier ou stockage durable de déduplication
+    à confirmer avant GATE-E.
+  x-sensitive-data-policy: Aucun secret, mot de passe, token, clé privée ou credential en clair. Les champs sensibles sont
+    exclus ou writeOnly/minimisés.
+servers:
+- url: /
+  description: Serveur relatif ; origine et routage APISIX à configurer sans exposer directement les services internes.
+security:
+- oauth2: []
+tags:
+- name: AuditRecord
+  description: Ressource AuditRecord — core_audit_event.audit_record
+- name: AuditContext
+  description: Ressource AuditContext — core_audit_event.audit_context
+- name: AuditIntegrityCheck
+  description: Ressource AuditIntegrityCheck — core_audit_event.audit_integrity_check
+paths:
+  /api/v1/audit-contexts/{id}:
+    get:
+      operationId: getAuditContext
+      summary: Lire AuditContext
+      tags:
+      - AuditContext
+      security:
+      - oauth2:
+        - core_obs_01.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Ressource trouvée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditContext'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-status: PROPOSED
+  /api/v1/audit-integrity-checks:
+    get:
+      operationId: listAuditIntegrityCheck
+      summary: Lister AuditIntegrityCheck
+      tags:
+      - AuditIntegrityCheck
+      security:
+      - oauth2:
+        - core_obs_01.read
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: checkStatus
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `checkStatus`.
+      - name: checkScopeType
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `checkScopeType`.
+      - name: checkType
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `checkType`.
+      responses:
+        '200':
+          description: Page de résultats.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditIntegrityCheckList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+    post:
+      operationId: createAuditIntegrityCheck
+      summary: Créer AuditIntegrityCheck
+      tags:
+      - AuditIntegrityCheck
+      security:
+      - oauth2:
+        - core_obs_01.integrity
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      responses:
+        '201':
+          description: Ressource créée ou réponse idempotente rejouée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditIntegrityCheck'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditIntegrityCheckCreate'
+      x-idempotency-policy: Idempotency-Key obligatoire ; unicité métier et/ou magasin de déduplication durable à confirmer
+        avant GATE-E.
+  /api/v1/audit-integrity-checks/{id}:
+    get:
+      operationId: getAuditIntegrityCheck
+      summary: Lire AuditIntegrityCheck
+      tags:
+      - AuditIntegrityCheck
+      security:
+      - oauth2:
+        - core_obs_01.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Ressource trouvée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditIntegrityCheck'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-status: PROPOSED
+  /api/v1/audit-records:
+    get:
+      operationId: listAuditRecord
+      summary: Lister AuditRecord
+      tags:
+      - AuditRecord
+      security:
+      - oauth2:
+        - core_obs_01.read
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: sourceServiceCode
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `sourceServiceCode`.
+      - name: actionCode
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `actionCode`.
+      - name: resourceType
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `resourceType`.
+      - name: result
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `result`.
+      - name: correlationId
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Uuid'
+        description: Filtre proposé sur `correlationId`.
+      - name: occurredAfter
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Timestamp'
+        description: Filtre proposé sur `occurredAfter`.
+      - name: occurredBefore
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Timestamp'
+        description: Filtre proposé sur `occurredBefore`.
+      responses:
+        '200':
+          description: Page de résultats.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditRecordList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+    post:
+      operationId: createAuditRecord
+      summary: Créer AuditRecord
+      tags:
+      - AuditRecord
+      security:
+      - oauth2:
+        - core_obs_01.ingest
+      parameters:
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      responses:
+        '201':
+          description: Ressource créée ou réponse idempotente rejouée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditRecord'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditRecordCreate'
+      x-idempotency-policy: Idempotency-Key obligatoire ; unicité métier et/ou magasin de déduplication durable à confirmer
+        avant GATE-E.
+  /api/v1/audit-records/{id}:
+    get:
+      operationId: getAuditRecord
+      summary: Lire AuditRecord
+      tags:
+      - AuditRecord
+      security:
+      - oauth2:
+        - core_obs_01.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      responses:
+        '200':
+          description: Ressource trouvée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditRecord'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-status: PROPOSED
+  /api/v1/audit-records/{id}/contexts:
+    get:
+      operationId: listAuditContext
+      summary: Lister AuditContext
+      tags:
+      - AuditContext
+      security:
+      - oauth2:
+        - core_obs_01.read
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: contextType
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtre proposé sur `contextType`.
+      responses:
+        '200':
+          description: Page de résultats.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditContextList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-status: PROPOSED
+    post:
+      operationId: createAuditContext
+      summary: Créer AuditContext
+      tags:
+      - AuditContext
+      security:
+      - oauth2:
+        - core_obs_01.ingest
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CorrelationHeader'
+      - $ref: '#/components/parameters/CausationHeader'
+      - $ref: '#/components/parameters/IdempotencyHeader'
+      responses:
+        '201':
+          description: Ressource créée ou réponse idempotente rejouée.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/X-Correlation-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditContext'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+      x-status: PROPOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditContextCreate'
+      x-idempotency-policy: Idempotency-Key obligatoire ; unicité métier et/ou magasin de déduplication durable à confirmer
+        avant GATE-E.
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: OAuth 2.0 Client Credentials / JWT court. URL Keycloak non opérationnelle, à remplacer après configuration
+        (RES-03).
+      flows:
+        clientCredentials:
+          tokenUrl: https://keycloak.agrikonnect.invalid/realms/agrikonnect/protocol/openid-connect/token
+          scopes:
+            core_obs_01.read: Lire les traces selon habilitation et minimisation.
+            core_obs_01.ingest: Ajouter des traces et contextes.
+            core_obs_01.integrity: Déclencher et consulter les contrôles d'intégrité.
+    oidc:
+      type: openIdConnect
+      description: Découverte OIDC proposée ; URL non opérationnelle.
+      openIdConnectUrl: https://keycloak.agrikonnect.invalid/realms/agrikonnect/.well-known/openid-configuration
+    mutualTLS:
+      type: mutualTLS
+      description: mTLS lorsque pertinent, supporté et confirmé (D05/D20).
+  schemas:
+    UuidV7:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+      description: UUIDv7 canonique en minuscules.
+    Uuid:
+      type: string
+      format: uuid
+      description: UUID de corrélation, sans contrainte de version.
+    Timestamp:
+      type: string
+      format: date-time
+      description: Instant RFC 3339 ; stockage et échanges en UTC.
+      examples:
+      - '2026-12-08T12:00:00Z'
+    DecimalAmount:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,14})(\.[0-9]{1,4})?$
+      description: Montant non négatif sérialisé en chaîne, NUMERIC(19,4) PROPOSED ; RES-17 à arbitrer.
+      examples:
+      - '1250.0000'
+    Money:
+      type: object
+      additionalProperties: false
+      properties:
+        amount:
+          $ref: '#/components/schemas/DecimalAmount'
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+      required:
+      - amount
+      - currency
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        field:
+          type:
+          - string
+          - 'null'
+        code:
+          type: string
+        message:
+          type: string
+        rejectedValue:
+          description: Valeur non sensible uniquement ; ne jamais retourner un secret.
+      required:
+      - code
+      - message
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          description: Code stable, lisible par machine.
+          examples:
+          - VALIDATION_FAILED
+        message:
+          type: string
+          description: Message exploitable, sans secret ni payload sensible.
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+        timestamp:
+          $ref: '#/components/schemas/Timestamp'
+        retryable:
+          type: boolean
+        traceId:
+          type:
+          - string
+          - 'null'
+        spanId:
+          type:
+          - string
+          - 'null'
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+      required:
+      - code
+      - message
+      - correlationId
+      - timestamp
+      - retryable
+      x-decision: D08
+    PageInfo:
+      type: object
+      additionalProperties: false
+      properties:
+        nextCursor:
+          type:
+          - string
+          - 'null'
+        hasMore:
+          type: boolean
+      required:
+      - nextCursor
+      - hasMore
+    LifecycleAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type:
+          - string
+          - 'null'
+        expectedCurrentStatus:
+          type:
+          - string
+          - 'null'
+      required:
+      - reason
+    RevocationAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+        effectiveAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+      required:
+      - reason
+    RetryAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+        notBefore:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+      required:
+      - reason
+      x-thresholds: RES-12 TBD
+    CancellationAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
+    ReconciliationAction:
+      type: object
+      additionalProperties: false
+      properties:
+        outcome:
+          type: string
+          enum:
+          - MATCHED
+          - NOT_FOUND
+          - STILL_UNKNOWN
+        externalOperationReference:
+          type:
+          - string
+          - 'null'
+        evidenceReference:
+          type:
+          - string
+          - 'null'
+        note:
+          type:
+          - string
+          - 'null'
+      required:
+      - outcome
+      - note
+    ReprocessingAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
+      x-preservation: Le reçu initial reste inchangé ; chaque tentative est historisée.
+    PublicationRetryAction:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
+    ReferenceVersionTransition:
+      type: object
+      additionalProperties: false
+      properties:
+        targetStatus:
+          type: string
+          enum:
+          - VALIDATED
+          - PUBLISHED
+          - DEPRECATED
+          - RETIRED
+        reason:
+          type:
+          - string
+          - 'null'
+        expectedCurrentStatus:
+          type:
+          - string
+          - 'null'
+      required:
+      - targetStatus
+    MappingResolutionAction:
+      type: object
+      additionalProperties: false
+      properties:
+        resolution:
+          type: string
+          enum:
+          - CONFIRMED
+          - REJECTED
+          - CONFLICT_RESOLVED
+        targetIdentifier:
+          type:
+          - string
+          - 'null'
+        justification:
+          type: string
+          minLength: 1
+        evidenceReference:
+          type:
+          - string
+          - 'null'
+      required:
+      - resolution
+      - justification
+      x-no-automatic-merge: true
+    WebhookPayload:
+      type: object
+      additionalProperties: true
+      description: Payload fournisseur reçu puis persisté en stockage protégé ; taille et contrat fournisseur TBD (RES-16/RES-18).
+    AcceptedResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+        resource:
+          type: object
+          additionalProperties: true
+      required:
+      - status
+      - correlationId
+    AuditRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV7'
+          readOnly: true
+        auditEventCode:
+          type: string
+        eventVersion:
+          type: string
+        sourceServiceCode:
+          type: string
+        sourceSystemCode:
+          type: string
+        actorType:
+          type: string
+        actorReference:
+          type: string
+          minLength: 1
+        actionCode:
+          type: string
+        resourceType:
+          type: string
+        resourceReference:
+          type: string
+          minLength: 1
+        result:
+          type: string
+        reasonCode:
+          type:
+          - string
+          - 'null'
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+        causationId:
+          oneOf:
+          - $ref: '#/components/schemas/Uuid'
+          - type: 'null'
+        eventData:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+          writeOnly: true
+          x-data-minimisation: PROPOSED — non retourné par défaut ; habilitation et justification requises.
+          description: Conservé du DICT en option ; PENDING_APPROVAL minimisation OBS-01.
+        occurredAt:
+          $ref: '#/components/schemas/Timestamp'
+        recordedAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+        integrityHash:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          description: Candidat ; algorithme et chaînage non tranchés (RES-22).
+          readOnly: true
+      required:
+      - actionCode
+      - actorReference
+      - actorType
+      - auditEventCode
+      - correlationId
+      - eventVersion
+      - id
+      - occurredAt
+      - recordedAt
+      - resourceReference
+      - resourceType
+      - result
+      - sourceServiceCode
+      - sourceSystemCode
+      x-persistence:
+        logicalDatabase: core_audit_event
+        table: audit_record
+        classification: Secret
+        status: PROPOSED
+      x-excluded-sensitive-fields: []
+    AuditRecordList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditRecord'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+      required:
+      - items
+      - page
+    AuditRecordCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        auditEventCode:
+          type: string
+        eventVersion:
+          type: string
+        sourceServiceCode:
+          type: string
+        sourceSystemCode:
+          type: string
+        actorType:
+          type: string
+        actorReference:
+          type: string
+          minLength: 1
+        actionCode:
+          type: string
+        resourceType:
+          type: string
+        resourceReference:
+          type: string
+          minLength: 1
+        result:
+          type: string
+        reasonCode:
+          type:
+          - string
+          - 'null'
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+        causationId:
+          oneOf:
+          - $ref: '#/components/schemas/Uuid'
+          - type: 'null'
+        eventData:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+          writeOnly: true
+          description: Conservé du DICT en option ; PENDING_APPROVAL minimisation OBS-01.
+        occurredAt:
+          $ref: '#/components/schemas/Timestamp'
+      x-status: PROPOSED
+      required:
+      - actionCode
+      - actorReference
+      - actorType
+      - auditEventCode
+      - correlationId
+      - eventVersion
+      - occurredAt
+      - resourceReference
+      - resourceType
+      - result
+      - sourceServiceCode
+      - sourceSystemCode
+    AuditContext:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV7'
+          readOnly: true
+        auditRecordId:
+          $ref: '#/components/schemas/UuidV7'
+        contextType:
+          type: string
+        contextData:
+          type: object
+          additionalProperties: true
+          writeOnly: true
+          x-data-minimisation: PROPOSED — non retourné par défaut ; habilitation et justification requises.
+        contextReference:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+      required:
+      - auditRecordId
+      - contextData
+      - contextType
+      - createdAt
+      - id
+      x-persistence:
+        logicalDatabase: core_audit_event
+        table: audit_context
+        classification: Secret
+        status: PROPOSED
+      x-excluded-sensitive-fields: []
+    AuditContextList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditContext'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+      required:
+      - items
+      - page
+    AuditContextCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        contextType:
+          type: string
+        contextData:
+          type: object
+          additionalProperties: true
+          writeOnly: true
+        contextReference:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+      x-status: PROPOSED
+      required:
+      - contextData
+      - contextType
+    AuditIntegrityCheck:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV7'
+          readOnly: true
+        checkScopeType:
+          type: string
+          description: Valeurs RECORD/BATCH proposées ; RES-22 reste ouvert.
+        auditRecordId:
+          oneOf:
+          - $ref: '#/components/schemas/UuidV7'
+          - type: 'null'
+          description: Nullable pour un contrôle de lot ; FK intra-schéma seulement si renseigné.
+        scopeReference:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+        checkType:
+          type: string
+        checkStatus:
+          type: string
+          x-status-catalog: PENDING_APPROVAL
+        expectedIntegrityReference:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+        actualIntegrityReference:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+        failureReason:
+          type:
+          - string
+          - 'null'
+        checkedAt:
+          $ref: '#/components/schemas/Timestamp'
+          readOnly: true
+        checkerReference:
+          type: string
+          minLength: 1
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+      required:
+      - checkScopeType
+      - checkStatus
+      - checkType
+      - checkedAt
+      - checkerReference
+      - correlationId
+      - id
+      x-persistence:
+        logicalDatabase: core_audit_event
+        table: audit_integrity_check
+        classification: Secret
+        status: PROPOSED
+      x-excluded-sensitive-fields: []
+    AuditIntegrityCheckList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditIntegrityCheck'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+      required:
+      - items
+      - page
+    AuditIntegrityCheckCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        checkScopeType:
+          type: string
+          description: Valeurs RECORD/BATCH proposées ; RES-22 reste ouvert.
+        auditRecordId:
+          oneOf:
+          - $ref: '#/components/schemas/UuidV7'
+          - type: 'null'
+          description: Nullable pour un contrôle de lot ; FK intra-schéma seulement si renseigné.
+        scopeReference:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+        checkType:
+          type: string
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+      x-status: PROPOSED
+      required:
+      - checkScopeType
+      - checkType
+      - correlationId
+      oneOf:
+      - properties:
+          checkScopeType:
+            const: RECORD
+        required:
+        - checkScopeType
+        - auditRecordId
+      - properties:
+          checkScopeType:
+            const: BATCH
+        required:
+        - checkScopeType
+        - scopeReference
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      description: UUIDv7 de la ressource ciblée ou de la ressource parente selon le chemin.
+      schema:
+        $ref: '#/components/schemas/UuidV7'
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Curseur opaque retourné par la page précédente.
+      schema:
+        type: string
+        minLength: 1
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Nombre maximal demandé. La borne effective du serveur reste configurable et TBD (RES-10).
+      schema:
+        type: integer
+        minimum: 1
+    CorrelationHeader:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Corrélation de bout en bout ; générée par le serveur si absente.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    CausationHeader:
+      name: X-Causation-Id
+      in: header
+      required: false
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    IdempotencyHeader:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Clé opaque de répétition sûre. Même clé + même contenu = même résultat ; même clé + contenu différent =
+        409.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: ETag de la représentation lue, pour éviter les mises à jour concurrentes perdues.
+      schema:
+        type: string
+        minLength: 1
+    ProviderCode:
+      name: providerCode
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    ProviderEnvironment:
+      name: environment
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    ProviderNotificationId:
+      name: X-Provider-Notification-Id
+      in: header
+      required: false
+      description: Identifiant externe facultatif selon le fournisseur ; clé de déduplication privilégiée.
+      schema:
+        type: string
+        minLength: 1
+  headers:
+    X-Correlation-Id:
+      description: Corrélation de la réponse.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    ETag:
+      description: Version de représentation pour contrôle de concurrence.
+      schema:
+        type: string
+    Idempotency-Replayed:
+      description: true si la réponse persistée est rejouée.
+      schema:
+        type: boolean
+    Retry-After:
+      description: Délai ou date de nouvelle tentative ; valeur déterminée par la politique RES-12.
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Requête invalide.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Authentification ou signature invalide.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Scope ou habilitation insuffisant.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Ressource introuvable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflit d'état, d'unicité ou de réutilisation d'Idempotency-Key.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    PreconditionFailed:
+      description: ETag ou précondition d'état non satisfaite.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UnprocessableEntity:
+      description: Validation métier ou contrat non satisfait.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Limite de débit atteinte ; politique RES-10/RES-12 à configurer.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Erreur interne sans fuite d'information sensible.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServiceUnavailable:
+      description: Dépendance indisponible ; répétition seulement si sûre.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+x-contract-limits:
+- Aucune implémentation, aucun déploiement et aucune migration.
+- 'Pagination : borne effective TBD (RES-10).'
+- 'Idempotence durable : couverture par unicité métier ou complément technique à confirmer avant GATE-E.'
+- Les catalogues de statuts restent PROPOSED/PENDING_APPROVAL.

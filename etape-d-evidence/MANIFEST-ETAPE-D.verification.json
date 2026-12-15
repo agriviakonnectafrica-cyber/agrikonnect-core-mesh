@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "tous les fichiers sauf MANIFEST-ETAPE-D.sha256",
+  "method": "SHA-256 puis tools/verify_package.py",
+  "files_verified": 276,
+  "transverse": "33/33 PASS",
+  "res22": "30/30 PASS",
+  "verified_at": "2026-12-08T18:15:54.655737Z",
+  "note": "Le présent reçu est inclus dans le manifeste ; le hash global est calculé après sa génération."
+}

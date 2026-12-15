@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event-catalog-add-com-01.schema.json",
+  "title": "Schéma du catalogue d'événements — addendum CORE-EVENT-CONTRACTS-ADD-COM-01",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "reference": {
+      "const": "CORE-EVENT-CONTRACTS-ADD-COM-01"
+    },
+    "version": {
+      "type": "string"
+    },
+    "status": {
+      "const": "PROPOSED"
+    },
+    "compatibility": {
+      "const": "BACKWARD"
+    },
+    "envelope": {
+      "type": "string"
+    },
+    "payloads": {
+      "type": "string"
+    },
+    "transport": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventType": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.v[1-9][0-9]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "producer": {
+            "type": "string",
+            "enum": [
+              "CORE-EVT-01",
+              "CORE-EVT-02",
+              "CORE-PAY-01",
+              "CORE-PAY-02",
+              "CORE-MDM-01",
+              "CORE-MDM-02",
+              "CORE-INT-01",
+              "CORE-OBS-01"
+            ]
+          },
+          "consumers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CORE-EVT-01",
+                "CORE-EVT-02",
+                "CORE-PAY-01",
+                "CORE-PAY-02",
+                "CORE-MDM-01",
+                "CORE-MDM-02",
+                "CORE-INT-01",
+                "CORE-OBS-01"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "partitionKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dataClassification": {
+            "type": "string",
+            "enum": [
+              "public",
+              "interne",
+              "confidentiel",
+              "secret"
+            ]
+          },
+          "payloadDefinition": {
+            "type": "string",
+            "enum": [
+              "CommCallEnded",
+              "CommCallStarted",
+              "CommConversationOpened",
+              "CommMessageSent",
+              "CommNotificationRequested",
+              "CommPushDispatched",
+              "CommStatusPublished"
+            ]
+          },
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "example": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stream": {
+            "type": "string",
+            "pattern": "^core-mesh\\.[a-z0-9_.]+\\.v1$"
+          },
+          "compatibility": {
+            "const": "BACKWARD"
+          },
+          "status": {
+            "const": "PROPOSED"
+          },
+          "externalConsumers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^V(10|[1-9])$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "eventType",
+          "title",
+          "producer",
+          "consumers",
+          "partitionKey",
+          "idempotencyKey",
+          "dataClassification",
+          "payloadDefinition",
+          "schema",
+          "example",
+          "stream",
+          "compatibility",
+          "status"
+        ]
+      }
+    },
+    "extends": {
+      "const": "CORE-EVENT-CONTRACTS-001"
+    }
+  },
+  "required": [
+    "reference",
+    "version",
+    "status",
+    "compatibility",
+    "envelope",
+    "payloads",
+    "transport",
+    "events"
+  ]
+}

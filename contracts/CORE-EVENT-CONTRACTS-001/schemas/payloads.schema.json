@@ -1,0 +1,1486 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payloads.schema.json",
+  "title": "AGRIKONNECT CORE-MESH — Définitions de payloads",
+  "description": "PROPOSITION. Les payloads excluent secrets, payloads bruts fournisseur et données d'audit libres.",
+  "$defs": {
+    "EventDefinition": {
+      "type": "object",
+      "title": "Event definition payload",
+      "additionalProperties": false,
+      "properties": {
+        "eventDefinitionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "eventCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owningService": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "eventDefinitionId",
+        "eventCode",
+        "eventName",
+        "owningService",
+        "status"
+      ]
+    },
+    "EventSchemaVersion": {
+      "type": "object",
+      "title": "Event schema version payload",
+      "additionalProperties": false,
+      "properties": {
+        "eventSchemaVersionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "eventDefinitionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schemaFormat": {
+          "type": "string",
+          "minLength": 1
+        },
+        "versionStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publishedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "eventSchemaVersionId",
+        "eventDefinitionId",
+        "version",
+        "schemaFormat",
+        "versionStatus"
+      ]
+    },
+    "EventProducerRegistration": {
+      "type": "object",
+      "title": "Event producer registration payload",
+      "additionalProperties": false,
+      "properties": {
+        "registrationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "eventDefinitionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "producerService": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registeredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "revokedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "registrationId",
+        "eventDefinitionId",
+        "producerService",
+        "status",
+        "registeredAt"
+      ]
+    },
+    "EventConsumerRegistration": {
+      "type": "object",
+      "title": "Event consumer registration payload",
+      "additionalProperties": false,
+      "properties": {
+        "registrationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "eventDefinitionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "consumerService": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subscriptionMode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registeredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "revokedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "registrationId",
+        "eventDefinitionId",
+        "consumerService",
+        "subscriptionMode",
+        "status",
+        "registeredAt"
+      ]
+    },
+    "RelayDeliveryOutcome": {
+      "type": "object",
+      "title": "Relay delivery outcome payload",
+      "additionalProperties": false,
+      "properties": {
+        "relayJobId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "deliveryAttemptId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "deliveryKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "eventCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schemaVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "producerService": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destinationService": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attemptNumber": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "completedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "nextRetryAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "relayJobId",
+        "deliveryAttemptId",
+        "deliveryKey",
+        "eventId",
+        "eventCode",
+        "schemaVersion",
+        "producerService",
+        "destinationService",
+        "attemptNumber",
+        "deliveryStatus"
+      ]
+    },
+    "RelayCheckpoint": {
+      "type": "object",
+      "title": "Relay checkpoint payload",
+      "additionalProperties": false,
+      "properties": {
+        "checkpointId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sourceService": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "partitionKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checkpointValue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checkpointAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        }
+      },
+      "required": [
+        "checkpointId",
+        "sourceService",
+        "sourceName",
+        "partitionKey",
+        "checkpointValue",
+        "checkpointAt"
+      ]
+    },
+    "PaymentOperation": {
+      "type": "object",
+      "title": "Payment operation payload",
+      "additionalProperties": false,
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "providerId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "connectorConfigurationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "operationReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "externalReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operationType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operationStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,4})?$",
+          "description": "NUMERIC(19,4) sérialisé en chaîne ; RES-17 à arbitrer."
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{3}$"
+        },
+        "requestingService": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requestedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "completedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "operationId",
+        "providerId",
+        "connectorConfigurationId",
+        "operationReference",
+        "operationType",
+        "operationStatus",
+        "amount",
+        "currency",
+        "requestingService",
+        "requestedAt"
+      ],
+      "dependentRequired": {
+        "amount": [
+          "currency"
+        ],
+        "currency": [
+          "amount"
+        ]
+      }
+    },
+    "PaymentInteraction": {
+      "type": "object",
+      "title": "Payment provider interaction payload",
+      "additionalProperties": false,
+      "properties": {
+        "interactionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "providerOperationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "interactionNumber": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "interactionType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "responseReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "responseCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "interactionStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "errorCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "completedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "interactionId",
+        "providerOperationId",
+        "interactionNumber",
+        "interactionType",
+        "interactionStatus",
+        "startedAt"
+      ]
+    },
+    "WebhookReceipt": {
+      "type": "object",
+      "title": "Payment webhook receipt payload",
+      "additionalProperties": false,
+      "properties": {
+        "webhookReceiptId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "providerCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "providerEnvironment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "externalNotificationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notificationType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payloadHash": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payloadReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signatureValidationStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receiptStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receivedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "verifiedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "webhookReceiptId",
+        "providerCode",
+        "providerEnvironment",
+        "notificationType",
+        "payloadHash",
+        "payloadReference",
+        "signatureValidationStatus",
+        "receiptStatus",
+        "receivedAt"
+      ]
+    },
+    "WebhookProcessing": {
+      "type": "object",
+      "title": "Payment webhook processing payload",
+      "additionalProperties": false,
+      "properties": {
+        "processingId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "webhookReceiptId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "processingAttempt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "processingStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processingResultCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "errorSummary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "completedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "nextRetryAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "processingId",
+        "webhookReceiptId",
+        "processingAttempt",
+        "processingStatus",
+        "correlationId",
+        "startedAt"
+      ]
+    },
+    "WebhookEventReference": {
+      "type": "object",
+      "title": "Payment webhook event reference payload",
+      "additionalProperties": false,
+      "properties": {
+        "eventReferenceId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "webhookReceiptId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "eventType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "externalOperationReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "internalOperationReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "destinationService": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "referenceStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "publishedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "eventReferenceId",
+        "webhookReceiptId",
+        "eventType",
+        "referenceStatus",
+        "createdAt"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "externalOperationReference"
+          ]
+        },
+        {
+          "required": [
+            "internalOperationReference"
+          ]
+        }
+      ]
+    },
+    "ReferenceDomain": {
+      "type": "object",
+      "title": "Reference domain payload",
+      "additionalProperties": false,
+      "properties": {
+        "domainId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "domainCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "domainName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "domainId",
+        "domainCode",
+        "domainName",
+        "status"
+      ]
+    },
+    "ReferenceVersion": {
+      "type": "object",
+      "title": "Reference version payload",
+      "additionalProperties": false,
+      "properties": {
+        "referenceVersionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "domainId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "versionNumber": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "versionStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effectiveFrom": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "effectiveUntil": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "publishedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceVersionId",
+        "domainId",
+        "versionNumber",
+        "versionStatus"
+      ]
+    },
+    "ReferenceItemChange": {
+      "type": "object",
+      "title": "Reference item change payload",
+      "additionalProperties": false,
+      "properties": {
+        "changeHistoryId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "domainId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "referenceVersionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "referenceItemId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "itemCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itemLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "changeType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "changedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "changedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        }
+      },
+      "required": [
+        "changeHistoryId",
+        "domainId",
+        "referenceVersionId",
+        "referenceItemId",
+        "itemCode",
+        "itemLabel",
+        "attributes",
+        "status",
+        "changeType",
+        "changedBy",
+        "changedAt"
+      ]
+    },
+    "IdentifierNamespace": {
+      "type": "object",
+      "title": "Identifier namespace payload",
+      "additionalProperties": false,
+      "properties": {
+        "namespaceId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "namespaceCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespaceName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "systemOwner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identifierType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "namespaceId",
+        "namespaceCode",
+        "namespaceName",
+        "systemOwner",
+        "identifierType",
+        "status"
+      ]
+    },
+    "IdentifierMapping": {
+      "type": "object",
+      "title": "Identifier mapping payload",
+      "additionalProperties": false,
+      "properties": {
+        "mappingId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sourceNamespaceId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "targetNamespaceId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sourceIdentifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetIdentifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mappingStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mappingMethod": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confidenceScore": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(0(\\.[0-9]{1,4})?|1(\\.0{1,4})?)$"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        }
+      },
+      "required": [
+        "mappingId",
+        "sourceNamespaceId",
+        "targetNamespaceId",
+        "sourceIdentifier",
+        "targetIdentifier",
+        "mappingStatus",
+        "mappingMethod",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IdentifierMappingValidation": {
+      "type": "object",
+      "title": "Identifier mapping validation payload",
+      "additionalProperties": false,
+      "properties": {
+        "validationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "mappingId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "validationType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validationStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validatedBy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "validatedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "validationId",
+        "mappingId",
+        "validationType",
+        "validationStatus"
+      ]
+    },
+    "IdentifierMappingResolution": {
+      "type": "object",
+      "title": "Identifier mapping resolution payload",
+      "additionalProperties": false,
+      "properties": {
+        "mappingId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "resolution": {
+          "type": "string",
+          "enum": [
+            "CONFIRMED",
+            "REJECTED",
+            "CONFLICT_RESOLVED"
+          ]
+        },
+        "targetIdentifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resolvedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        }
+      },
+      "required": [
+        "mappingId",
+        "resolution",
+        "justification",
+        "resolvedBy",
+        "resolvedAt"
+      ]
+    },
+    "IntegrationDefinition": {
+      "type": "object",
+      "title": "Integration definition payload",
+      "additionalProperties": false,
+      "properties": {
+        "integrationDefinitionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "integrationCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "integrationName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "integrationType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "externalSystem": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "integrationDefinitionId",
+        "integrationCode",
+        "integrationName",
+        "integrationType",
+        "externalSystem",
+        "direction",
+        "status"
+      ]
+    },
+    "ConnectorConfiguration": {
+      "type": "object",
+      "title": "Connector configuration payload",
+      "additionalProperties": false,
+      "properties": {
+        "connectorConfigurationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "integrationDefinitionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "configurationCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configurationVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "endpointReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credentialsReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "connectorConfigurationId",
+        "integrationDefinitionId",
+        "configurationCode",
+        "configurationVersion",
+        "environment",
+        "endpointReference",
+        "credentialsReference",
+        "status"
+      ]
+    },
+    "TransformationDefinition": {
+      "type": "object",
+      "title": "Transformation definition payload",
+      "additionalProperties": false,
+      "properties": {
+        "transformationDefinitionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "integrationDefinitionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "transformationCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transformationVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceFormat": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetFormat": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "transformationDefinitionId",
+        "integrationDefinitionId",
+        "transformationCode",
+        "transformationVersion",
+        "sourceFormat",
+        "targetFormat",
+        "status"
+      ]
+    },
+    "IntegrationExecution": {
+      "type": "object",
+      "title": "Integration execution payload",
+      "additionalProperties": false,
+      "properties": {
+        "executionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "integrationDefinitionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "connectorConfigurationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "transformationDefinitionId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "executionReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "executionStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requestingService": {
+          "type": "string",
+          "minLength": 1
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "queuedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "startedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "executionId",
+        "integrationDefinitionId",
+        "connectorConfigurationId",
+        "executionReference",
+        "executionStatus",
+        "requestingService",
+        "correlationId",
+        "queuedAt"
+      ]
+    },
+    "IntegrationError": {
+      "type": "object",
+      "title": "Integration error payload",
+      "additionalProperties": false,
+      "properties": {
+        "integrationErrorId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "integrationExecutionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "errorCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "errorCategory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        }
+      },
+      "required": [
+        "integrationErrorId",
+        "integrationExecutionId",
+        "errorCode",
+        "errorCategory",
+        "retryable",
+        "occurredAt"
+      ]
+    },
+    "AuditRecord": {
+      "type": "object",
+      "title": "Audit record payload",
+      "additionalProperties": false,
+      "properties": {
+        "auditRecordId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "auditEventCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceServiceCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceSystemCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actorType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actorReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actionCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resourceType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resourceReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reasonCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "causationId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "integrityHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "auditRecordId",
+        "auditEventCode",
+        "eventVersion",
+        "sourceServiceCode",
+        "sourceSystemCode",
+        "actorType",
+        "actorReference",
+        "actionCode",
+        "resourceType",
+        "resourceReference",
+        "result",
+        "correlationId",
+        "occurredAt",
+        "recordedAt"
+      ]
+    },
+    "AuditIntegrityCheck": {
+      "type": "object",
+      "title": "Audit integrity check payload",
+      "additionalProperties": false,
+      "properties": {
+        "integrityCheckId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "checkScopeType": {
+          "type": "string",
+          "enum": [
+            "RECORD",
+            "BATCH"
+          ]
+        },
+        "auditRecordId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "scopeReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checkType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checkStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expectedIntegrityReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actualIntegrityReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failureReason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant RFC 3339 en UTC."
+        },
+        "checkerReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "integrityCheckId",
+        "checkScopeType",
+        "checkType",
+        "checkStatus",
+        "checkedAt",
+        "checkerReference",
+        "correlationId"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "checkScopeType": {
+              "const": "RECORD"
+            }
+          },
+          "required": [
+            "auditRecordId"
+          ]
+        },
+        {
+          "properties": {
+            "checkScopeType": {
+              "const": "BATCH"
+            }
+          },
+          "required": [
+            "scopeReference"
+          ]
+        }
+      ]
+    }
+  },
+  "x-status": "PROPOSED"
+}

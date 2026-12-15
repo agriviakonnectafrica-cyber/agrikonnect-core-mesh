@@ -1,0 +1,23 @@
+{
+  "eventId": "018f0f2e-7c1a-76ff-80f9-0000000006ff",
+  "eventType": "event.checkpoint.updated.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-EVT-02",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7700-8100-000000000700",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-76a5-8e83-0000000006a5:2026-12-08T12:00:00Z",
+  "partitionKey": "example-sourceservice:example-partitionkey",
+  "dataClassification": "interne",
+  "payload": {
+    "checkpointId": "018f0f2e-7c1a-76a5-8e83-0000000006a5",
+    "sourceService": "example-sourceservice",
+    "sourceName": "example-sourcename",
+    "partitionKey": "example-partitionkey",
+    "checkpointValue": "example-checkpointvalue",
+    "checkpointAt": "2026-12-08T12:00:00Z"
+  }
+}

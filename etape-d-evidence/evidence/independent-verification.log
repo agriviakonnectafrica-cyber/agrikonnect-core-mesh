@@ -1,0 +1,1 @@
+{"status": "PASS", "operator": "independent-verifier-B", "anchorId": "01a256bd-a035-7fa9-8011-6170fbc83eee", "batchId": "01a256bd-a019-7ce0-8270-b4a1e39c896e", "records": 0, "sha256_entries": 7, "verified_at": "2026-12-08T17:39:58.417089Z", "independent_process": true, "independent_vault_token": true}

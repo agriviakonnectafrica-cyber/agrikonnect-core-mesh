@@ -1,0 +1,159 @@
+{
+  "status": "PASS",
+  "verified_at": "2026-12-08T18:14:27.190531Z",
+  "checks": [
+    {
+      "id": "TRANSVERSE-33",
+      "status": "PASS",
+      "details": {
+        "PASS": 33
+      }
+    },
+    {
+      "id": "RES22-30",
+      "status": "PASS",
+      "details": {
+        "PASS": 30
+      }
+    },
+    {
+      "id": "EVIDENCE-LINKS",
+      "status": "PASS",
+      "details": {
+        "transverse": 33,
+        "res22": 30
+      }
+    },
+    {
+      "id": "TWO-DATABASES-32-ROLES",
+      "status": "PASS",
+      "details": {
+        "databases": [
+          "AGRIKONNECT_DB_01",
+          "AGRIKONNECT_DB_02"
+        ],
+        "schema_roles": 32
+      }
+    },
+    {
+      "id": "SCHEMA-ISOLATION-01",
+      "status": "PASS",
+      "details": {
+        "schemas": 5,
+        "tables": 45,
+        "cross_schema_fk": 0,
+        "tenant_id": 0,
+        "rls": 0
+      }
+    },
+    {
+      "id": "SCHEMA-ISOLATION-02",
+      "status": "PASS",
+      "details": {
+        "schemas": 3,
+        "tables": 27,
+        "cross_schema_fk": 0,
+        "tenant_id": 0,
+        "rls": 0
+      }
+    },
+    {
+      "id": "FK-INTRA-SCHEMA",
+      "status": "PASS",
+      "details": {
+        "total": 31,
+        "baseline": 29,
+        "approved_addenda": 2
+      }
+    },
+    {
+      "id": "AUDIT-PK-BATCH-INVARIANT",
+      "status": "PASS",
+      "details": {
+        "pk": "id",
+        "batch_rows": 22,
+        "batch_with_record": 0
+      }
+    },
+    {
+      "id": "FLYWAY-8-INDEPENDENT-JOURNALS",
+      "status": "PASS",
+      "details": {
+        "CORE-OBS-01": {
+          "flyway": 4,
+          "technical": 4
+        },
+        "CORE-MDM-01": {
+          "flyway": 4,
+          "technical": 4
+        },
+        "CORE-MDM-02": {
+          "flyway": 4,
+          "technical": 4
+        },
+        "CORE-EVT-01": {
+          "flyway": 4,
+          "technical": 4
+        },
+        "CORE-EVT-02": {
+          "flyway": 4,
+          "technical": 4
+        },
+        "CORE-PAY-01": {
+          "flyway": 4,
+          "technical": 4
+        },
+        "CORE-PAY-02": {
+          "flyway": 4,
+          "technical": 4
+        },
+        "CORE-INT-01": {
+          "flyway": 4,
+          "technical": 4
+        }
+      }
+    },
+    {
+      "id": "VAULT-81-PARAMETERS-33-USAGES",
+      "status": "PASS",
+      "details": {
+        "count": 81,
+        "status": "VERIFIED",
+        "source": "Vault KV v2"
+      }
+    },
+    {
+      "id": "RES22-CHAINS-REPLAY",
+      "status": "PASS",
+      "details": {
+        "partitions": 6,
+        "records": 1056,
+        "performance_records": 1000
+      }
+    },
+    {
+      "id": "MIGRATION-32-SHA256",
+      "status": "PASS",
+      "details": {
+        "count": 32
+      }
+    },
+    {
+      "id": "NO-SECRET-IN-EVIDENCE",
+      "status": "PASS",
+      "details": {
+        "files_scanned": 233
+      }
+    }
+  ],
+  "transverse": "33/33 PASS",
+  "res22": "30/30 PASS",
+  "schemas": 8,
+  "tables": 72,
+  "foreign_keys": 31,
+  "parameters_externalized": 81,
+  "key_usages": 33,
+  "schema_roles": 32,
+  "gate_f": "BLOCKED",
+  "production_code": false
+}

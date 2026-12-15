@@ -1,0 +1,885 @@
+{
+  "reference": "CORE-EVENT-CONTRACTS-ADD-COM-01",
+  "status": "PROPOSED",
+  "cases": [
+    {
+      "id": "NEG-COM-001",
+      "event": "comm.conversation.opened.v1",
+      "description": "tenantId interdit dans l'enveloppe",
+      "targetSchema": "schemas/events/comm.conversation.opened.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000201",
+        "eventType": "comm.conversation.opened.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000301",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000101:OPENED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+        "dataClassification": "interne",
+        "payload": {
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "subjectType": "V2.ORDER",
+          "subjectId": "CMD-2026-0042",
+          "participantOrgIds": [
+            "org-coop-kinshasa",
+            "org-acheteur-01"
+          ],
+          "openedVia": "INTEGRATION",
+          "requestedBy": "V2"
+        },
+        "tenantId": "org-1"
+      }
+    },
+    {
+      "id": "NEG-COM-002",
+      "event": "comm.conversation.opened.v1",
+      "description": "donnée personnelle (téléphone) interdite dans le payload",
+      "targetSchema": "schemas/events/comm.conversation.opened.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000201",
+        "eventType": "comm.conversation.opened.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000301",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000101:OPENED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+        "dataClassification": "interne",
+        "payload": {
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "subjectType": "V2.ORDER",
+          "subjectId": "CMD-2026-0042",
+          "participantOrgIds": [
+            "org-coop-kinshasa",
+            "org-acheteur-01"
+          ],
+          "openedVia": "INTEGRATION",
+          "requestedBy": "V2",
+          "phone": "+243810000000"
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-003",
+      "event": "comm.conversation.opened.v1",
+      "description": "producteur autre que CORE-INT-01 refusé",
+      "targetSchema": "schemas/events/comm.conversation.opened.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000201",
+        "eventType": "comm.conversation.opened.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-OBS-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000301",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000101:OPENED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+        "dataClassification": "interne",
+        "payload": {
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "subjectType": "V2.ORDER",
+          "subjectId": "CMD-2026-0042",
+          "participantOrgIds": [
+            "org-coop-kinshasa",
+            "org-acheteur-01"
+          ],
+          "openedVia": "INTEGRATION",
+          "requestedBy": "V2"
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-004",
+      "event": "comm.conversation.opened.v1",
+      "description": "payload absent refusé",
+      "targetSchema": "schemas/events/comm.conversation.opened.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000201",
+        "eventType": "comm.conversation.opened.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000301",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000101:OPENED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+        "dataClassification": "interne"
+      }
+    },
+    {
+      "id": "NEG-COM-005",
+      "event": "comm.message.sent.v1",
+      "description": "tenantId interdit dans l'enveloppe",
+      "targetSchema": "schemas/events/comm.message.sent.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000202",
+        "eventType": "comm.message.sent.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000302",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000102:SENT",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+        "dataClassification": "interne",
+        "payload": {
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "messageId": "019a3c4e-1b2c-7d3e-8f40-000000000102",
+          "senderOrganizationId": null,
+          "attachmentCount": 1,
+          "viaOfflineSync": true
+        },
+        "tenantId": "org-1"
+      }
+    },
+    {
+      "id": "NEG-COM-006",
+      "event": "comm.message.sent.v1",
+      "description": "donnée personnelle (téléphone) interdite dans le payload",
+      "targetSchema": "schemas/events/comm.message.sent.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000202",
+        "eventType": "comm.message.sent.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000302",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000102:SENT",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+        "dataClassification": "interne",
+        "payload": {
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "messageId": "019a3c4e-1b2c-7d3e-8f40-000000000102",
+          "senderOrganizationId": null,
+          "attachmentCount": 1,
+          "viaOfflineSync": true,
+          "phone": "+243810000000"
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-007",
+      "event": "comm.message.sent.v1",
+      "description": "producteur autre que CORE-INT-01 refusé",
+      "targetSchema": "schemas/events/comm.message.sent.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000202",
+        "eventType": "comm.message.sent.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-OBS-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000302",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000102:SENT",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+        "dataClassification": "interne",
+        "payload": {
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "messageId": "019a3c4e-1b2c-7d3e-8f40-000000000102",
+          "senderOrganizationId": null,
+          "attachmentCount": 1,
+          "viaOfflineSync": true
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-008",
+      "event": "comm.message.sent.v1",
+      "description": "payload absent refusé",
+      "targetSchema": "schemas/events/comm.message.sent.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000202",
+        "eventType": "comm.message.sent.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000302",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000102:SENT",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+        "dataClassification": "interne"
+      }
+    },
+    {
+      "id": "NEG-COM-009",
+      "event": "comm.message.sent.v1",
+      "description": "texte du message interdit dans l'événement",
+      "targetSchema": "schemas/events/comm.message.sent.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000202",
+        "eventType": "comm.message.sent.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000302",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000102:SENT",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+        "dataClassification": "interne",
+        "payload": {
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "messageId": "019a3c4e-1b2c-7d3e-8f40-000000000102",
+          "senderOrganizationId": null,
+          "attachmentCount": 1,
+          "viaOfflineSync": true,
+          "body": "bonjour"
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-010",
+      "event": "comm.call.started.v1",
+      "description": "tenantId interdit dans l'enveloppe",
+      "targetSchema": "schemas/events/comm.call.started.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000203",
+        "eventType": "comm.call.started.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000303",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000103:STARTED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+        "dataClassification": "interne",
+        "payload": {
+          "callId": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "kind": "DIRECT",
+          "media": "AUDIO",
+          "inviteeCount": 1
+        },
+        "tenantId": "org-1"
+      }
+    },
+    {
+      "id": "NEG-COM-011",
+      "event": "comm.call.started.v1",
+      "description": "donnée personnelle (téléphone) interdite dans le payload",
+      "targetSchema": "schemas/events/comm.call.started.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000203",
+        "eventType": "comm.call.started.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000303",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000103:STARTED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+        "dataClassification": "interne",
+        "payload": {
+          "callId": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "kind": "DIRECT",
+          "media": "AUDIO",
+          "inviteeCount": 1,
+          "phone": "+243810000000"
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-012",
+      "event": "comm.call.started.v1",
+      "description": "producteur autre que CORE-INT-01 refusé",
+      "targetSchema": "schemas/events/comm.call.started.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000203",
+        "eventType": "comm.call.started.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-OBS-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000303",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000103:STARTED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+        "dataClassification": "interne",
+        "payload": {
+          "callId": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "kind": "DIRECT",
+          "media": "AUDIO",
+          "inviteeCount": 1
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-013",
+      "event": "comm.call.started.v1",
+      "description": "payload absent refusé",
+      "targetSchema": "schemas/events/comm.call.started.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000203",
+        "eventType": "comm.call.started.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000303",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000103:STARTED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+        "dataClassification": "interne"
+      }
+    },
+    {
+      "id": "NEG-COM-014",
+      "event": "comm.call.started.v1",
+      "description": "appel vidéo refusé (audio seul)",
+      "targetSchema": "schemas/events/comm.call.started.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000203",
+        "eventType": "comm.call.started.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000303",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000103:STARTED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+        "dataClassification": "interne",
+        "payload": {
+          "callId": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "kind": "DIRECT",
+          "media": "VIDEO",
+          "inviteeCount": 1
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-015",
+      "event": "comm.call.ended.v1",
+      "description": "tenantId interdit dans l'enveloppe",
+      "targetSchema": "schemas/events/comm.call.ended.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000204",
+        "eventType": "comm.call.ended.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000304",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000103:ENDED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+        "dataClassification": "interne",
+        "payload": {
+          "callId": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "status": "ENDED",
+          "reason": "room_finished",
+          "durationSeconds": 184
+        },
+        "tenantId": "org-1"
+      }
+    },
+    {
+      "id": "NEG-COM-016",
+      "event": "comm.call.ended.v1",
+      "description": "donnée personnelle (téléphone) interdite dans le payload",
+      "targetSchema": "schemas/events/comm.call.ended.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000204",
+        "eventType": "comm.call.ended.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000304",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000103:ENDED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+        "dataClassification": "interne",
+        "payload": {
+          "callId": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "status": "ENDED",
+          "reason": "room_finished",
+          "durationSeconds": 184,
+          "phone": "+243810000000"
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-017",
+      "event": "comm.call.ended.v1",
+      "description": "producteur autre que CORE-INT-01 refusé",
+      "targetSchema": "schemas/events/comm.call.ended.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000204",
+        "eventType": "comm.call.ended.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-OBS-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000304",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000103:ENDED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+        "dataClassification": "interne",
+        "payload": {
+          "callId": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+          "conversationId": "019a3c4e-1b2c-7d3e-8f40-000000000101",
+          "status": "ENDED",
+          "reason": "room_finished",
+          "durationSeconds": 184
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-018",
+      "event": "comm.call.ended.v1",
+      "description": "payload absent refusé",
+      "targetSchema": "schemas/events/comm.call.ended.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000204",
+        "eventType": "comm.call.ended.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000304",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000103:ENDED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000103",
+        "dataClassification": "interne"
+      }
+    },
+    {
+      "id": "NEG-COM-019",
+      "event": "comm.notification.requested.v1",
+      "description": "tenantId interdit dans l'enveloppe",
+      "targetSchema": "schemas/events/comm.notification.requested.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000205",
+        "eventType": "comm.notification.requested.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000305",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000104:REQUESTED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000104",
+        "dataClassification": "interne",
+        "payload": {
+          "notificationRequestId": "019a3c4e-1b2c-7d3e-8f40-000000000104",
+          "notificationType": "order.confirmed",
+          "recipientCount": 3,
+          "channels": [
+            "IN_APP",
+            "PUSH"
+          ],
+          "requestedBy": "V2"
+        },
+        "tenantId": "org-1"
+      }
+    },
+    {
+      "id": "NEG-COM-020",
+      "event": "comm.notification.requested.v1",
+      "description": "donnée personnelle (téléphone) interdite dans le payload",
+      "targetSchema": "schemas/events/comm.notification.requested.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000205",
+        "eventType": "comm.notification.requested.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000305",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000104:REQUESTED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000104",
+        "dataClassification": "interne",
+        "payload": {
+          "notificationRequestId": "019a3c4e-1b2c-7d3e-8f40-000000000104",
+          "notificationType": "order.confirmed",
+          "recipientCount": 3,
+          "channels": [
+            "IN_APP",
+            "PUSH"
+          ],
+          "requestedBy": "V2",
+          "phone": "+243810000000"
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-021",
+      "event": "comm.notification.requested.v1",
+      "description": "producteur autre que CORE-INT-01 refusé",
+      "targetSchema": "schemas/events/comm.notification.requested.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000205",
+        "eventType": "comm.notification.requested.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-OBS-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000305",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000104:REQUESTED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000104",
+        "dataClassification": "interne",
+        "payload": {
+          "notificationRequestId": "019a3c4e-1b2c-7d3e-8f40-000000000104",
+          "notificationType": "order.confirmed",
+          "recipientCount": 3,
+          "channels": [
+            "IN_APP",
+            "PUSH"
+          ],
+          "requestedBy": "V2"
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-022",
+      "event": "comm.notification.requested.v1",
+      "description": "payload absent refusé",
+      "targetSchema": "schemas/events/comm.notification.requested.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000205",
+        "eventType": "comm.notification.requested.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000305",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000104:REQUESTED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000104",
+        "dataClassification": "interne"
+      }
+    },
+    {
+      "id": "NEG-COM-023",
+      "event": "comm.status.published.v1",
+      "description": "tenantId interdit dans l'enveloppe",
+      "targetSchema": "schemas/events/comm.status.published.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000206",
+        "eventType": "comm.status.published.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000306",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000105:PUBLISHED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000105",
+        "dataClassification": "interne",
+        "payload": {
+          "statusId": "019a3c4e-1b2c-7d3e-8f40-000000000105",
+          "authorOrganizationId": "org-coop-kinshasa",
+          "kind": "IMAGE",
+          "privacy": "ALL_CONTACTS",
+          "selectedAudienceCount": 0,
+          "expiresAt": "2026-12-11T12:00:00Z",
+          "viaOfflineSync": false
+        },
+        "tenantId": "org-1"
+      }
+    },
+    {
+      "id": "NEG-COM-024",
+      "event": "comm.status.published.v1",
+      "description": "donnée personnelle (téléphone) interdite dans le payload",
+      "targetSchema": "schemas/events/comm.status.published.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000206",
+        "eventType": "comm.status.published.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000306",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000105:PUBLISHED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000105",
+        "dataClassification": "interne",
+        "payload": {
+          "statusId": "019a3c4e-1b2c-7d3e-8f40-000000000105",
+          "authorOrganizationId": "org-coop-kinshasa",
+          "kind": "IMAGE",
+          "privacy": "ALL_CONTACTS",
+          "selectedAudienceCount": 0,
+          "expiresAt": "2026-12-11T12:00:00Z",
+          "viaOfflineSync": false,
+          "phone": "+243810000000"
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-025",
+      "event": "comm.status.published.v1",
+      "description": "producteur autre que CORE-INT-01 refusé",
+      "targetSchema": "schemas/events/comm.status.published.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000206",
+        "eventType": "comm.status.published.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-OBS-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000306",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000105:PUBLISHED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000105",
+        "dataClassification": "interne",
+        "payload": {
+          "statusId": "019a3c4e-1b2c-7d3e-8f40-000000000105",
+          "authorOrganizationId": "org-coop-kinshasa",
+          "kind": "IMAGE",
+          "privacy": "ALL_CONTACTS",
+          "selectedAudienceCount": 0,
+          "expiresAt": "2026-12-11T12:00:00Z",
+          "viaOfflineSync": false
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-026",
+      "event": "comm.status.published.v1",
+      "description": "payload absent refusé",
+      "targetSchema": "schemas/events/comm.status.published.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000206",
+        "eventType": "comm.status.published.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000306",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000105:PUBLISHED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000105",
+        "dataClassification": "interne"
+      }
+    },
+    {
+      "id": "NEG-COM-027",
+      "event": "comm.status.published.v1",
+      "description": "légende du statut interdite dans l'événement",
+      "targetSchema": "schemas/events/comm.status.published.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000206",
+        "eventType": "comm.status.published.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000306",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000105:PUBLISHED",
+        "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000105",
+        "dataClassification": "interne",
+        "payload": {
+          "statusId": "019a3c4e-1b2c-7d3e-8f40-000000000105",
+          "authorOrganizationId": "org-coop-kinshasa",
+          "kind": "IMAGE",
+          "privacy": "ALL_CONTACTS",
+          "selectedAudienceCount": 0,
+          "expiresAt": "2026-12-11T12:00:00Z",
+          "viaOfflineSync": false,
+          "caption": "récolte"
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-028",
+      "event": "comm.push.dispatched.v1",
+      "description": "tenantId interdit dans l'enveloppe",
+      "targetSchema": "schemas/events/comm.push.dispatched.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000207",
+        "eventType": "comm.push.dispatched.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000307",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000106:DISPATCHED",
+        "partitionKey": "7f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
+        "dataClassification": "interne",
+        "payload": {
+          "dispatchId": "019a3c4e-1b2c-7d3e-8f40-000000000106",
+          "recipientId": "7f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
+          "notificationType": "message.received",
+          "genre": "NOTIFICATION",
+          "devicesTargeted": 2,
+          "sent": 2,
+          "failed": 0,
+          "revoked": 0,
+          "skipped": 0,
+          "quietHours": false
+        },
+        "tenantId": "org-1"
+      }
+    },
+    {
+      "id": "NEG-COM-029",
+      "event": "comm.push.dispatched.v1",
+      "description": "donnée personnelle (téléphone) interdite dans le payload",
+      "targetSchema": "schemas/events/comm.push.dispatched.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000207",
+        "eventType": "comm.push.dispatched.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000307",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000106:DISPATCHED",
+        "partitionKey": "7f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
+        "dataClassification": "interne",
+        "payload": {
+          "dispatchId": "019a3c4e-1b2c-7d3e-8f40-000000000106",
+          "recipientId": "7f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
+          "notificationType": "message.received",
+          "genre": "NOTIFICATION",
+          "devicesTargeted": 2,
+          "sent": 2,
+          "failed": 0,
+          "revoked": 0,
+          "skipped": 0,
+          "quietHours": false,
+          "phone": "+243810000000"
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-030",
+      "event": "comm.push.dispatched.v1",
+      "description": "producteur autre que CORE-INT-01 refusé",
+      "targetSchema": "schemas/events/comm.push.dispatched.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000207",
+        "eventType": "comm.push.dispatched.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-OBS-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000307",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000106:DISPATCHED",
+        "partitionKey": "7f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
+        "dataClassification": "interne",
+        "payload": {
+          "dispatchId": "019a3c4e-1b2c-7d3e-8f40-000000000106",
+          "recipientId": "7f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
+          "notificationType": "message.received",
+          "genre": "NOTIFICATION",
+          "devicesTargeted": 2,
+          "sent": 2,
+          "failed": 0,
+          "revoked": 0,
+          "skipped": 0,
+          "quietHours": false
+        }
+      }
+    },
+    {
+      "id": "NEG-COM-031",
+      "event": "comm.push.dispatched.v1",
+      "description": "payload absent refusé",
+      "targetSchema": "schemas/events/comm.push.dispatched.v1.schema.json",
+      "document": {
+        "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000207",
+        "eventType": "comm.push.dispatched.v1",
+        "eventVersion": 1,
+        "schemaVersion": "1.0.0",
+        "occurredAt": "2026-12-10T12:00:00Z",
+        "emittedAt": "2026-12-10T12:00:01Z",
+        "producerService": "CORE-INT-01",
+        "producerInstance": "core-int-01-a",
+        "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000307",
+        "causationId": null,
+        "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000106:DISPATCHED",
+        "partitionKey": "7f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
+        "dataClassification": "interne"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "formatVersion": 1,
+  "domain": "AGRIKONNECT_CORE_AUDIT_ANCHOR_HMAC_SHA256_V1",
+  "canonicalization": "AGRIKONNECT-AUDIT-JCS-1",
+  "anchorId": "01a256bd-9feb-7414-8f7a-74ab60442d2c",
+  "batchId": "01a256bd-9fc7-7e6e-84c1-a7533ba61b18",
+  "createdAt": "2026-12-08T17:39:57.547298Z",
+  "manifestSha256": "094a58fd407beb98e023f52fcc77efd4d26923286079947920039202d7837bb9",
+  "recordIndexSha256": "3d6cbcf5e3698f673a58a22d39a5191ed8951ee964e8dbea3fe618d3bf7a11a7",
+  "batchRootHmac": "IMDx02jUTzwVi7BHk8KSuarKNyGcF_SyviSd9FW-aWk",
+  "keyReference": "agrikonnect/test/core-obs-01/audit-integrity",
+  "keyVersion": 4,
+  "algorithm": "HMAC-SHA256",
+  "previousAnchorId": "01a256bd-9f70-7dc5-8116-cdbf2dc4e763",
+  "previousAnchorHmac": "PWGo1qssYe4mAz5Uw8et-6j-dnY9N_6TDBV42cHeUhQ",
+  "classification": "Secret",
+  "retentionClass": "24 mois en ligne, 7 ans au total",
+  "offlineCopies": [
+    {
+      "copyReference": "offline-A-01a256bd",
+      "offline": true,
+      "offsite": false,
+      "writeProtected": true,
+      "readbackVerifiedAt": "2026-12-08T17:39:57.547215Z"
+    },
+    {
+      "copyReference": "offline-B-01a256bd",
+      "offline": true,
+      "offsite": true,
+      "writeProtected": true,
+      "readbackVerifiedAt": "2026-12-08T17:39:57.547215Z"
+    }
+  ]
+}

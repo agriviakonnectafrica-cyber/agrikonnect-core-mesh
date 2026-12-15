@@ -1,0 +1,32 @@
+2026-12-08 17:46:19.817 UTC [213054] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-08 17:46:19.817 UTC [213054] LOG:  listening on IPv4 address "127.0.0.1", port 55436
+2026-12-08 17:46:19.818 UTC [213054] LOG:  listening on Unix socket "/home/user/core-mesh-etape-d/runtime/pitr-target-socket/.s.PGSQL.55436"
+2026-12-08 17:46:19.820 UTC [213057] LOG:  database system was interrupted; last known up at 2026-12-08 17:45:53 UTC
+cp: cannot stat '/home/user/core-mesh-etape-d/runtime/wal-archive/00000002.history': No such file or directory
+2026-12-08 17:46:19.834 UTC [213057] LOG:  starting point-in-time recovery to 2026-12-08 17:46:12.437334+00
+2026-12-08 17:46:19.834 UTC [213057] LOG:  starting backup recovery with redo LSN 0/3000028, checkpoint LSN 0/3000060, on timeline ID 1
+2026-12-08 17:46:19.849 UTC [213057] LOG:  restored log file "000000010000000000000003" from archive
+2026-12-08 17:46:19.876 UTC [213057] LOG:  redo starts at 0/3000028
+2026-12-08 17:46:19.892 UTC [213057] LOG:  restored log file "000000010000000000000004" from archive
+2026-12-08 17:46:19.915 UTC [213057] LOG:  completed backup recovery with redo LSN 0/3000028 and end LSN 0/3000138
+2026-12-08 17:46:19.916 UTC [213057] LOG:  consistent recovery state reached at 0/3000138
+2026-12-08 17:46:19.916 UTC [213054] LOG:  database system is ready to accept read-only connections
+cp: cannot stat '/home/user/core-mesh-etape-d/runtime/wal-archive/000000010000000000000005': No such file or directory
+2026-12-08 17:46:19.919 UTC [213057] LOG:  recovery stopping before commit of transaction 1567, time 2026-12-08 17:46:13.545815+00
+2026-12-08 17:46:19.919 UTC [213057] LOG:  redo done at 0/4002B80 system usage: CPU: user: 0.00 s, system: 0.01 s, elapsed: 0.04 s
+2026-12-08 17:46:19.919 UTC [213057] LOG:  last completed transaction was at log time 2026-12-08 17:46:11.336836+00
+2026-12-08 17:46:19.934 UTC [213057] LOG:  restored log file "000000010000000000000004" from archive
+cp: cannot stat '/home/user/core-mesh-etape-d/runtime/wal-archive/00000002.history': No such file or directory
+2026-12-08 17:46:19.959 UTC [213057] LOG:  selected new timeline ID: 2
+cp: cannot stat '/home/user/core-mesh-etape-d/runtime/wal-archive/00000001.history': No such file or directory
+2026-12-08 17:46:19.997 UTC [213057] LOG:  archive recovery complete
+2026-12-08 17:46:19.997 UTC [213055] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-08 17:46:20.002 UTC [213055] LOG:  checkpoint complete: wrote 15 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.006 s; sync files=14, longest=0.001 s, average=0.001 s; distance=16394 kB, estimate=16394 kB; lsn=0/4002B80, redo lsn=0/4002B80
+2026-12-08 17:46:20.006 UTC [213054] LOG:  database system is ready to accept connections
+2026-12-08 17:46:57.082 UTC [213054] LOG:  received fast shutdown request
+2026-12-08 17:46:57.083 UTC [213054] LOG:  aborting any active transactions
+2026-12-08 17:46:57.086 UTC [213054] LOG:  background worker "logical replication launcher" (PID 213075) exited with exit code 1
+2026-12-08 17:46:57.088 UTC [213055] LOG:  shutting down
+2026-12-08 17:46:57.088 UTC [213055] LOG:  checkpoint starting: shutdown immediate
+2026-12-08 17:46:57.092 UTC [213055] LOG:  checkpoint complete: wrote 4 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.005 s; sync files=3, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=14755 kB; lsn=0/4002C30, redo lsn=0/4002C30
+2026-12-08 17:46:57.096 UTC [213054] LOG:  database system is shut down

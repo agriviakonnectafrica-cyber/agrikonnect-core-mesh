@@ -1,0 +1,27 @@
+{
+  "eventId": "018f0f2e-7c1a-750b-834d-00000000050b",
+  "eventType": "event.delivery.started.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-EVT-02",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-750c-8354-00000000050c",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-74b2-80de-0000000004b2:STARTED",
+  "partitionKey": "018f0f2e-7c1a-74b1-80d7-0000000004b1",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "relayJobId": "018f0f2e-7c1a-74b1-80d7-0000000004b1",
+    "deliveryAttemptId": "018f0f2e-7c1a-74b2-80de-0000000004b2",
+    "deliveryKey": "example-deliverykey",
+    "eventId": "018f0f2e-7c1a-74b3-80e5-0000000004b3",
+    "eventCode": "example-eventcode",
+    "schemaVersion": "example-schemaversion",
+    "producerService": "example-producerservice",
+    "destinationService": "example-destinationservice",
+    "attemptNumber": 1,
+    "deliveryStatus": "PROCESSING"
+  }
+}

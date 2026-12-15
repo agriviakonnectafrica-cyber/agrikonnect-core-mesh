@@ -1,0 +1,226 @@
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/user/AGRIKONNECT/CORE-MESH/services/core-mdm-01/tsconfig.test.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+{"timestamp":"2026-12-09T10:45:45.988Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-c70b-7adb-895c-461990e29c0d","trace_id":"22f6c0f9db9223f049aa82c2ef739348","span_id":"14d8bf7f2314093f","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":62.88394,"message":"POST /api/v1/reference-domains — 201","attributes":{"method":"POST","route":"/api/v1/reference-domains","status":201}}
+{"timestamp":"2026-12-09T10:45:46.045Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-c799-7a25-8380-97c55b39986d","trace_id":"15f45f10b4dbc3b7fe70753adef1139a","span_id":"93f79d62c8928e1c","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":28.562772,"message":"POST /api/v1/reference-domains/:id/versions — 201","attributes":{"method":"POST","route":"/api/v1/reference-domains/:id/versions","status":201}}
+{"timestamp":"2026-12-09T10:45:46.108Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-c7d0-7266-8b53-67ec00ed093a","trace_id":"a61a41d7aba5d13741cc026e866b7263","span_id":"8818e477f2261b5c","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":40.704141,"message":"POST /api/v1/reference-versions/:id/items — 201","attributes":{"method":"POST","route":"/api/v1/reference-versions/:id/items","status":201}}
+{"timestamp":"2026-12-09T10:45:46.311Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-c823-7aac-800c-86cb2f6f3189","trace_id":"ff2dad6663974698c0df1e9d69fca31d","span_id":"827f9729c9c3a4cb","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":142.556895,"message":"POST /api/v1/reference-versions/:id/transition — 200","attributes":{"method":"POST","route":"/api/v1/reference-versions/:id/transition","status":200}}
+{"timestamp":"2026-12-09T10:45:46.479Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-c8e6-7053-896d-8c59ed4ba069","trace_id":"44da3023c2288492a4e456c4f91f67a8","span_id":"9679f00d30e9feda","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":131.355146,"message":"POST /api/v1/reference-domains — 201","attributes":{"method":"POST","route":"/api/v1/reference-domains","status":201}}
+{"timestamp":"2026-12-09T10:45:46.545Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-c984-717b-8c79-2f4a51ddc15a","trace_id":"c6617f4f2533870f54b2a83f7a0bc262","span_id":"794466feabf9b795","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":36.260559,"message":"POST /api/v1/reference-domains/:id/versions — 201","attributes":{"method":"POST","route":"/api/v1/reference-domains/:id/versions","status":201}}
+{"timestamp":"2026-12-09T10:45:46.728Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-c9d3-7a63-8f21-fc98b27ffe57","trace_id":"a04cc5f8b5df23c51dd6404912e21f0e","span_id":"270c187f2054465e","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":142.948684,"message":"POST /api/v1/reference-versions/:id/items — 201","attributes":{"method":"POST","route":"/api/v1/reference-versions/:id/items","status":201}}
+{"timestamp":"2026-12-09T10:45:46.977Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-caa1-711a-82e8-005a6a34cce0","trace_id":"e63d0e8f8e39490da0d5223fddc4e979","span_id":"a6b346c51273ce89","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":182.668367,"message":"POST /api/v1/reference-versions/:id/transition — 200","attributes":{"method":"POST","route":"/api/v1/reference-versions/:id/transition","status":200}}
+{"timestamp":"2026-12-09T10:45:47.332Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-cbdc-7180-8cb3-68c6d3152362","trace_id":"d3ac6060e13e58556e272296dc1fb273","span_id":"5718b68270a2879e","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":226.609299,"message":"POST /api/v1/reference-versions/:id/transition — 200","attributes":{"method":"POST","route":"/api/v1/reference-versions/:id/transition","status":200}}
+{"timestamp":"2026-12-09T10:45:48.150Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-cd3e-74b4-8bdb-4c4620fd3cb5","trace_id":"3d61ba3de16072d0afb712092814659f","span_id":"768565dee2a14d23","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":492.652904,"message":"POST /api/v1/reference-versions/:id/transition — 200","attributes":{"method":"POST","route":"/api/v1/reference-versions/:id/transition","status":200}}
+{"timestamp":"2026-12-09T10:45:48.942Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-d009-725a-8c8c-147315a27578","trace_id":"e1d66f3cb8d10b5c0f7c54eaede6665e","span_id":"94b5213ba2291516","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":657.638888,"message":"POST /api/v1/reference-versions/:id/transition — 200","attributes":{"method":"POST","route":"/api/v1/reference-versions/:id/transition","status":200}}
+{"timestamp":"2026-12-09T10:45:48.998Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-d331-70d1-8c23-bba75942534e","trace_id":"8dc39f4f85d2e017a24256b8952b906c","span_id":"2176430b5c53496b","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":16.609664,"message":"POST /api/v1/reference-domains — 201","attributes":{"method":"POST","route":"/api/v1/reference-domains","status":201}}
+{"timestamp":"2026-12-09T10:45:49.137Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-d34d-7a0c-89bd-eb4cd042e22f","trace_id":"84ad0a778b5ad963e88535c8fbde4d55","span_id":"b65439b11e38922b","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":130.267808,"message":"POST /api/v1/reference-domains/:id/versions — 201","attributes":{"method":"POST","route":"/api/v1/reference-domains/:id/versions","status":201}}
+{"timestamp":"2026-12-09T10:45:49.194Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-d3e7-7d22-830f-82536044817c","trace_id":"65f142a670665fb79185a44ec7a3696d","span_id":"7a80f1d61d690647","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":30.341259,"message":"POST /api/v1/reference-versions/:id/items — 201","attributes":{"method":"POST","route":"/api/v1/reference-versions/:id/items","status":201}}
+{"timestamp":"2026-12-09T10:45:51.248Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a68-d477-7d76-8214-706445dd85a5","trace_id":"edb234349e2b3675f138396025451f4f","span_id":"a15d355b5f53aaed","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":1923.282891,"message":"POST /api/v1/reference-versions/:id/transition — 200","attributes":{"method":"POST","route":"/api/v1/reference-versions/:id/transition","status":200}}
+PASS services/core-mdm-01/test/integration/audit-trail.integration.spec.ts (7.556 s)
+{"timestamp":"2026-12-09T10:46:05.344Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a69-0342-7368-8a41-cc6e11437b79","trace_id":"dc28084c3fd1f1651d7dc801fa789cde","span_id":"9df134fc1a43feb7","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":2596.592722,"message":"POST /api/v1/reference-domains — 201","attributes":{"method":"POST","route":"/api/v1/reference-domains","status":201}}
+{"timestamp":"2026-12-09T10:46:09.931Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a69-24ea-727b-898c-0a953c5e8e38","trace_id":"01b69c0698eb122315eaf312c75d24c2","span_id":"6a2c95b8fd600475","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":22.205936,"message":"POST /api/v1/reference-domains — 201","attributes":{"method":"POST","route":"/api/v1/reference-domains","status":201}}
+{"timestamp":"2026-12-09T10:46:10.717Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a69-2597-7b10-8dcb-eeca443f8a54","trace_id":"0bcfac581efbab9af86a04b78a72dbcb","span_id":"ab4087c7e3ef3ff1","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":635.65713,"message":"POST /api/v1/reference-domains/:id/versions — 201","attributes":{"method":"POST","route":"/api/v1/reference-domains/:id/versions","status":201}}
+{"timestamp":"2026-12-09T10:46:11.012Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a69-28a1-75cd-88f4-bc707e023ecc","trace_id":"6ee6dafdd5368353a805e5801d54b6f6","span_id":"ea8c1e180580ecbf","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":42.92013,"message":"POST /api/v1/reference-versions/:id/transition — 200","attributes":{"method":"POST","route":"/api/v1/reference-versions/:id/transition","status":200}}
+{"timestamp":"2026-12-09T10:46:11.035Z","level":"WARN","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a69-28a1-75cd-88f4-bc707e023ecc","trace_id":"6ee6dafdd5368353a805e5801d54b6f6","span_id":"ea8c1e180580ecbf","operation":"http_request","outcome":"FAILURE","error_code":"VERSION_EMPTY","data_classification":"INTERNE","duration_ms":null,"message":"POST /api/v1/reference-versions/01a25a69-2646-7f87-89cd-673d151a07ac/transition — VERSION_EMPTY","attributes":{}}
+{"timestamp":"2026-12-09T10:46:11.087Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a69-297e-7604-88d2-a90fb9a7c66e","trace_id":"30a3ae1f261bcf0f260282344fe55838","span_id":"0cc8a595f4bc56f4","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":5.538649,"message":"GET /health/live — 200","attributes":{"method":"GET","route":"/health/live","status":200}}
+{"timestamp":"2026-12-09T10:46:11.591Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a69-2a1d-73cf-884d-56cfd99fd678","trace_id":"c4ee7b66fcd1e720241c8f2e5a54991a","span_id":"e897b748a3d0b8bd","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":356.950616,"message":"GET /health/ready — 200","attributes":{"method":"GET","route":"/health/ready","status":200}}
+{"timestamp":"2026-12-09T10:46:12.226Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a69-2cb2-7721-8dbb-2f61ab87e599","trace_id":"a493ec7b4ba4054c137eae9ca32dd870","span_id":"973c6aa81e4684b5","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":161.990294,"message":"GET /api/v1/reference-versions/:id — 200","attributes":{"method":"GET","route":"/api/v1/reference-versions/:id","status":200}}
+{"timestamp":"2026-12-09T10:46:12.684Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a69-2f45-7d57-8f4d-f1e14f21330f","trace_id":"cfa9c3add1a619a052ca3cd5960e9e23","span_id":"dbae44a0f418f279","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":132.16023,"message":"GET /api/v1/reference-versions/:id — 200","attributes":{"method":"GET","route":"/api/v1/reference-versions/:id","status":200}}
+{"timestamp":"2026-12-09T10:46:12.977Z","level":"INFO","service":"CORE-MDM-01","environment":"test","instance":"CORE-MDM-01-20727","correlation_id":"01a25a69-3057-7d5e-8c49-35926062e65a","trace_id":"a756f4e4a38a42f05bff06b98880fd04","span_id":"e2cc19d49b169213","operation":"http_request","outcome":"SUCCESS","error_code":null,"data_classification":"INTERNE","duration_ms":144.875812,"message":"GET /metrics — 200","attributes":{"method":"GET","route":"/metrics","status":200}}
+PASS services/core-mdm-01/test/integration/infrastructure.integration.spec.ts (22.445 s)
+PASS services/core-mdm-01/test/unit/hierarchy-reference.service.spec.ts (17.613 s)
+PASS services/core-mdm-01/test/unit/contracts.spec.ts (22.151 s)
+PASS services/core-mdm-01/test/unit/mdm-policy.spec.ts (51.29 s)
+FAIL services/core-mdm-01/test/integration/lifecycle.integration.spec.ts (2945.504 s)
+  ● CORE-MDM-01 — cycle de vie complet (intégration réelle) › exécute brouillon → validation → publication → dépréciation avec des acteurs distincts
+
+    TypeError: fetch failed
+
+       9 |   const secret = secrets[clientId];
+      10 |   if (!secret) throw new Error(`Secret de test absent pour ${clientId}`);
+    > 11 |   const response = await fetch('http://127.0.0.1:18080/realms/agrikonnect-test/protocol/openid-connect/token', {
+         |                    ^
+      12 |     method: 'POST',
+      13 |     headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      14 |     body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: secret })
+
+      at m2mToken (test/helpers/tokens.ts:11:20)
+          at async Promise.all (index 0)
+      at allTokens (test/helpers/tokens.ts:23:67)
+      at createTestContext (test/helpers/test-runtime.ts:36:18)
+      at Object.<anonymous> (test/integration/lifecycle.integration.spec.ts:14:11)
+
+    Cause:
+    connect ECONNREFUSED 127.0.0.1:18080
+
+
+
+  ● CORE-MDM-01 — cycle de vie complet (intégration réelle) › refuse la mutation d'un item sur une version publiée (immuabilité MDM-01-D03)
+
+    TypeError: fetch failed
+
+       9 |   const secret = secrets[clientId];
+      10 |   if (!secret) throw new Error(`Secret de test absent pour ${clientId}`);
+    > 11 |   const response = await fetch('http://127.0.0.1:18080/realms/agrikonnect-test/protocol/openid-connect/token', {
+         |                    ^
+      12 |     method: 'POST',
+      13 |     headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      14 |     body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: secret })
+
+      at m2mToken (test/helpers/tokens.ts:11:20)
+          at async Promise.all (index 0)
+      at allTokens (test/helpers/tokens.ts:23:67)
+      at createTestContext (test/helpers/test-runtime.ts:36:18)
+      at Object.<anonymous> (test/integration/lifecycle.integration.spec.ts:14:11)
+
+    Cause:
+    connect ECONNREFUSED 127.0.0.1:18080
+
+
+
+  ● CORE-MDM-01 — cycle de vie complet (intégration réelle) › refuse la validation par l'auteur du contenu, même avec le scope validate (SoD RES-14)
+
+    TypeError: fetch failed
+
+       9 |   const secret = secrets[clientId];
+      10 |   if (!secret) throw new Error(`Secret de test absent pour ${clientId}`);
+    > 11 |   const response = await fetch('http://127.0.0.1:18080/realms/agrikonnect-test/protocol/openid-connect/token', {
+         |                    ^
+      12 |     method: 'POST',
+      13 |     headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      14 |     body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: secret })
+
+      at m2mToken (test/helpers/tokens.ts:11:20)
+          at async Promise.all (index 0)
+      at allTokens (test/helpers/tokens.ts:23:67)
+      at createTestContext (test/helpers/test-runtime.ts:36:18)
+      at Object.<anonymous> (test/integration/lifecycle.integration.spec.ts:14:11)
+
+    Cause:
+    connect ECONNREFUSED 127.0.0.1:18080
+
+
+
+  ● CORE-MDM-01 — cycle de vie complet (intégration réelle) › refuse un cycle de hiérarchie et un parent d'une autre version
+
+    TypeError: fetch failed
+
+       9 |   const secret = secrets[clientId];
+      10 |   if (!secret) throw new Error(`Secret de test absent pour ${clientId}`);
+    > 11 |   const response = await fetch('http://127.0.0.1:18080/realms/agrikonnect-test/protocol/openid-connect/token', {
+         |                    ^
+      12 |     method: 'POST',
+      13 |     headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      14 |     body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: secret })
+
+      at m2mToken (test/helpers/tokens.ts:11:20)
+          at async Promise.all (index 0)
+      at allTokens (test/helpers/tokens.ts:23:67)
+      at createTestContext (test/helpers/test-runtime.ts:36:18)
+      at Object.<anonymous> (test/integration/lifecycle.integration.spec.ts:14:11)
+
+    Cause:
+    connect ECONNREFUSED 127.0.0.1:18080
+
+
+
+  ● CORE-MDM-01 — cycle de vie complet (intégration réelle) › rejette un chevauchement temporel, puis l'accepte en dérogation HISTORISÉE
+
+    TypeError: fetch failed
+
+       9 |   const secret = secrets[clientId];
+      10 |   if (!secret) throw new Error(`Secret de test absent pour ${clientId}`);
+    > 11 |   const response = await fetch('http://127.0.0.1:18080/realms/agrikonnect-test/protocol/openid-connect/token', {
+         |                    ^
+      12 |     method: 'POST',
+      13 |     headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      14 |     body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: secret })
+
+      at m2mToken (test/helpers/tokens.ts:11:20)
+          at async Promise.all (index 0)
+      at allTokens (test/helpers/tokens.ts:23:67)
+      at createTestContext (test/helpers/test-runtime.ts:36:18)
+      at Object.<anonymous> (test/integration/lifecycle.integration.spec.ts:14:11)
+
+    Cause:
+    connect ECONNREFUSED 127.0.0.1:18080
+
+
+
+  ● CORE-MDM-01 — cycle de vie complet (intégration réelle) › rejoue la même requête idempotente sans double écriture
+
+    TypeError: fetch failed
+
+       9 |   const secret = secrets[clientId];
+      10 |   if (!secret) throw new Error(`Secret de test absent pour ${clientId}`);
+    > 11 |   const response = await fetch('http://127.0.0.1:18080/realms/agrikonnect-test/protocol/openid-connect/token', {
+         |                    ^
+      12 |     method: 'POST',
+      13 |     headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      14 |     body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: secret })
+
+      at m2mToken (test/helpers/tokens.ts:11:20)
+          at async Promise.all (index 0)
+      at allTokens (test/helpers/tokens.ts:23:67)
+      at createTestContext (test/helpers/test-runtime.ts:36:18)
+      at Object.<anonymous> (test/integration/lifecycle.integration.spec.ts:14:11)
+
+    Cause:
+    connect ECONNREFUSED 127.0.0.1:18080
+
+
+
+  ● CORE-MDM-01 — cycle de vie complet (intégration réelle) › déduit le domaine : toute transition saute une étape est refusée
+
+    TypeError: fetch failed
+
+       9 |   const secret = secrets[clientId];
+      10 |   if (!secret) throw new Error(`Secret de test absent pour ${clientId}`);
+    > 11 |   const response = await fetch('http://127.0.0.1:18080/realms/agrikonnect-test/protocol/openid-connect/token', {
+         |                    ^
+      12 |     method: 'POST',
+      13 |     headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      14 |     body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: secret })
+
+      at m2mToken (test/helpers/tokens.ts:11:20)
+          at async Promise.all (index 0)
+      at allTokens (test/helpers/tokens.ts:23:67)
+      at createTestContext (test/helpers/test-runtime.ts:36:18)
+      at Object.<anonymous> (test/integration/lifecycle.integration.spec.ts:14:11)
+
+    Cause:
+    connect ECONNREFUSED 127.0.0.1:18080
+
+
+
+  ● CORE-MDM-01 — cycle de vie complet (intégration réelle) › isole les domaines : un identifiant inconnu renvoie NOT_FOUND sans fuite
+
+    TypeError: fetch failed
+
+       9 |   const secret = secrets[clientId];
+      10 |   if (!secret) throw new Error(`Secret de test absent pour ${clientId}`);
+    > 11 |   const response = await fetch('http://127.0.0.1:18080/realms/agrikonnect-test/protocol/openid-connect/token', {
+         |                    ^
+      12 |     method: 'POST',
+      13 |     headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      14 |     body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: secret })
+
+      at m2mToken (test/helpers/tokens.ts:11:20)
+          at async Promise.all (index 0)
+      at allTokens (test/helpers/tokens.ts:23:67)
+      at createTestContext (test/helpers/test-runtime.ts:36:18)
+      at Object.<anonymous> (test/integration/lifecycle.integration.spec.ts:14:11)
+
+    Cause:
+    connect ECONNREFUSED 127.0.0.1:18080
+
+
+
+PASS services/core-mdm-01/test/unit/version-state.spec.ts
+
+Test Suites: 1 failed, 6 passed, 7 total
+Tests:       8 failed, 76 passed, 84 total
+Snapshots:   0 total
+Time:        3073.314 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

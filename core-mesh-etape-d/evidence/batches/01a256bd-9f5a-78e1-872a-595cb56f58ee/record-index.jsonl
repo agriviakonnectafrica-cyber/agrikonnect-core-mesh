@@ -1,0 +1,4 @@
+{"id":"01a256bd-9e2d-7823-861a-23349468c4c2","chainPartition":"CORE-BOUNDARY","sequence":3,"integrityHash":"cHCiBFK_WzhDoSO1M_Io_vZ-44X8JMtpKSe75HwEvSw","keyVersion":1}
+{"id":"01a256bd-9ecb-76d3-8d94-aed652b2f261","chainPartition":"CORE-MDM-01","sequence":7,"integrityHash":"Er8ilkzC0FaQMrhEfDHfFLVgDU7Dp8oiqzpq1N2h80k","keyVersion":2}
+{"id":"01a256bd-9f3d-71a0-8690-bc6168d59444","chainPartition":"CORE-ROTATION","sequence":1,"integrityHash":"pDD3ZJZe416jF4YlAR0jyX9gYMRYMWA4G2Mjzu_4yOY","keyVersion":2}
+{"id":"01a256bd-9f54-7596-8789-5bbd96ff76d1","chainPartition":"CORE-ROTATION","sequence":2,"integrityHash":"UvUNbl-huhAAoAiYVNUq5GLZm6yIJonTLSct8K8hJCs","keyVersion":3}

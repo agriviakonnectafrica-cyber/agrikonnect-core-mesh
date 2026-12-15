@@ -1,0 +1,28 @@
+{
+  "eventId": "018f0f2e-7c1a-75d3-88c5-0000000005d3",
+  "eventType": "event.delivery.retry_scheduled.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-EVT-02",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-75d4-88cc-0000000005d4",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-757a-8656-00000000057a:2026-12-08T12:05:00Z",
+  "partitionKey": "018f0f2e-7c1a-7579-864f-000000000579",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "relayJobId": "018f0f2e-7c1a-7579-864f-000000000579",
+    "deliveryAttemptId": "018f0f2e-7c1a-757a-8656-00000000057a",
+    "deliveryKey": "example-deliverykey",
+    "eventId": "018f0f2e-7c1a-757b-865d-00000000057b",
+    "eventCode": "example-eventcode",
+    "schemaVersion": "example-schemaversion",
+    "producerService": "example-producerservice",
+    "destinationService": "example-destinationservice",
+    "attemptNumber": 1,
+    "deliveryStatus": "RETRY_SCHEDULED",
+    "nextRetryAt": "2026-12-08T12:05:00Z"
+  }
+}

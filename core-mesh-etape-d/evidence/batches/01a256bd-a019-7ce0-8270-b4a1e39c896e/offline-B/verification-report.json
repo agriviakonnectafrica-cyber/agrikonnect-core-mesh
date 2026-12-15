@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "batchId": "01a256bd-a019-7ce0-8270-b4a1e39c896e",
+  "verifiedAt": "2026-12-08T17:39:57.643685Z",
+  "operator": "res22-test-operator-a",
+  "checks": [
+    {
+      "sha256sums": 7,
+      "status": "PASS"
+    },
+    {
+      "anchor_hmac": true,
+      "batch_root": true,
+      "index_entries": 0,
+      "status": "PASS"
+    }
+  ],
+  "copy": "offline-B",
+  "limitation": "Support hors-ligne et hors-site simulés par répertoires distincts en lecture seule"
+}

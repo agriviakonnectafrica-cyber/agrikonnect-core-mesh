@@ -1,0 +1,16 @@
+{
+  "name": "@agrikonnect/core-com-add-01-tools",
+  "version": "0.1.0-proposal",
+  "private": true,
+  "description": "Outils de preuve de l'addendum CORE-COM-ADD-01 (PROPOSED) — aucun runtime de production.",
+  "type": "module",
+  "scripts": {
+    "prove:ddl": "node prove-ddl.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

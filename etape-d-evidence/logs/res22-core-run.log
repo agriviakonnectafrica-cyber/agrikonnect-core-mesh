@@ -1,0 +1,31 @@
+[PASS] AUD-T01 — Genèse séquence 1 et previousHmac NULL
+[PASS] AUD-T02 — Cinq traces chaînées
+[PASS] AUD-T03 — Canonicalisation JCS indépendante de l'ordre
+[PASS] AUD-T04 — Null, absence et objet vide non ambigus
+[PASS] AUD-T05 — NFC obligatoire, UTC et six décimales
+[PASS] AUD-T06 — Altérations détectées sur la copie canonique
+[PASS] AUD-T07 — Suppression détectée dans la copie
+[PASS] AUD-T08 — Insertion/réordonnancement détectés
+[PASS] AUD-T09 — Rejeu détecté par les clés d'idempotence
+[PASS] AUD-T10 — 40 insertions concurrentes sans fork
+[PASS] AUD-T11 — Rollback transactionnel sans trou
+[PASS] AUD-T12 — Contrôle RECORD avec FK 1:N
+[PASS] AUD-T13 — Lot BATCH valide sans audit_record_id
+[PASS] AUD-T14 — BATCH avec FK rejeté par CHECK
+[PASS] AUD-T15 — Altération de lot détectée, preuve FAIL conservée
+[PASS] AUD-T16 — Bornes début inclus / fin exclue
+[PASS] AUD-T17 — Partition vide représentée avec compteur zéro
+[PASS] AUD-T18 — Rotation sans rupture historique
+[PASS] AUD-T19 — Lot de transition multi-versions ancré
+[PASS] AUD-T20 — Retrait de clé explicite puis restauration contrôlée
+[PASS] AUD-T21 — Nouvelle genèse/ancre de reprise, période marquée
+[PASS] AUD-T22 — Deux copies relues et vérifiées en lecture seule
+[PASS] AUD-T23 — Fichier manquant et altération détectés
+[PASS] AUD-T24 — Continuité des ancres et suppression détectée
+[PASS] AUD-T26 — Privilèges runtime et triggers append-only vérifiés
+[PASS] AUD-T27 — Vault indisponible : aucun HMAC ni enregistrement, reprise sûre
+[PASS] AUD-T28 — Aucune clé, référence acteur/ressource ou payload en clair dans les preuves
+[PASS] AUD-T30 — Second opérateur technique, jeton et processus distincts
+[PENDING_EXTERNAL] AUD-T25 — En attente du test PITR effectif
+[PENDING_EXTERNAL] AUD-T29 — En attente de la mesure de volumétrie RES-10
+{"status": "CORE_COMPLETE", "elapsed_seconds": 1.992, "anchors": 4, "batches": 8}

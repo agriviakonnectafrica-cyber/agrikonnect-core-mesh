@@ -1,0 +1,63 @@
+[PASS] D-API-01 — Réponse 201 rejouable puis conflit logique 409
+[PASS] D-APP-01 — Append-only : INSERT oui, UPDATE/DELETE non
+[PASS] D-APP-02 — Contenu publié refusé, transition DEPRECATED autorisée
+[PASS] D-AUD-01 — RECORD avec FK, HMAC et chaîne vérifiés
+[PASS] D-AUD-02 — BATCH sans enregistrement créé et accepté
+[PASS] D-AUD-03 — BATCH avec enregistrement rejeté par contrainte
+[PASS] D-AUD-04 — Protocole RES-22 complet : 30/30 cas dynamiques PASS
+[PASS] D-BAK-01 — Restauration logique isolée de chaque base et privilèges vérifiés
+[PASS] D-BAK-02 — PITR UTC des deux bases, marqueurs et rapprochement RES-22
+[PASS] D-DDL-01 — 2 bases et 8 schémas 5/3 créés
+[PASS] D-DDL-02 — PK/FK/UNIQUE/CHECK/dates positifs et négatifs
+[PASS] D-EVT-01 — Atomicité état/Outbox et doublon détectable
+[PASS] D-EVT-02 — Deux consommateurs concurrents, un seul effet
+[PASS] D-HA-01 — Bascule physique avec fencing, RPO/RTO mesurés
+[PASS] D-HA-02 — Ancien primaire isolé/lecture seule, double écriture refusée
+[PASS] D-ISO-01 — 32 rôles, privilèges et isolation 5/3
+[PASS] D-ISO-02 — search_path propriétaire + pg_catalog uniquement
+[PASS] D-MDM-01 — Même lignée et même code sur deux versions
+[PASS] D-MDM-02 — Chevauchement rejeté, dérogation historisée
+[PASS] D-MDM-03 — Cycle, parent autre version et profondeur rejetés
+[PASS] D-MIG-01 — 8 journaux Flyway indépendants, checksums et roll-forward
+[PASS] D-MIG-02 — DROP/TRUNCATE bloqués et clean Flyway désactivé
+[PASS] D-PAY-01 — UNKNOWN conservé, répétition idempotente bloquée
+[PASS] D-PAY-02 — Signature invalide mise en quarantaine et retraitement historisé
+[PASS] D-PERF-01 — Volumétrie RES-10 exécutée et plans mesurés
+[PASS] D-RES-01 — Panne Redis SIGKILL, reprise AOF et absence de double effet
+[PASS] D-RES-02 — Rejeu DLQ borné, auditable et idempotent
+[PASS] D-RES-03 — Bascule PostgreSQL RB-04 et reconstruction de l'ancien primaire
+[PASS] D-RES-04 — Révocation signature, vérification historique et reprise RB-05
+[PASS] D-SEC-01 — JWT valide accepté, six invalides refusés sans journaliser le jeton
+[PASS] D-SEC-02 — 27 scopes, refus interservice et SoD
+[PASS] D-SEC-03 — 33 usages et rotations avec vérification historique
+[PASS] D-SEC-04 — Aucun secret/JWT/payload sensible dans les artefacts
+[PASS] AUD-T01 — Genèse séquence 1 et previousHmac NULL
+[PASS] AUD-T02 — Cinq traces chaînées
+[PASS] AUD-T03 — Canonicalisation JCS indépendante de l'ordre
+[PASS] AUD-T04 — Null, absence et objet vide non ambigus
+[PASS] AUD-T05 — NFC obligatoire, UTC et six décimales
+[PASS] AUD-T06 — Altérations détectées sur la copie canonique
+[PASS] AUD-T07 — Suppression détectée dans la copie
+[PASS] AUD-T08 — Insertion/réordonnancement détectés
+[PASS] AUD-T09 — Rejeu détecté par les clés d'idempotence
+[PASS] AUD-T10 — 40 insertions concurrentes sans fork
+[PASS] AUD-T11 — Rollback transactionnel sans trou
+[PASS] AUD-T12 — Contrôle RECORD avec FK 1:N
+[PASS] AUD-T13 — Lot BATCH valide sans audit_record_id
+[PASS] AUD-T14 — BATCH avec FK rejeté par CHECK
+[PASS] AUD-T15 — Altération de lot détectée, preuve FAIL conservée
+[PASS] AUD-T16 — Bornes début inclus / fin exclue
+[PASS] AUD-T17 — Partition vide représentée avec compteur zéro
+[PASS] AUD-T18 — Rotation sans rupture historique
+[PASS] AUD-T19 — Lot de transition multi-versions ancré
+[PASS] AUD-T20 — Retrait de clé explicite puis restauration contrôlée
+[PASS] AUD-T21 — Nouvelle genèse/ancre de reprise, période marquée
+[PASS] AUD-T22 — Deux copies relues et vérifiées en lecture seule
+[PASS] AUD-T23 — Fichier manquant et altération détectés
+[PASS] AUD-T24 — Continuité des ancres et suppression détectée
+[PASS] AUD-T25 — Restauration PITR UTC des deux bases et rapprochement indépendant
+[PASS] AUD-T26 — Privilèges runtime et triggers append-only vérifiés
+[PASS] AUD-T27 — Vault indisponible : aucun HMAC ni enregistrement, reprise sûre
+[PASS] AUD-T28 — Aucune clé, référence acteur/ressource ou payload en clair dans les preuves
+[PASS] AUD-T29 — Volumétrie RES-10 mesurée et chaîne HMAC réelle échantillonnée
+[PASS] AUD-T30 — Second opérateur technique, jeton et processus distincts

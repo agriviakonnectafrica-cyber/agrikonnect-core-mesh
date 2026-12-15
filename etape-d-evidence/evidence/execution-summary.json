@@ -1,0 +1,31 @@
+{
+  "reference": "AGRIKONNECT-CORE-ETAPE-D-EXECUTION-SUMMARY-001",
+  "status": "TESTED",
+  "generated_at": "2026-12-08T18:13:58.108032Z",
+  "transverse": {
+    "expected": 33,
+    "PASS": 33,
+    "counts": {
+      "PASS": 33
+    }
+  },
+  "res22": {
+    "expected": 30,
+    "PASS": 30,
+    "counts": {
+      "PASS": 30
+    }
+  },
+  "measures": {
+    "logical_restore_rto_seconds": 0.854,
+    "pitr_rpo_seconds": 1.119,
+    "pitr_rto_seconds": 0.226,
+    "ha_rpo_seconds": 0.123,
+    "ha_rto_seconds": 0.225,
+    "rb04_rebuild_seconds": 1.501,
+    "redis_restart_seconds": 0.035,
+    "hmac_ingestion_eps": 378.41
+  },
+  "gate_f": "BLOCKED",
+  "production_values_arbitrated": false
+}

@@ -1,0 +1,19 @@
+2026-12-08 17:46:52.035 UTC [213166] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-08 17:46:52.035 UTC [213166] LOG:  listening on Unix socket "/home/user/core-mesh-etape-d/runtime/ha-primary-socket/.s.PGSQL.55442"
+2026-12-08 17:46:52.038 UTC [213169] LOG:  database system was interrupted; last known up at 2026-12-08 17:46:48 UTC
+2026-12-08 17:46:52.049 UTC [213169] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-08 17:46:52.051 UTC [213169] LOG:  redo starts at 0/5000028
+2026-12-08 17:46:52.051 UTC [213169] LOG:  invalid record length at 0/60028C8: expected at least 24, got 0
+2026-12-08 17:46:52.051 UTC [213169] LOG:  redo done at 0/60028A0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-08 17:46:52.053 UTC [213167] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-08 17:46:52.057 UTC [213167] LOG:  checkpoint complete: wrote 15 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.004 s; sync files=14, longest=0.001 s, average=0.001 s; distance=16394 kB, estimate=16394 kB; lsn=0/60028C8, redo lsn=0/60028C8
+2026-12-08 17:46:52.059 UTC [213166] LOG:  database system is ready to accept connections
+2026-12-08 17:46:52.132 UTC [213174] ERROR:  cannot execute INSERT in a read-only transaction
+2026-12-08 17:46:52.132 UTC [213174] STATEMENT:  INSERT INTO core_reference_data.reference_domain (id,domain_code,domain_name,status,created_at,updated_at) VALUES ($1,'FENCED','Fencing','ACTIVE',$2,$3)
+2026-12-08 17:46:52.142 UTC [213166] LOG:  received fast shutdown request
+2026-12-08 17:46:52.143 UTC [213166] LOG:  aborting any active transactions
+2026-12-08 17:46:52.145 UTC [213166] LOG:  background worker "logical replication launcher" (PID 213172) exited with exit code 1
+2026-12-08 17:46:52.145 UTC [213167] LOG:  shutting down
+2026-12-08 17:46:52.146 UTC [213167] LOG:  checkpoint starting: shutdown immediate
+2026-12-08 17:46:52.148 UTC [213167] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.003 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=14754 kB; lsn=0/6002940, redo lsn=0/6002940
+2026-12-08 17:46:52.150 UTC [213166] LOG:  database system is shut down

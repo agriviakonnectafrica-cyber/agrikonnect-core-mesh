@@ -1,0 +1,13 @@
+{
+  "status": "READY_FOR_DB_BOOTSTRAP",
+  "postgresql_port": 55432,
+  "vault": "127.0.0.1:8200",
+  "databases": [
+    "AGRIKONNECT_DB_01",
+    "AGRIKONNECT_DB_02"
+  ],
+  "roles": 32,
+  "parameters": 81,
+  "key_usages": 33,
+  "flyway": "10.22.0 Community"
+}

@@ -1,0 +1,358 @@
+{
+  "reference": "CORE-EVENT-CONTRACTS-001",
+  "version": "1.0.0-proposal",
+  "status": "PROPOSED",
+  "policy": "BACKWARD",
+  "created": "2026-12-08",
+  "note": "Baseline initiale du lot ; aucun schéma antérieur publié n'est disponible dans le workspace. Immutabilité contrôlée à partir de cette baseline.",
+  "events": [
+    {
+      "eventType": "audit.integrity_check.completed.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/audit.integrity_check.completed.v1/1.0.0",
+      "sha256": "6dfd4867349537f519f3863cad67479135280f475b349daff9ba729ba809e641"
+    },
+    {
+      "eventType": "audit.record.recorded.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/audit.record.recorded.v1/1.0.0",
+      "sha256": "6d161237b36c3833f3f01bed1aa6f4a4a950f72a99b927502b22ee25fcd442f4"
+    },
+    {
+      "eventType": "event.checkpoint.updated.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.checkpoint.updated.v1/1.0.0",
+      "sha256": "9813fc25aeed849c83e2b49f5a2a685faf14e8610642926f89b06b0a781296d1"
+    },
+    {
+      "eventType": "event.consumer_registration.registered.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.consumer_registration.registered.v1/1.0.0",
+      "sha256": "717ca38db50333f3f13b65ffaea5a8c2c8b42b4e3eb4205654c9dd908e1ed3bb"
+    },
+    {
+      "eventType": "event.consumer_registration.revoked.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.consumer_registration.revoked.v1/1.0.0",
+      "sha256": "2da57fb0a772e72fd5d0f0541c3a8dac82ff6b6931d95b98a39d01e25584b025"
+    },
+    {
+      "eventType": "event.definition.created.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.definition.created.v1/1.0.0",
+      "sha256": "15175685061de4ef106a37d0d25a95ce10f72ec3a51c38f9c29ee0969a59893e"
+    },
+    {
+      "eventType": "event.delivery.cancelled.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.delivery.cancelled.v1/1.0.0",
+      "sha256": "63d67cfe74ed90bdde16f784b195452021e4ca1eabc53b5ec739f4ae34cfbb5e"
+    },
+    {
+      "eventType": "event.delivery.dead_lettered.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.delivery.dead_lettered.v1/1.0.0",
+      "sha256": "ea647d90231f3cfdfdd815bd101c03fe404ea34f421c66893edb28cf11c84457"
+    },
+    {
+      "eventType": "event.delivery.delivered.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.delivery.delivered.v1/1.0.0",
+      "sha256": "411e62c55c15c67425876af63520c99ca7f717cb6e4aca513b5e96a6cb6b545e"
+    },
+    {
+      "eventType": "event.delivery.queued.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.delivery.queued.v1/1.0.0",
+      "sha256": "05c929568844e0733725f4f6d34f174b5082ae5d4b045735ed3dae51b09fda47"
+    },
+    {
+      "eventType": "event.delivery.retry_scheduled.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.delivery.retry_scheduled.v1/1.0.0",
+      "sha256": "ad3079f395260935fbd55c4f77503f7854eafd83b88b4ba2a22c27893af181da"
+    },
+    {
+      "eventType": "event.delivery.started.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.delivery.started.v1/1.0.0",
+      "sha256": "ee7f9c33a65763bea699a5ee138662f5b1d2fcecd41491069896c53acefe48c6"
+    },
+    {
+      "eventType": "event.producer_registration.registered.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.producer_registration.registered.v1/1.0.0",
+      "sha256": "a1ae988694e45f49279aa7e83f724a429df1e4cf4ee46e3759ee65a59a1b3338"
+    },
+    {
+      "eventType": "event.producer_registration.revoked.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.producer_registration.revoked.v1/1.0.0",
+      "sha256": "ddf8a3d52201494c7e4171464367e8c2d32e9d460f6b6a7a379bae58a54e75a5"
+    },
+    {
+      "eventType": "event.schema_version.created.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.schema_version.created.v1/1.0.0",
+      "sha256": "b00d478132e13e8b7cdb6a3afe1c4a7ef5b28d6ad0ed44525bc4930daf0c887b"
+    },
+    {
+      "eventType": "event.schema_version.deprecated.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.schema_version.deprecated.v1/1.0.0",
+      "sha256": "d5daf4fee2291b66ece3a2d848eca6000a1b2c34359f2ab02c4482d8d2659415"
+    },
+    {
+      "eventType": "event.schema_version.published.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.schema_version.published.v1/1.0.0",
+      "sha256": "c1d3c3c1a9c1c73356f42d80149726dc8c828165dc98fa2438153c2189e08b74"
+    },
+    {
+      "eventType": "event.schema_version.retired.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.schema_version.retired.v1/1.0.0",
+      "sha256": "fd33763a1d313031d0cff449268fdc53325fc096ad582614ebc045a0c05d59ad"
+    },
+    {
+      "eventType": "event.schema_version.validated.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/event.schema_version.validated.v1/1.0.0",
+      "sha256": "fd549682944fa3f807fb660b4347adec059c16544db3431921dfd5ef6695b462"
+    },
+    {
+      "eventType": "identifier.mapping.conflict_detected.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/identifier.mapping.conflict_detected.v1/1.0.0",
+      "sha256": "15e424fc0508b8ceb167b36ba4568a9ed71bd55fabe566cdeb003983d36c4e89"
+    },
+    {
+      "eventType": "identifier.mapping.created.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/identifier.mapping.created.v1/1.0.0",
+      "sha256": "32c4f379d3a1671307670a63cd5dce45389410b42acc328995e216f5cd03c148"
+    },
+    {
+      "eventType": "identifier.mapping.deactivated.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/identifier.mapping.deactivated.v1/1.0.0",
+      "sha256": "d9569834685a3515e692bce70ddee2a0ae9f519f3af9b09ac94c9e1df661283e"
+    },
+    {
+      "eventType": "identifier.mapping.reactivated.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/identifier.mapping.reactivated.v1/1.0.0",
+      "sha256": "813207ef041785b6c3bfcbe8c764c1c0b3355e5ce3e955ad1bd1bd369fb580e8"
+    },
+    {
+      "eventType": "identifier.mapping.rejected.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/identifier.mapping.rejected.v1/1.0.0",
+      "sha256": "b016c8d58d5b18143c3ec7657aca71dc3eb406a89a6bc379d7b155f0cbe753ba"
+    },
+    {
+      "eventType": "identifier.mapping.resolved.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/identifier.mapping.resolved.v1/1.0.0",
+      "sha256": "585a2e872ce0c78cf3b776c85abfc5970bfef892dbc014d4e976ab64d2733edf"
+    },
+    {
+      "eventType": "identifier.mapping.updated.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/identifier.mapping.updated.v1/1.0.0",
+      "sha256": "f9e6ba93025070142b9e5d49377f81a207520f1849ffce3ac6d177ca2b937891"
+    },
+    {
+      "eventType": "identifier.mapping.validated.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/identifier.mapping.validated.v1/1.0.0",
+      "sha256": "449be5ed50438c0712859467aa1965e43bd2a0fa0bc52b2538a50cf650775269"
+    },
+    {
+      "eventType": "integration.error.recorded.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/integration.error.recorded.v1/1.0.0",
+      "sha256": "bd41b0b7daec7018a8c482967964d211f675dec4214f6272b093ec15cfea6cf7"
+    },
+    {
+      "eventType": "integration.execution.cancelled.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/integration.execution.cancelled.v1/1.0.0",
+      "sha256": "1bed05a41bc5392ab36da40ac39d7a911f54801ffa15c0c3215b166b6e4fb210"
+    },
+    {
+      "eventType": "integration.execution.failed.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/integration.execution.failed.v1/1.0.0",
+      "sha256": "1043c7f7a62963ad45237fbaf37ea3d43b94b32b347fc3e0fe01876717ca92c3"
+    },
+    {
+      "eventType": "integration.execution.partially_succeeded.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/integration.execution.partially_succeeded.v1/1.0.0",
+      "sha256": "c9617c733f496dcd3b37307ba4417235e9277edd3c6ccac1a58d19f9fdaaec5d"
+    },
+    {
+      "eventType": "integration.execution.queued.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/integration.execution.queued.v1/1.0.0",
+      "sha256": "c86e0ee97c7c99eba9faeb4e0782bc7e274e7fcbba121fbf6d4888616f9c2bb2"
+    },
+    {
+      "eventType": "integration.execution.retry_scheduled.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/integration.execution.retry_scheduled.v1/1.0.0",
+      "sha256": "317cd20f260bafd001555115ce008a406d6ca8f057493595a70d46c3932d03ee"
+    },
+    {
+      "eventType": "integration.execution.started.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/integration.execution.started.v1/1.0.0",
+      "sha256": "cc5059327280ee5649bbd391145e7a720bc2f6f2adc69f54824cd25d27084a1a"
+    },
+    {
+      "eventType": "integration.execution.succeeded.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/integration.execution.succeeded.v1/1.0.0",
+      "sha256": "383cdd1190fb344dcaa247d8a8b868d965b8ff2327fbb5b43ccd3e7bbe62eec3"
+    },
+    {
+      "eventType": "payment.operation.failed.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.operation.failed.v1/1.0.0",
+      "sha256": "bfb93acafc0eb9dcf902881b3fd85e224d6db505b6bde4dccfd7a2168aa6e16d"
+    },
+    {
+      "eventType": "payment.operation.reconciled.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.operation.reconciled.v1/1.0.0",
+      "sha256": "797a158a4f261558fe918bc577cb98f3362f91ec76854c474d4e10f5da931f64"
+    },
+    {
+      "eventType": "payment.operation.requested.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.operation.requested.v1/1.0.0",
+      "sha256": "167daee4aa1b0d65ec27a31954238a341de1de33a924c58e4ca3b950ce578b6a"
+    },
+    {
+      "eventType": "payment.operation.succeeded.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.operation.succeeded.v1/1.0.0",
+      "sha256": "c45bdd0bb241708ce9489f9a7d14c4b673e741e2c38ab9fbbdf87b31d6075415"
+    },
+    {
+      "eventType": "payment.operation.unknown.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.operation.unknown.v1/1.0.0",
+      "sha256": "3b35da01434286d711b218ce3b01ce88d3b4d3330495e66a3f91c4977273a7f2"
+    },
+    {
+      "eventType": "payment.provider_interaction.recorded.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.provider_interaction.recorded.v1/1.0.0",
+      "sha256": "3eab6976de9c9b2d12a3518e56f5c51a2a9d1998b97c0b2f39ec279f06765d69"
+    },
+    {
+      "eventType": "payment.webhook.duplicate.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.webhook.duplicate.v1/1.0.0",
+      "sha256": "8caebdf4179a166eed90584ad47698b1bffb906ff75eaea1b07d65427e31c8d6"
+    },
+    {
+      "eventType": "payment.webhook.invalid_signature.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.webhook.invalid_signature.v1/1.0.0",
+      "sha256": "ea3b001503d7ab7e78d679e6e973ee764c3fd4a6b2d47bafd90610971ec02084"
+    },
+    {
+      "eventType": "payment.webhook.processing_failed.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.webhook.processing_failed.v1/1.0.0",
+      "sha256": "ea8aead073d5ae41427c111aa97eb6b1413a57bb6f9c98607473d50b993f1bb5"
+    },
+    {
+      "eventType": "payment.webhook.processing_retry_scheduled.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.webhook.processing_retry_scheduled.v1/1.0.0",
+      "sha256": "ba93093b21bf5c605110d41c02b7f843b1f3d6a972c989023c5d3d0c07df5e80"
+    },
+    {
+      "eventType": "payment.webhook.processing_started.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.webhook.processing_started.v1/1.0.0",
+      "sha256": "0e40c10f38bb0054309a2e667e274bbb722832f92ba20225bfdcc83a2f636f5b"
+    },
+    {
+      "eventType": "payment.webhook.processing_succeeded.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.webhook.processing_succeeded.v1/1.0.0",
+      "sha256": "fd06102c515f59c382e9bc696bc05f3d69db353e18f665016d57c847b65fef6d"
+    },
+    {
+      "eventType": "payment.webhook.received.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.webhook.received.v1/1.0.0",
+      "sha256": "ab24cb4706ad89de06137281693190e7a9c4db118324457b7210a32e661a3351"
+    },
+    {
+      "eventType": "payment.webhook.reconciled.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.webhook.reconciled.v1/1.0.0",
+      "sha256": "53dfa6c22b955bbd0d1d7d03610e90684611558bd0d2382f23f8e07cbeb5b969"
+    },
+    {
+      "eventType": "payment.webhook.rejected.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.webhook.rejected.v1/1.0.0",
+      "sha256": "71ebcde99d1b78ac4b0379c05a534b391cd1228a86203e9a6b0704fdcbd8df13"
+    },
+    {
+      "eventType": "payment.webhook.verified.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payment.webhook.verified.v1/1.0.0",
+      "sha256": "21e16fe73f81f69dd8b7bd238f040bc3f5367787425923bd37420992b4d3df0d"
+    },
+    {
+      "eventType": "reference.domain.created.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/reference.domain.created.v1/1.0.0",
+      "sha256": "105b7ab8aea786488f88a85301a548c1d6c86f0aa45dd82c79b26038a2461b55"
+    },
+    {
+      "eventType": "reference.item.changed.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/reference.item.changed.v1/1.0.0",
+      "sha256": "773f6c81e2b0bf6c9aa620541d8f13b916a56828612f3f74b8fd2c8bda772487"
+    },
+    {
+      "eventType": "reference.version.created.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/reference.version.created.v1/1.0.0",
+      "sha256": "13c6ad76a2332ac0538d802c9f56851b80633d85c7afcd8bfef672e4030c69a7"
+    },
+    {
+      "eventType": "reference.version.deprecated.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/reference.version.deprecated.v1/1.0.0",
+      "sha256": "e227c2a452e363470159bed8c4afc9e3e8e271f9906c66313e25ba5b38cd4dff"
+    },
+    {
+      "eventType": "reference.version.published.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/reference.version.published.v1/1.0.0",
+      "sha256": "377cefee598b9746ab1e59e266a3f6755db35d3c1000b0f5eda04740d1aa9d95"
+    },
+    {
+      "eventType": "reference.version.retired.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/reference.version.retired.v1/1.0.0",
+      "sha256": "141da6641c1817d2b8337ff7f14894e9235543d72a267528dfac928fc9141f6d"
+    },
+    {
+      "eventType": "reference.version.validated.v1",
+      "schemaVersion": "1.0.0",
+      "schemaId": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/reference.version.validated.v1/1.0.0",
+      "sha256": "6ab4dbf4d18b7c8437861c3ae561e20dffd2749fdf9665a68dc3b6c6c6b38bbb"
+    }
+  ]
+}

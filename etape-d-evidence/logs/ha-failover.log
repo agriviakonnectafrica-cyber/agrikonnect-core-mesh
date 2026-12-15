@@ -1,0 +1,1 @@
+{"status": "FAILOVER_PASS", "rto": 0.225, "rpo": 0.123, "lag": {"primary": "0/60028C8", "standby": "0/60028C8", "unreplicated_bytes": 0}}

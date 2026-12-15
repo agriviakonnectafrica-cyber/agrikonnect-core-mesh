@@ -1,0 +1,1 @@
+{"status": "HA_STANDBY_READY", "replication": {"state": "streaming", "sync_state": "async", "observed_at": "2026-12-08T17:46:48.426688Z"}}

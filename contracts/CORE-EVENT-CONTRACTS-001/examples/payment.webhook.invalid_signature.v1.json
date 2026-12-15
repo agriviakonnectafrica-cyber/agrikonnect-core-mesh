@@ -1,0 +1,26 @@
+{
+  "eventId": "018f0f2e-7c1a-7a83-8995-000000000a83",
+  "eventType": "payment.webhook.invalid_signature.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-PAY-02",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7a84-899c-000000000a84",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7a29-871f-000000000a29:INVALID_SIGNATURE",
+  "partitionKey": "018f0f2e-7c1a-7a29-871f-000000000a29",
+  "dataClassification": "secret",
+  "payload": {
+    "webhookReceiptId": "018f0f2e-7c1a-7a29-871f-000000000a29",
+    "providerCode": "example-providercode",
+    "providerEnvironment": "example-providerenvironment",
+    "notificationType": "example-notificationtype",
+    "payloadHash": "example-payloadhash",
+    "payloadReference": "example-payloadreference",
+    "signatureValidationStatus": "INVALID",
+    "receiptStatus": "INVALID_SIGNATURE",
+    "receivedAt": "2026-12-08T12:00:00Z"
+  }
+}

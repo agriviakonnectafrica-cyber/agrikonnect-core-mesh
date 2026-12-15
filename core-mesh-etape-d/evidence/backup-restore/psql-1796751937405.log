@@ -1,0 +1,4 @@
+SET
+SET
+SET
+psql:/home/user/core-mesh-etape-d/runtime/secrets/roles-restore.sql:16: ERROR:  role "core_evt_01_migrator" already exists

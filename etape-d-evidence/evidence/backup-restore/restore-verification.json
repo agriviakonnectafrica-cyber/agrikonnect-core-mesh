@@ -1,0 +1,255 @@
+{
+  "databases": {
+    "DB_01": {
+      "fingerprint": "IDENTICAL",
+      "foreign_keys": 21,
+      "cross_schema_fk": 0,
+      "heartbeat_restored": true,
+      "audit_verification": {
+        "chains": [
+          {
+            "partition": "CORE-BOUNDARY",
+            "records": 3,
+            "valid": true,
+            "failures": []
+          },
+          {
+            "partition": "CORE-CONCURRENT",
+            "records": 41,
+            "valid": true,
+            "failures": []
+          },
+          {
+            "partition": "CORE-MDM-01",
+            "records": 9,
+            "valid": true,
+            "failures": []
+          },
+          {
+            "partition": "CORE-RECOVERY-20261208T173956",
+            "records": 1,
+            "valid": true,
+            "failures": []
+          },
+          {
+            "partition": "CORE-ROTATION",
+            "records": 2,
+            "valid": true,
+            "failures": []
+          }
+        ],
+        "audit_integrity_checks": 23
+      },
+      "privilege_checks": [
+        {
+          "role": "core_obs_01_owner",
+          "usage": true,
+          "create": true,
+          "inbox_delete": true
+        },
+        {
+          "role": "core_obs_01_migrator",
+          "usage": true,
+          "create": true,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_obs_01_runtime",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_obs_01_readonly",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_mdm_01_owner",
+          "usage": true,
+          "create": true,
+          "inbox_delete": true
+        },
+        {
+          "role": "core_mdm_01_migrator",
+          "usage": true,
+          "create": true,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_mdm_01_runtime",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_mdm_01_readonly",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_mdm_02_owner",
+          "usage": true,
+          "create": true,
+          "inbox_delete": true
+        },
+        {
+          "role": "core_mdm_02_migrator",
+          "usage": true,
+          "create": true,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_mdm_02_runtime",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_mdm_02_readonly",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_pay_01_owner",
+          "usage": true,
+          "create": true,
+          "inbox_delete": true
+        },
+        {
+          "role": "core_pay_01_migrator",
+          "usage": true,
+          "create": true,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_pay_01_runtime",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_pay_01_readonly",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_pay_02_owner",
+          "usage": true,
+          "create": true,
+          "inbox_delete": true
+        },
+        {
+          "role": "core_pay_02_migrator",
+          "usage": true,
+          "create": true,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_pay_02_runtime",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_pay_02_readonly",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        }
+      ]
+    },
+    "DB_02": {
+      "fingerprint": "IDENTICAL",
+      "foreign_keys": 10,
+      "cross_schema_fk": 0,
+      "heartbeat_restored": true,
+      "audit_verification": null,
+      "privilege_checks": [
+        {
+          "role": "core_evt_01_owner",
+          "usage": true,
+          "create": true,
+          "inbox_delete": true
+        },
+        {
+          "role": "core_evt_01_migrator",
+          "usage": true,
+          "create": true,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_evt_01_runtime",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_evt_01_readonly",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_evt_02_owner",
+          "usage": true,
+          "create": true,
+          "inbox_delete": true
+        },
+        {
+          "role": "core_evt_02_migrator",
+          "usage": true,
+          "create": true,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_evt_02_runtime",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_evt_02_readonly",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_int_01_owner",
+          "usage": true,
+          "create": true,
+          "inbox_delete": true
+        },
+        {
+          "role": "core_int_01_migrator",
+          "usage": true,
+          "create": true,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_int_01_runtime",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        },
+        {
+          "role": "core_int_01_readonly",
+          "usage": true,
+          "create": false,
+          "inbox_delete": false
+        }
+      ]
+    }
+  },
+  "started_at": "2026-12-08T17:45:47.167890Z",
+  "rpo_observed_conservative_seconds": {
+    "DB_01": 0.106,
+    "DB_02": 0.165
+  },
+  "finished_at": "2026-12-08T17:45:47.374585Z",
+  "status": "PASS"
+}

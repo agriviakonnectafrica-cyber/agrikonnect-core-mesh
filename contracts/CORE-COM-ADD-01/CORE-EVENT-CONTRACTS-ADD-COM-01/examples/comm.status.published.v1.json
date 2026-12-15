@@ -1,0 +1,24 @@
+{
+  "eventId": "019a3c4e-1b2c-7d3e-8f40-000000000206",
+  "eventType": "comm.status.published.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-10T12:00:00Z",
+  "emittedAt": "2026-12-10T12:00:01Z",
+  "producerService": "CORE-INT-01",
+  "producerInstance": "core-int-01-a",
+  "correlationId": "019a3c4e-1b2c-7d3e-8f40-000000000306",
+  "causationId": null,
+  "idempotencyKey": "019a3c4e-1b2c-7d3e-8f40-000000000105:PUBLISHED",
+  "partitionKey": "019a3c4e-1b2c-7d3e-8f40-000000000105",
+  "dataClassification": "interne",
+  "payload": {
+    "statusId": "019a3c4e-1b2c-7d3e-8f40-000000000105",
+    "authorOrganizationId": "org-coop-kinshasa",
+    "kind": "IMAGE",
+    "privacy": "ALL_CONTACTS",
+    "selectedAudienceCount": 0,
+    "expiresAt": "2026-12-11T12:00:00Z",
+    "viaOfflineSync": false
+  }
+}

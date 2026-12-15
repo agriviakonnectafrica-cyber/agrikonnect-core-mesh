@@ -1,0 +1,1 @@
+{"status": "BLOCKED", "files": 1, "violations": [{"file": "/home/user/core-mesh-etape-d/runtime/contract-test/V999__contract_drop.sql", "rule": "DROP_TABLE"}]}

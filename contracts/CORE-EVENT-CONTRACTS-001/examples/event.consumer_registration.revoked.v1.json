@@ -1,0 +1,24 @@
+{
+  "eventId": "018f0f2e-7c1a-7443-8dd5-000000000443",
+  "eventType": "event.consumer_registration.revoked.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-EVT-01",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7444-8ddc-000000000444",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-73e9-8b5f-0000000003e9:2026-12-08T12:00:02Z",
+  "partitionKey": "018f0f2e-7c1a-73ea-8b66-0000000003ea",
+  "dataClassification": "interne",
+  "payload": {
+    "registrationId": "018f0f2e-7c1a-73e9-8b5f-0000000003e9",
+    "eventDefinitionId": "018f0f2e-7c1a-73ea-8b66-0000000003ea",
+    "consumerService": "example-consumerservice",
+    "subscriptionMode": "example-subscriptionmode",
+    "status": "REVOKED",
+    "registeredAt": "2026-12-08T12:00:00Z",
+    "revokedAt": "2026-12-08T12:00:02Z"
+  }
+}

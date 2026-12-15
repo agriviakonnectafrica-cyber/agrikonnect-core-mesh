@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/audit.integrity_check.completed.v1/1.0.0",
+  "title": "Contrôle d'intégrité d'audit terminé",
+  "description": "Le mécanisme cryptographique reste RES-22 ; l'événement ne prouve pas à lui seul l'intégrité.",
+  "allOf": [
+    {
+      "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/envelope.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "const": "audit.integrity_check.completed.v1"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "schemaVersion": {
+          "const": "1.0.0"
+        }
+      },
+      "required": [
+        "eventType",
+        "eventVersion",
+        "schemaVersion"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "payload": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "payload"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "https://schemas.agrikonnect.invalid/core-mesh/events/v1/payloads.schema.json#/$defs/AuditIntegrityCheck"
+          }
+        }
+      }
+    }
+  ],
+  "x-status": "PROPOSED",
+  "x-compatibility": "BACKWARD",
+  "x-producer": "CORE-OBS-01",
+  "x-consumers": [],
+  "x-partition-key": "payload.integrityCheckId",
+  "x-idempotency-key": "integrityCheckId",
+  "x-data-classification": "secret",
+  "x-stream": "core-mesh.audit.integrity_check.v1",
+  "x-payload-definition": "AuditIntegrityCheck",
+  "x-retry-thresholds": "TBD (RES-12)",
+  "x-max-payload-size": "TBD (RES-16)"
+}

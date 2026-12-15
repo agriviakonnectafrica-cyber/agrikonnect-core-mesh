@@ -1,0 +1,17 @@
+schemas=core_audit_event,core_reference_data
+mdm_roles=core_mdm_01_migrator,core_mdm_01_owner,core_mdm_01_readonly,core_mdm_01_runtime
+tables=9
+triggers=trg_reference_change_history_append_only,trg_reference_item_code_guard,trg_reference_item_hierarchy_guard,trg_reference_item_published_guard,trg_reference_version_published_guard,trg_reference_version_temporal_guard,trg_technical_schema_migration_append_only
+domains=77
+versions=77
+items=65
+history=331
+outbox=325 events, 7 types
+outbox_types=reference.domain.created.v1,reference.item.changed.v1,reference.version.created.v1,reference.version.deprecated.v1,reference.version.published.v1,reference.version.retired.v1,reference.version.validated.v1
+idem_records=325
+migrations_files_sha_ok
+ runtime_delete | hist_select | hist_update | ro_insert | cross_schema 
+----------------+-------------+-------------+-----------+--------------
+ f              | t           | f           | f         | f
+(1 row)
+

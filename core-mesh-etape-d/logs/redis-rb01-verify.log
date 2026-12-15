@@ -1,0 +1,1 @@
+{"status": "PASS", "pending_preserved_after_sigkill": 20, "post_recovery_applied": 80, "intentional_replay_deduplicated": 100, "lost_messages": 0, "double_effects": 0}

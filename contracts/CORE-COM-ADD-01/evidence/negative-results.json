@@ -1,0 +1,188 @@
+[
+  {
+    "id": "NEG-COM-001",
+    "event": "comm.conversation.opened.v1",
+    "description": "tenantId interdit dans l'enveloppe",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-002",
+    "event": "comm.conversation.opened.v1",
+    "description": "donnée personnelle (téléphone) interdite dans le payload",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-003",
+    "event": "comm.conversation.opened.v1",
+    "description": "producteur autre que CORE-INT-01 refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-004",
+    "event": "comm.conversation.opened.v1",
+    "description": "payload absent refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-005",
+    "event": "comm.message.sent.v1",
+    "description": "tenantId interdit dans l'enveloppe",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-006",
+    "event": "comm.message.sent.v1",
+    "description": "donnée personnelle (téléphone) interdite dans le payload",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-007",
+    "event": "comm.message.sent.v1",
+    "description": "producteur autre que CORE-INT-01 refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-008",
+    "event": "comm.message.sent.v1",
+    "description": "payload absent refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-009",
+    "event": "comm.message.sent.v1",
+    "description": "texte du message interdit dans l'événement",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-010",
+    "event": "comm.call.started.v1",
+    "description": "tenantId interdit dans l'enveloppe",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-011",
+    "event": "comm.call.started.v1",
+    "description": "donnée personnelle (téléphone) interdite dans le payload",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-012",
+    "event": "comm.call.started.v1",
+    "description": "producteur autre que CORE-INT-01 refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-013",
+    "event": "comm.call.started.v1",
+    "description": "payload absent refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-014",
+    "event": "comm.call.started.v1",
+    "description": "appel vidéo refusé (audio seul)",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-015",
+    "event": "comm.call.ended.v1",
+    "description": "tenantId interdit dans l'enveloppe",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-016",
+    "event": "comm.call.ended.v1",
+    "description": "donnée personnelle (téléphone) interdite dans le payload",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-017",
+    "event": "comm.call.ended.v1",
+    "description": "producteur autre que CORE-INT-01 refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-018",
+    "event": "comm.call.ended.v1",
+    "description": "payload absent refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-019",
+    "event": "comm.notification.requested.v1",
+    "description": "tenantId interdit dans l'enveloppe",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-020",
+    "event": "comm.notification.requested.v1",
+    "description": "donnée personnelle (téléphone) interdite dans le payload",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-021",
+    "event": "comm.notification.requested.v1",
+    "description": "producteur autre que CORE-INT-01 refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-022",
+    "event": "comm.notification.requested.v1",
+    "description": "payload absent refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-023",
+    "event": "comm.status.published.v1",
+    "description": "tenantId interdit dans l'enveloppe",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-024",
+    "event": "comm.status.published.v1",
+    "description": "donnée personnelle (téléphone) interdite dans le payload",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-025",
+    "event": "comm.status.published.v1",
+    "description": "producteur autre que CORE-INT-01 refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-026",
+    "event": "comm.status.published.v1",
+    "description": "payload absent refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-027",
+    "event": "comm.status.published.v1",
+    "description": "légende du statut interdite dans l'événement",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-028",
+    "event": "comm.push.dispatched.v1",
+    "description": "tenantId interdit dans l'enveloppe",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-029",
+    "event": "comm.push.dispatched.v1",
+    "description": "donnée personnelle (téléphone) interdite dans le payload",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-030",
+    "event": "comm.push.dispatched.v1",
+    "description": "producteur autre que CORE-INT-01 refusé",
+    "rejete": true
+  },
+  {
+    "id": "NEG-COM-031",
+    "event": "comm.push.dispatched.v1",
+    "description": "payload absent refusé",
+    "rejete": true
+  }
+]

@@ -1,0 +1,3 @@
+# Aucune conversion des fins de ligne : les manifestes SHA-256 des lots
+# vérifient chaque fichier octet par octet, et les scripts .sh doivent rester en LF.
+* -text

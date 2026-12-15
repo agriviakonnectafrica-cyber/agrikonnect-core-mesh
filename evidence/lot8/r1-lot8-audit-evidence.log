@@ -1,0 +1,20 @@
+=== CORE-INT-01 → CORE-OBS-01 : preuve d'audit (2026-12-11) ===
+
+--- actes d'audit INT-01 reçus ---
+audit_event_code'|'source_service_code'|'integrity_algorithm'|'algo'|'sig_len'|'chain_sequence
+CORE-INT-01.external_integration.operation'|'CORE-INT-01'|'HMAC-SHA256'|'vault-transit:1'|'53'|'314
+CORE-INT-01.external_integration.operation'|'CORE-INT-01'|'HMAC-SHA256'|'vault-transit:1'|'53'|'313
+CORE-INT-01.external_integration.operation'|'CORE-INT-01'|'HMAC-SHA256'|'vault-transit:1'|'53'|'312
+CORE-INT-01.external_integration.operation'|'CORE-INT-01'|'HMAC-SHA256'|'vault-transit:1'|'53'|'311
+CORE-INT-01.external_integration.operation'|'CORE-INT-01'|'HMAC-SHA256'|'vault-transit:1'|'53'|'310
+(5 rows)
+
+--- volume total ---
+audit_event_code'|'count
+CORE-INT-01.external_integration.operation'|'314
+(1 row)
+
+--- aucun secret dans les actes ---
+count
+0
+(1 row)

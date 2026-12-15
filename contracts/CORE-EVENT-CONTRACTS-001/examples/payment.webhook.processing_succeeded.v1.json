@@ -1,0 +1,23 @@
+{
+  "eventId": "018f0f2e-7c1a-7c13-8485-000000000c13",
+  "eventType": "payment.webhook.processing_succeeded.v1",
+  "eventVersion": 1,
+  "schemaVersion": "1.0.0",
+  "occurredAt": "2026-12-08T12:00:00Z",
+  "emittedAt": "2026-12-08T12:00:01Z",
+  "producerService": "CORE-PAY-02",
+  "producerInstance": "instance-example-01",
+  "correlationId": "018f0f2e-7c1a-7c14-848c-000000000c14",
+  "causationId": null,
+  "idempotencyKey": "018f0f2e-7c1a-7bb9-820f-000000000bb9:SUCCEEDED",
+  "partitionKey": "018f0f2e-7c1a-7bba-8216-000000000bba",
+  "dataClassification": "confidentiel",
+  "payload": {
+    "processingId": "018f0f2e-7c1a-7bb9-820f-000000000bb9",
+    "webhookReceiptId": "018f0f2e-7c1a-7bba-8216-000000000bba",
+    "processingAttempt": 1,
+    "processingStatus": "SUCCEEDED",
+    "correlationId": "018f0f2e-7c1a-7bbb-821d-000000000bbb",
+    "startedAt": "2026-12-08T12:00:00Z"
+  }
+}
