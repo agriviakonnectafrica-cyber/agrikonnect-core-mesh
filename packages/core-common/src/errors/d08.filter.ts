@@ -23,6 +23,47 @@ export interface D08ErrorBody {
   details?: ErrorDetail[];
 }
 
+/**
+ * Corps d'erreur RFC 9457 (« Problem Details for HTTP APIs »).
+ *
+ * Servi UNIQUEMENT au client qui le demande (`Accept: application/problem+json`),
+ * pour rester compatible avec le schéma D08 FERMÉ des contrats figés
+ * (CORE-API-CONTRACTS-001, `additionalProperties: false`). Les membres D08 sont
+ * conservés comme extensions, ce que la RFC autorise explicitement (§3.2).
+ */
+export interface ProblemDetailsBody extends D08ErrorBody {
+  /** URI identifiant le type de problème (URN stable, jamais une URL inventée). */
+  type: string;
+  /** Résumé court du type de problème. */
+  title: string;
+  /** Statut HTTP, redondant avec la réponse (RFC 9457 §3.1.2). */
+  status: number;
+  /** Explication propre à cette occurrence (= message D08, sans secret). */
+  detail: string;
+  /** Occurrence : chemin de la requête, sans chaîne de requête (aucune fuite). */
+  instance: string;
+}
+
+/** Type de média RFC 9457. */
+export const PROBLEM_JSON = 'application/problem+json';
+
+/** Vrai si le client demande explicitement le format RFC 9457. */
+export function acceptsProblemJson(accept: string | undefined): boolean {
+  return typeof accept === 'string' && accept.toLowerCase().split(',').some((part) => part.trim().startsWith(PROBLEM_JSON));
+}
+
+/** Construit le corps RFC 9457 à partir d'un corps D08 (fonction pure, testable). */
+export function toProblemDetails(body: D08ErrorBody, status: number, path: string): ProblemDetailsBody {
+  return {
+    type: `urn:agrikonnect:core-mesh:error:${body.code}`,
+    title: body.code,
+    status,
+    detail: body.message,
+    instance: path.split('?')[0] ?? '/',
+    ...body
+  };
+}
+
 export class DomainError extends Error {
   constructor(
     readonly statusCode: number,
@@ -123,7 +164,12 @@ export class D08ExceptionFilter implements ExceptionFilter {
     };
     if (!response.headersSent) {
       response.setHeader('X-Correlation-Id', correlationId);
-      response.status(status).json(body);
+      if (acceptsProblemJson(request.headers?.accept)) {
+        // RFC 9457 sur demande explicite ; sinon D08 inchangé (contrat figé).
+        response.status(status).type(PROBLEM_JSON).send(JSON.stringify(toProblemDetails(body, status, request.originalUrl ?? request.path)));
+      } else {
+        response.status(status).json(body);
+      }
     }
     writeStructuredLog({
       level: status >= 500 ? 'ERROR' : 'WARN',

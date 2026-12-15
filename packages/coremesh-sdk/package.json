@@ -1,0 +1,22 @@
+{
+  "name": "@agrikonnect/coremesh-sdk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Client unique des versions V1 à V10 (3 Blocs) vers CORE-MESH (COMP-01 à COMP-06) — serveur, Web et Mobile.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "jest --runInBand --forceExit",
+    "test:unit": "jest --runInBand --forceExit --testPathPattern=test/unit",
+    "test:integration": "jest --runInBand --forceExit --testPathPattern=test/integration"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.10.2",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.2"
+  }
+}

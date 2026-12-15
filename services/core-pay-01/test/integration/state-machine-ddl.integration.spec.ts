@@ -37,11 +37,11 @@ const peut = (nom: string, fn: () => void) =>
   });
 
 /** Insère une opération minimale conforme au DDL avec le statut demandé. */
-function inserer(statut: string): string {
+function inserer(statut: string, prefixe = ''): string {
   const id = uuidV7();
   sql(
     DB_MAIN,
-    `insert into ${SCHEMA}.payment_provider_operation
+    `${prefixe}insert into ${SCHEMA}.payment_provider_operation
        (id, provider_id, connector_configuration_id, operation_reference, operation_type, operation_status,
         amount, currency, idempotency_key, requesting_service, correlation_id, configuration_snapshot, requested_at)
      values ('${id}', '${PROVIDER_ID}', '${CONFIG_ID}', 'DDL-${RUN}-${id}', 'PAYMENT_COLLECTION', '${statut}',
@@ -61,8 +61,16 @@ function transiter(id: string, cible: string): string | null {
 }
 
 describe('Garde DDL — machine d’états des opérations (V005, R2)', () => {
-  peut('refuse un statut hors catalogue (CHECK)', () => {
-    expect(() => inserer('BOGUS')).toThrow(/ck_payment_provider_operation_status|violates check constraint/);
+  peut('refuse un statut hors catalogue (double couche : déclencheur puis CHECK)', () => {
+    expect(() => inserer('BOGUS')).toThrow(/naît REQUESTED|ck_payment_provider_operation_status/);
+  });
+
+  peut('la contrainte CHECK tient SEULE, déclencheurs neutralisés (défense en profondeur)', () => {
+    // `session_replication_role = replica` désactive les déclencheurs ordinaires
+    // pour la session ; une contrainte CHECK, elle, s'applique toujours.
+    expect(() => inserer('BOGUS', 'set session_replication_role = replica; '))
+      .toThrow(/ck_payment_provider_operation_status/);
+    expect(sqlValue(DB_MAIN, `select convalidated from pg_constraint where conname='ck_payment_provider_operation_status'`)).toBe('t');
   });
 
   peut('refuse une naissance ailleurs qu’en REQUESTED', () => {
