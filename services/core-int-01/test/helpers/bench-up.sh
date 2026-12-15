@@ -140,11 +140,20 @@ d=json.load(open('${TEST_ROOT}/secrets/vault-init.json'))
 open('${TEST_ROOT}/secrets/vault-unseal.key','w').write(d['unseal_keys_b64'][0])
 open('${TEST_ROOT}/secrets/vault-root.token','w').write(d['root_token'])
 PY
-  "${VAULT_BIN}" operator unseal "$(cat "${TEST_ROOT}/secrets/vault-unseal.key")" >/dev/null 2>&1
-  "${VAULT_BIN}" secrets enable -path=secret -version=2 kv >/dev/null 2>&1
-  "${VAULT_BIN}" secrets enable transit >/dev/null 2>&1
 fi
+# Correctif banc (RCA 2026-12-15) : un Vault à stockage fichier redémarré revient
+# SCELLÉ ; on le descelle à chaque passage, pas seulement à l'initialisation.
+if "${VAULT_BIN}" status 2>/dev/null | grep -q 'Sealed.*true'; then
+  "${VAULT_BIN}" operator unseal "$(cat "${TEST_ROOT}/secrets/vault-unseal.key")" >/dev/null 2>&1
+fi
+# Correctif banc (RCA 2026-12-15) : le jeton DOIT être exporté AVANT l'activation
+# des montages. Auparavant `secrets enable` s'exécutait sans jeton (403 muet), les
+# montages KV v2 et Transit manquaient, et le service ne chargeait aucun paramètre.
 export VAULT_TOKEN="$(cat "${TEST_ROOT}/secrets/vault-root.token")"
+"${VAULT_BIN}" secrets list 2>/dev/null | grep -q '^secret/' \
+  || "${VAULT_BIN}" secrets enable -path=secret -version=2 kv >/dev/null 2>&1
+"${VAULT_BIN}" secrets list 2>/dev/null | grep -q '^transit/' \
+  || "${VAULT_BIN}" secrets enable transit >/dev/null 2>&1
 cp "${TEST_ROOT}/secrets/vault-root.token" "${TEST_ROOT}/secrets/int01-vault.token"
 for key in int01-audit-integrity obs01-audit-integrity; do
   "${VAULT_BIN}" read "transit/keys/${key}" >/dev/null 2>&1 || "${VAULT_BIN}" write -f "transit/keys/${key}" >/dev/null 2>&1
@@ -182,7 +191,7 @@ if ! curl -s -o /dev/null --max-time 3 http://127.0.0.1:18080/realms/master; the
   fi
   ( cd "${KEYCLOAK_HOME}" && JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 PATH=/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH \
     KC_BOOTSTRAP_ADMIN_USERNAME=admin KC_BOOTSTRAP_ADMIN_PASSWORD=admin-test-only \
-    JAVA_OPTS="-Xms24m -Xmx192m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -XX:MaxDirectMemorySize=16m -XX:ReservedCodeCacheSize=32m" \
+    JAVA_OPTS="${KC_JAVA_OPTS:--Xms24m -Xmx192m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -XX:MaxDirectMemorySize=16m -XX:ReservedCodeCacheSize=32m}" \
     setsid nohup ./bin/kc.sh start-dev --http-port=18080 --hostname-strict=false --http-host=0.0.0.0 \
     >"${TEST_ROOT}/logs/keycloak.log" 2>&1 </dev/null & )
   for _ in $(seq 1 60); do
@@ -271,6 +280,20 @@ obs = {**commun, "serviceName":"core-obs-01","httpPort":13001,
 json.dump(int01, open(f'{TR}/runtime-core-int-01.json','w'), indent=2)
 json.dump(obs, open(f'{TR}/runtime-core-obs-01.json','w'), indent=2)
 print('[bench] runtimes écrits')
+
+# Unification CORE-MESH (2026-12-15) : si le runtime OBS de référence existe
+# (banc complet, base AGRIKONNECT_DB_OBS), on y déclare le client d'audit
+# d'INT-01. Une seule instance CORE-OBS-01 sert alors les huit services.
+import os
+ref = f'{TR}/runtime-settings.json'
+if os.path.exists(ref):
+    r = json.load(open(ref))
+    admis = r['oidc']['allowedClientIds']
+    if 'core-int-01-audit' not in admis:
+        admis.append('core-int-01-audit')
+        json.dump(r, open(ref, 'w'), indent=2)
+    os.chmod(ref, 0o600)
+    print('[bench] client core-int-01-audit déclaré dans l’OBS commune')
 PY
 
 # ─────────────────────────── services ───────────────────────────

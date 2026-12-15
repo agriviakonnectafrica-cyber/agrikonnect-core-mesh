@@ -19,7 +19,10 @@ export const RUNTIME_FILE = join(TEST_ROOT, 'runtime-core-int-01.json');
 export const SECRETS_DIR = join(TEST_ROOT, 'secrets');
 
 export const DB_MAIN = 'AGRIKONNECT_DB_02';
-export const DB_OBS = 'AGRIKONNECT_DB_01';
+// Unification CORE-MESH (2026-12-15) : une SEULE instance CORE-OBS-01 sur le banc,
+// dont le schéma core_audit_event vit dans AGRIKONNECT_DB_OBS, comme pour les sept
+// autres services (cf. CORE-LOT6-R1-EVIDENCE-001 §5, défaut 1). Surchargeable.
+export const DB_OBS = process.env.CORE_OBS_DATABASE ?? 'AGRIKONNECT_DB_OBS';
 export const SCHEMA = 'core_external_integration';
 export const SCHEMA_OBS = 'core_audit_event';
 export const PG_PORT = process.env.PGPORT ?? '55433';

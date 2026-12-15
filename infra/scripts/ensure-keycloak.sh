@@ -18,7 +18,9 @@ echo "Démarrage de Keycloak sur :${PORT}…"
 cd "${KC_HOME}" || exit 1
 KC_BOOTSTRAP_ADMIN_USERNAME=admin \
 KC_BOOTSTRAP_ADMIN_PASSWORD=admin-test-only \
-JAVA_OPTS="-Xms24m -Xmx144m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -XX:MaxDirectMemorySize=16m -XX:ReservedCodeCacheSize=32m" \
+# Mémoire surchargeable par KC_JAVA_OPTS : les défauts visaient un hôte de 2 Go ;
+# sur un hôte ≥ 4 Go, Metaspace 128 Mo s'épuise sur une série complète (RCA 2026-12-15).
+JAVA_OPTS="${KC_JAVA_OPTS:--Xms24m -Xmx144m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -XX:MaxDirectMemorySize=16m -XX:ReservedCodeCacheSize=32m}" \
 setsid nohup ./bin/kc.sh start-dev --http-port="${PORT}" --hostname-strict=false --http-host=0.0.0.0 \
   > "${LOG}" 2>&1 < /dev/null &
 disown
