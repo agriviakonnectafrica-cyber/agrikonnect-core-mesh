@@ -1,0 +1,76 @@
+# ---------------------------------------------------------------------------
+# À vérifier :  sha256sum -c MANIFEST-OFFLINE.sha256
+#
+# Une seule ligne est censée varier après une exécution de tests :
+#     RESULTATS-TESTS.txt
+# Ce fichier est la SORTIE de tools/run-all-tests.sh : chaque exécution le
+# réécrit, avec son horodatage et ses chiffres. C'est une trace, pas un
+# livrable figé. Toutes les autres lignes doivent rester identiques.
+#
+# Pour ignorer cette ligne :
+#     sha256sum -c MANIFEST-OFFLINE.sha256 2>&1 | grep -v RESULTATS-TESTS
+# ---------------------------------------------------------------------------
+57ef11da611e988081e8ad4aaf39ba1fb93eb0a08768b347d84f8a525fa1fb6d  .gitignore
+a91c0928322121da13a6c09c2c6cbf54633dfeed41284f101edd5d56a20520c0  CORE-OFFLINE-PROGRESS-001.md
+90b0651b5370a9c0bedd2208d85c220ffb52a9bb79bb33fee3e22592d2f38b33  README.md
+c2e382974b7ed7413edb5cbb9ba24906d4e7ff72b9a20ad66359d60132fb4d73  RESULTATS-TESTS.txt
+68ed46a2f5bd2257d5620676daa8aa6f9602153f9a9cfa91997c5d3aae7fbabf  apps/mobile/package.json
+ffaadcb7c8081a5a99ec9f7618c6742d944be213bb0878c4a66fd23a3cc40af3  apps/mobile/src/SyncProvider.js
+7ae5c3730f7dec976cd6e042b7aeb8b28033adabba579f7b2ad41040eaf43f39  apps/mobile/src/screens.js
+897d08df799fe54dfea932574279f81364ce7bb1493041adab016ea4c8c48691  apps/mobile/src/sqlite-store.js
+65314343505164ed163f7f6f9de343e6bbf6755d0abe5eeb2225c8eaea506ed4  apps/mobile/src/transport.js
+a4db99cfcf2680e658ed395e4263a87d3016e5d5253301a151e16d7a35ac2d6a  apps/mobile/test/parite-web-mobile.test.js
+e193bd4e254199833df8eaf55ffb8fc723f579e7e128df50db96afbd530f319e  apps/mobile/test/sqlite-store.test.js
+a372125a64a4bf0ce235b0ff5cc33e8901f149132e07002d535b032a401e7711  apps/web/build.mjs
+d298a9388b0665516e87233d25e08db71c1cd5cd7aa291afbad95b2d7263c137  apps/web/index.html
+539198c92b2fcc456cbcd75b67c98b3fb350b0f6cd21ecb2c4a15e54148d7f2a  apps/web/package.json
+a2abc68e6a95174b6ae99e0c637d03b726afadbb972301ed47913290b875a1b7  apps/web/public/icons/icon-192.svg
+aa9a26d910cc19724b183540b72210c7115a7918b012e1e3b5a24a981b6ad96d  apps/web/public/icons/icon-512.svg
+4784551e3275565e26c8a415d66ee3984e6edf5284f00285b38d0d614461922f  apps/web/public/manifest.webmanifest
+d40dd7aa21477dd9dc010609e7adae438f1c219df8b2a2e35b4903c91bfbd323  apps/web/public/styles.css
+7b91c6b436ed8d502b9dd7e010580adfc4d36e49902ade7b69fde103d4db846d  apps/web/serve.mjs
+ddd4d10138d16db6fea0f0a663a22792d71403bc7aff083757e1236570d690cc  apps/web/src/App.jsx
+c626f152d4d850d824f295f6416d2bc5337229278fb558ae7c87c4848613ef29  apps/web/src/boot.js
+44ccb4bd349972f232b7a1d4714eefd4f4f99f7d40447418efee8e3760f975ac  apps/web/src/idb-store.js
+a0c6526897563d2b6fbf9997473b7af8a301d3fdd2ec4bbb4415fc42e9b667ad  apps/web/src/supabase-transport.js
+f59d761055a49ecd6204806b7655983f56116a24a7488ef97eaf459ca2ba25ac  backend/package.json
+2f4505d19442d0e144edf2769a9cdfd0e638bf7cd3e33fe6ef95094c0338ade4  backend/src/auth.js
+87867d4221fef2a3f6a28f6e954ce90215d498b0d8a7bf0e1308e4d9ec7e50eb  backend/src/db.js
+aafc2c84c2bcc77180bef1ce7b598a8af7f0acc37245611b35956b5a173d0666  backend/src/gateway.js
+cd33cc0c6cb338aa969b2fe63aa3160e7321ff3a82560bdce056a0c96c0b20b0  backend/src/server.js
+a52e8bf50675fc4e2ec0b4fb29e4304b3f229e1dbebbbd4dc2ae7ddd2d294ac1  backend/supabase/migrations/20261212000100_offline_core.sql
+bc8f8f4685c56276ee5b19f8adfe6517292799b852d00c00486fd2eb37f38168  backend/test/coherence-web-mobile.mjs
+41d7b229fb28295c7b815a20c45f088e119c80c6c61c56d1fafad6f8e39ccbab  backend/test/postgrest-real.mjs
+9a65c6e51465c67dabacbdff312b6098a580012683c058dbcd93a448b3c2a6e3  backend/test/rls-attack.mjs
+45de80c1376903db7dbf65c08b9860fa9684fb17c718e0b6432ae0343ff33fbe  backend/test/smoke-sync.mjs
+2afd24ae11105816fbe45a6e8093dd41506ba2b3ee42ab4fff45559f88fbd71b  backend/test/supabase-auth-stub.sql
+bad0985311bf483376dd18dc8068618dc04be851eaf13cb99fb8a0d9297585cc  docs/ARCHITECTURE.md
+84c408c827fc356b309e571af50317365785735cd71dd911b206f7f377c83afe  docs/ETATS-SYNCHRONISATION.md
+96d3f6049f971cbd0da103c235cfc1631f1c8d2ec6dbf72205ec9cd27dd08e26  docs/EXPLOITATION.md
+1a16f4510705ac66f04a3692753ed5e8d176e6685dae689e88764e8a355f5230  docs/INSTALLATION-CLIENT.md
+3bb29ab67f25d8dc113f8b96caccee6f730a2675255099d890b9347788989f20  e2e/probe.mjs
+81c2db4ff364593226832b9fa89229757c50a1ace5490b63510172f78ca3d3ba  e2e/run-e2e.mjs
+83c4643f885637091fdc2243f1adca5ced11c056f64c1587b221a582df393aea  e2e/verif-react-native.mjs
+4171ffddf09fa7359174b8677819d283d72265b98ab85b033c52165d995966f0  package-lock.json
+074693be2c37ced2383d16398cc5db4bd2f34754c3b0045abe4417227ad51e7e  package.json
+3420ea211d99c3168d20170e96a33296598b8c42a886bcb8b79692542755ada6  packages/offline-core/package.json
+5cad21a10c7553839dfd803c8f6beccc54f6ea5524b799ca631ff67aec2bacf0  packages/offline-core/src/contracts.js
+1d45648170d154ca1d9ffed10d40eb0f0f2189e848f4bd6c0eccf577656b218b  packages/offline-core/src/index.js
+b56f743acbfb17e4c7f955f87c2532f6cc52a8fee54ce73185c44ca49e20a711  packages/offline-core/src/merge.js
+c77579ad4e6c91d061474cd29a8ab566f245119656d32c51a3c5df7664d443f7  packages/offline-core/src/operation.js
+24b216b55735bc9ca72c71e9c31ca4df76c303ad0c4fe378c9e9bab622d6dbb7  packages/offline-core/src/retry.js
+0eec282b6907307ab4c5f281421f60d20acbef157cb6af46b046df4159ad3bfb  packages/offline-core/src/sync-engine.js
+dc9a99cc857397fd9e66e3bf763d064856ab64e5d9f971d7c894e5a7a1acb724  packages/offline-core/src/sync-state.js
+f16feeb17978a075cbe6a1e17d7367670bd328c17c6a5775f87166c16a361760  packages/offline-core/test/contracts.test.js
+61006ce31559247679088a44c7b49b5276c269fc8935a76b0e369fbd847a2bc8  packages/offline-core/test/memory-store.js
+da35526d5db169853c9b9e1a929bcc1471baf07e9815abcf4b029a707a12c649  packages/offline-core/test/merge.test.js
+918910bdf595c394fc28629b2f1d353ec9de072f477d9ade98cd91576528c784  packages/offline-core/test/operation.test.js
+b3a48e3cc2c5fbcebf954a5999f4ca244b341d9b8f4e75e7d9ac266e18980579  packages/offline-core/test/reprise-interrompue.test.js
+a31cce03dbd0830b68d5c1765afddc66f7f01fdf66a69239b3abd9f68a25de26  packages/offline-core/test/retry.test.js
+9b6493b2cae9adb692ff0f23156308ef0882bcbd3e19bb37077332a579d7de23  packages/offline-core/test/sync-engine.test.js
+4ee142b6e24573b285788e64a7531124484875770555de526cabae36506035b6  tools/bench-down.sh
+a957a81d70da4a78ef89dfb12832ab4ea64fdc042c46e81e0c05ef23fc41a3c5  tools/bench-up.sh
+f71bb96a9d4187b27e265e22e132cf3dd8209a8b15da18ca1630f3ed60956155  tools/postgrest-up.sh
+fdfab8f2f0cd48b497af5f027f2c34113197faac8bb58ad365b3bcff4671caee  tools/restore-drill.sh
+5a1946b87afb28c7127ace014e431a7b790eb20870b1829329186011d2430093  tools/run-all-tests.sh
+15970a333857d67809553630643b652b36a853dd77686ba537e44a6b87231837  tools/scan-secrets.py

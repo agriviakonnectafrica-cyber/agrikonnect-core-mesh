@@ -1,0 +1,40 @@
+{
+  "name": "core-mesh-comm-offline-push-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "postinstall": "prisma generate",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node --test tests/e2e/*.e2e.test.mjs",
+    "check": "node scripts/check-syntax.mjs",
+    "test:db:prepare": "node scripts/test-db/schema-isole.mjs push",
+    "test:db": "node --test --test-concurrency=1 tests/db/*.db.test.mjs",
+    "check:contracts": "node scripts/sync-openapi.mjs --check && node scripts/generate-event-schemas.mjs --check"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.700.0",
+    "@aws-sdk/s3-request-presigner": "^3.700.0",
+    "@prisma/client": "5.22.0",
+    "@sentry/node": "^8.40.0",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "@supabase/supabase-js": "^2.47.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
+    "firebase-admin": "^13.0.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "livekit-server-sdk": "^2.9.1",
+    "morgan": "^1.10.0",
+    "prisma": "5.22.0",
+    "redis": "^4.7.0",
+    "resend": "^4.0.1",
+    "socket.io": "^4.8.1",
+    "twilio": "^5.3.7",
+    "uuid": "^11.0.3",
+    "zod": "^3.24.1"
+  }
+}

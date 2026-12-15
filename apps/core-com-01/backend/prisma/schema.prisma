@@ -1,0 +1,675 @@
+// =============================================================
+// AGRIKONNECT — ATELIER COMMUNICATION (Push, Messages & SMS, Appels audio,
+// Statuts 24 h, Profil de communication, Offline) — schéma PROPRE.
+//
+// Code destiné à être implanté nativement dans CORE-MESH (CORE-INT-01,
+// CORE-EVT-01/02, CORE-MDM-02, Lot 0 core-common) : voir
+// COREMESH-DIRECT-IMPLANTATION-MAP.md.
+//
+// Aucun modèle V1 (profiles, organizations, memberships, mfa_secrets,
+// audit_logs, settings, domain_events…) : l'identité arrive comme un
+// IdentityContext abstrait, l'annuaire est une projection propre
+// (comm_directory_*), l'outbox et l'audit sont propres (comm_outbox_events,
+// comm_audit_events). Les relations Prisma vers V1 sont retirées ; les
+// colonnes d'identifiant (user_id, organization_id…) restent de simples
+// références logiques.
+//
+// GARDE-FOU MIGRATIONS : `directUrl` pointe sur COMM_MIGRATION_DATABASE_URL.
+// Sans cette variable, `prisma migrate` / `db push` refusent de s'exécuter :
+// ils ne peuvent donc jamais viser par mégarde la base partagée avec V1.
+// =============================================================
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("COMM_MIGRATION_DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────
+// ÉNUMÉRATIONS
+// ─────────────────────────────────────────────────────────────
+
+/// Individuel (un invité) ou conférence (plusieurs invités choisis par l'appelant).
+enum CallKind {
+  DIRECT
+  GROUP
+}
+
+/// Situation d'une personne dans un appel. L'hôte est créé ACCEPTED.
+enum CallParticipantStatus {
+  INVITED
+  ACCEPTED
+  DECLINED
+  JOINED
+  LEFT
+  MISSED
+  CANCELLED
+}
+
+/// Cycle de vie d'un appel. États terminaux : ENDED, CANCELLED, DECLINED, MISSED.
+enum CallStatus {
+  RINGING
+  ACTIVE
+  ENDED
+  CANCELLED
+  DECLINED
+  MISSED
+}
+
+enum CommLastSeenVisibility {
+  EVERYONE
+  CONTACTS
+  NOBODY
+}
+
+enum CommStatusKind {
+  TEXT
+  IMAGE
+  AUDIO
+}
+
+enum CommStatusPrivacy {
+  ALL_CONTACTS
+  SELECTED
+}
+
+enum ConversationStatus {
+  OPEN
+  ARCHIVED
+  BLOCKED
+}
+
+/// Origine d'une valeur géospatiale. `SIMULATED` est refusé à l'écriture en
+/// production (voir `src/shared/dataMode.js`) : une valeur générée ne doit
+/// jamais pouvoir passer pour une mesure d'équipement réel.
+enum DataMode {
+  /// Mesure d'un équipement physique réellement connecté.
+  REAL
+  /// Équipement enregistré mais pas encore en service : aucune mesure produite.
+  CONFIGURATION
+  /// Valeur générée en l'absence de matériel. Toujours étiquetée comme telle.
+  SIMULATED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  PUSH
+  SMS
+}
+
+/// Canal de livraison d'un jeton d'appareil.
+///   FCM        Android (Firebase Cloud Messaging, API HTTP v1) ;
+///   APNS       iOS, notifications classiques (alertes) ;
+///   APNS_VOIP  iOS, jeton PushKit : UNIQUEMENT pour les appels entrants
+///              (Apple impose d'afficher un appel CallKit à chaque push VoIP).
+enum PushProvider {
+  FCM
+  APNS
+  APNS_VOIP
+}
+
+/// Consentement explicite à recevoir des SMS pour un usage donné.
+///
+/// Nécessaire parce que l'identifiant d'expéditeur alphanumérique est **à sens
+/// unique** : le destinataire ne peut pas répondre « STOP ». La désinscription
+/// doit donc exister dans l'application, et son historique doit être prouvable.
+enum SmsConsentStatus {
+  GRANTED
+  WITHDRAWN
+}
+
+/// État de remise d'un SMS, tel que rapporté par le fournisseur.
+///
+/// Les valeurs suivent celles de l'API Twilio (`queued`, `sent`, `delivered`,
+/// `undelivered`, `failed`, …) mises en majuscules, plus `QUEUED_LOCALLY` pour
+/// l'état avant acceptation par le fournisseur. **`ACCEPTED` ne veut pas dire
+/// « reçu »** : c'est la distinction que le suivi de remise existe pour faire.
+enum SmsDeliveryStatus {
+  /// Créé en base, pas encore soumis au fournisseur.
+  QUEUED_LOCALLY
+  /// Accepté par le fournisseur : en file chez lui, pas encore remis.
+  QUEUED
+  SENT
+  /// Remis au terminal, d'après l'accusé du réseau.
+  DELIVERED
+  /// Le réseau a répondu qu'il n'a pas pu remettre.
+  UNDELIVERED
+  FAILED
+  /// État inconnu : le fournisseur a renvoyé une valeur non reconnue.
+  /// On ne la devine pas, on la conserve et on la signale.
+  UNKNOWN
+}
+
+// ─────────────────────────────────────────────────────────────
+// MODÈLES DE COMMUNICATION
+// ─────────────────────────────────────────────────────────────
+
+model Conversation {
+  id                String             @id
+  subjectType       String?            @map("subject_type")
+  subjectId         String?            @map("subject_id")
+  participantOrgIds String[]           @map("participant_org_ids")
+  status            ConversationStatus @default(OPEN)
+  /// P02-MIG-05 (DN-4.4, QC-3) — conversation directe identifiable ; vide pour l'existant
+  initiatorUserId   String?            @map("initiator_user_id") @db.Uuid
+  targetUserId      String?            @map("target_user_id") @db.Uuid
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  messages Message[]
+  calls    CallSession[]
+
+  @@index([status, updatedAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             String   @id
+  conversationId String   @map("conversation_id")
+  senderId       String   @map("sender_id")
+  senderOrgId    String   @map("sender_org_id")
+  body           String
+  attachments    String[]
+  readBy         String[] @map("read_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+/// P02-MIG-04 (DN-4.3, X-7, DC-A9) — blocage individuel. Ligne supprimée au
+/// déblocage ; l'historique reste dans AuditLog (DC-A10).
+model UserBlock {
+  id        String   @id @db.Uuid
+  blockerId String   @map("blocker_id") @db.Uuid
+  blockedId String   @map("blocked_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("user_blocks")
+}
+
+/// Session d'appel, toujours rattachée à une conversation existante.
+///
+/// Pourquoi une table : `Conversation` relie des organisations sans cycle de
+/// vie temporel, et `Message` n'a ni statut ni participants. Le nom de salle
+/// LiveKit est généré par le serveur (`roomName`), jamais fourni par le client.
+/// `version` sert au contrôle de concurrence optimiste des transitions.
+model CallSession {
+  id                   String     @id
+  conversationId       String     @map("conversation_id")
+  kind                 CallKind
+  status               CallStatus @default(RINGING)
+  roomName             String     @unique @map("room_name")
+  createdBy            String     @map("created_by") @db.Uuid
+  callerOrganizationId String     @map("caller_organization_id")
+  ringExpiresAt        DateTime   @map("ring_expires_at")
+  startedAt            DateTime?  @map("started_at")
+  endedAt              DateTime?  @map("ended_at")
+  endReason            String?    @map("end_reason")
+  version              Int        @default(1)
+  createdAt            DateTime   @default(now()) @map("created_at")
+  updatedAt            DateTime   @updatedAt @map("updated_at")
+
+  conversation Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  participants CallParticipant[]
+  events       CallEvent[]
+
+  @@index([conversationId, createdAt])
+  @@index([status, ringExpiresAt])
+  @@index([createdBy, status])
+  @@map("call_sessions")
+}
+
+/// Personne invitée à un appel (ou son hôte).
+///
+/// Pourquoi une table : un appel concerne des personnes précises, pas des
+/// organisations entières ; seule une ligne ici autorise la délivrance d'un
+/// jeton LiveKit (unicité `callId` + `userId`).
+model CallParticipant {
+  id             String                @id
+  callId         String                @map("call_id")
+  userId         String                @map("user_id") @db.Uuid
+  organizationId String                @map("organization_id")
+  isHost         Boolean               @default(false) @map("is_host")
+  status         CallParticipantStatus
+  invitedAt      DateTime              @default(now()) @map("invited_at")
+  respondedAt    DateTime?             @map("responded_at")
+  joinedAt       DateTime?             @map("joined_at")
+  leftAt         DateTime?             @map("left_at")
+
+  call CallSession @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@unique([callId, userId])
+  @@index([userId, status])
+  @@map("call_participants")
+}
+
+/// Journal des transitions d'appel et des webhooks LiveKit reçus.
+///
+/// Pourquoi une table : `IdempotencyKey` expire après 24 h et vise les
+/// réponses HTTP rejouées ; la déduplication des webhooks doit être DURABLE
+/// (unicité `source` + `externalId`) et les transitions conservées pour
+/// l'audit. Aucun secret, jeton ni corps brut n'y est stocké.
+model CallEvent {
+  id         String   @id
+  callId     String?  @map("call_id")
+  source     String
+  type       String
+  externalId String?  @map("external_id")
+  actorId    String?  @map("actor_id") @db.Uuid
+  fromStatus String?  @map("from_status")
+  toStatus   String?  @map("to_status")
+  details    Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  call CallSession? @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@unique([source, externalId])
+  @@index([callId, createdAt])
+  @@map("call_events")
+}
+
+/// Appareil d'un utilisateur et son jeton push.
+///
+/// Pourquoi une table : aucun registre d'appareils n'existe ; le canal `PUSH`
+/// de `NotificationChannel` n'avait aucun destinataire technique. Un jeton est
+/// unique par fournisseur (`provider` + `token`) : un téléphone réinstallé ou
+/// passé à un autre compte change de propriétaire au lieu de se dupliquer. Les
+/// jetons invalidés par le fournisseur sont RÉVOQUÉS (`revokedAt`), jamais
+/// réutilisés. Le jeton n'est jamais renvoyé en clair par l'API.
+model PushDevice {
+  id             String       @id
+  userId         String       @map("user_id") @db.Uuid
+  provider       PushProvider
+  token          String
+  /// Identifiant d'installation choisi par l'application (aucune donnée matérielle).
+  installationId String       @map("installation_id")
+  appVersion     String?      @map("app_version")
+  locale         String?
+  lastSeenAt     DateTime     @default(now()) @map("last_seen_at")
+  revokedAt      DateTime?    @map("revoked_at")
+  revokedReason  String?      @map("revoked_reason")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  @@unique([provider, token])
+  @@index([userId, revokedAt])
+  @@index([installationId])
+  @@map("push_devices")
+}
+
+model Notification {
+  id        String              @id
+  userId    String              @map("user_id")
+  type      String
+  title     String
+  body      String?
+  channel   NotificationChannel @default(IN_APP)
+  payload   Json?
+  dedupeKey String?             @map("dedupe_key")
+  readAt    DateTime?           @map("read_at")
+  createdAt DateTime            @default(now()) @map("created_at")
+
+  @@unique([dedupeKey])
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id      String              @id @default(cuid())
+  userId  String              @map("user_id")
+  type    String
+  channel NotificationChannel
+  enabled Boolean             @default(true)
+
+  @@unique([userId, type, channel])
+  @@map("notification_preferences")
+}
+
+/// Un SMS soumis à un fournisseur, avec son suivi de remise.
+///
+/// Trois raisons d'exister, toutes liées au fait que le SMS est le canal
+/// **primaire** et **payant** du déploiement :
+///  - **prouver la remise** : `ACCEPTED` par le fournisseur n'est pas « reçu » ;
+///    seul l'accusé du réseau le dit, et il arrive plus tard, par webhook ;
+///  - **tenir les garde-fous de coût** : le plafond quotidien se compte sur
+///    cette table, pas sur une estimation ;
+///  - **ne jamais perdre un échec** : un SMS non remis doit rester consultable,
+///    sinon l'alerte disparaît sans laisser de trace.
+model SmsMessage {
+  id             String  @id
+  organizationId String  @map("organization_id")
+  /// `null` quand le destinataire n'est pas un utilisateur de la plateforme.
+  userId         String? @map("user_id")
+  /// Numéro au format E.164. Donnée personnelle : non journalisée.
+  phone          String
+  /// Texte tel qu'envoyé. Conservé pour la recette de remise, pas pour l'audit.
+  body           String
+  /// Identifiant d'expéditeur utilisé (alphanumérique en RDC).
+  senderId       String  @map("sender_id")
+  /// Usage : `ALERT`, `OTP`, … Le plafond de coût s'applique par usage.
+  purpose        String  @default("ALERT")
+
+  provider          String            @default("twilio")
+  /// Identifiant du message chez le fournisseur : la clé de rapprochement du
+  /// webhook de statut. `null` tant que l'envoi n'a pas été accepté.
+  providerMessageId String?           @unique @map("provider_message_id")
+  status            SmsDeliveryStatus @default(QUEUED_LOCALLY)
+  /// Dernière valeur brute reçue du fournisseur, même non reconnue.
+  rawStatus         String?           @map("raw_status")
+  /// Segments facturés. **Un message Unicode coûte plus de segments** qu'un
+  /// message ASCII de même longueur : c'est mesuré, pas supposé.
+  segments          Int               @default(1)
+  encoding          String?
+  characterCount    Int?              @map("character_count")
+  /// Identifiant du lot : regroupe les SMS d'une même exécution du job d'alertes.
+  batchId           String?           @map("batch_id")
+  /// Alerte à l'origine de l'envoi, le cas échéant.
+  alertId           String?           @map("alert_id")
+
+  /// Consentement sur lequel l'envoi s'est appuyé, recopié au moment de l'envoi.
+  consentSnapshot Json?     @map("consent_snapshot")
+  errorCode       String?   @map("error_code")
+  errorMessage    String?   @map("error_message")
+  /// Historique des statuts reçus : `{ status, rawStatus, at, source }[]`.
+  statusHistory   Json?     @map("status_history")
+  sentAt          DateTime? @map("sent_at")
+  /// Dernier accusé reçu. Sert au délai de renotification.
+  lastStatusAt    DateTime? @map("last_status_at")
+
+  /// `SIMULATED` en test : un faux fournisseur ne doit pas être confondu avec
+  /// une remise réelle. Voir `src/shared/dataMode.js`.
+  mode      DataMode  @default(REAL)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  version   Int       @default(1)
+
+  @@index([organizationId, userId, purpose, createdAt])
+  @@index([organizationId, batchId])
+  @@index([organizationId, status])
+  @@map("sms_messages")
+}
+
+/// Consentement SMS par utilisateur et par usage.
+///
+/// **Le canal est à sens unique** (identifiant alphanumérique en RDC : le
+/// destinataire ne peut pas répondre). Un « STOP » par SMS est donc impossible
+/// et ne peut pas être le mécanisme de désinscription : celui-ci vit dans
+/// l'application, et cette table en garde la preuve horodatée.
+model SmsConsent {
+  id             String           @id
+  organizationId String           @map("organization_id")
+  userId         String           @map("user_id")
+  /// Usage couvert : `ALERT` (alertes agronomiques), `OTP` (codes), …
+  purpose        String
+  status         SmsConsentStatus @default(GRANTED)
+  /// Où et comment le consentement a été donné : `IN_APP`, `IMPORT`, …
+  /// Sans cette trace, on ne peut pas dire sur quoi repose l'envoi.
+  method         String           @default("IN_APP")
+  grantedAt      DateTime         @default(now()) @map("granted_at")
+  withdrawnAt    DateTime?        @map("withdrawn_at")
+  /// Version du texte de consentement présenté. Un texte modifié doit faire
+  /// l'objet d'un nouveau consentement, pas d'une reconduction implicite.
+  noticeVersion  String?          @map("notice_version")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, userId, purpose])
+  @@index([organizationId, status])
+  @@map("sms_consents")
+}
+
+/// Journal d'exécution d'un lot d'alertes SMS.
+///
+/// Le coût est la contrainte qui a fait choisir le SMS comme canal primaire :
+/// il doit donc être **compté**, pas estimé. Une ligne par exécution du job,
+/// avec ce qui a été envoyé et ce qui a été retenu — et pourquoi.
+model SmsBatchLog {
+  id              String    @id
+  organizationId  String    @map("organization_id")
+  batchId         String    @unique @map("batch_id")
+  /// Destinataires candidats avant tout garde-fou.
+  candidates      Int       @default(0)
+  sent            Int       @default(0)
+  /// Retenus par un garde-fou, détaillés par raison.
+  skipped         Int       @default(0)
+  failed          Int       @default(0)
+  /// `{ NO_CONSENT: 3, DAILY_LIMIT: 1, … }` : la raison importe autant que le
+  /// nombre, pour distinguer « pas de consentement » de « plafond atteint ».
+  skippedByReason Json?     @map("skipped_by_reason")
+  totalSegments   Int       @default(0) @map("total_segments")
+  startedAt       DateTime  @default(now()) @map("started_at")
+  finishedAt      DateTime? @map("finished_at")
+  mode            DataMode  @default(REAL)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, startedAt])
+  @@map("sms_batch_logs")
+}
+
+/// Idempotence des créations sensibles (CDC §13.2)
+model IdempotencyKey {
+  id             String   @id @default(cuid())
+  key            String
+  scope          String
+  userId         String?
+  requestHash    String?
+  responseStatus Int?
+  responseBody   Json?
+  createdAt      DateTime @default(now()) @map("created_at")
+  expiresAt      DateTime @map("expires_at")
+
+  @@unique([key, scope])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+/// Audit M-11 — compteurs de limitation de débit partagés entre instances
+/// (écrits en SQL brut par src/middleware/rateLimitStore.js).
+model RateLimitHit {
+  key     String   @id
+  hits    Int      @default(0)
+  resetAt DateTime @map("reset_at") @db.Timestamptz(3)
+
+  @@index([resetAt])
+  @@map("rate_limit_hits")
+}
+
+/// Profil de COMMUNICATION (≠ profil métier V1) : nom affiché, avatar,
+/// humeur, visibilité, heures de silence personnelles.
+model CommProfile {
+  userId               String                 @id @map("user_id") @db.Uuid
+  displayName          String?                @map("display_name")
+  avatarKey            String?                @map("avatar_key")
+  mood                 String?
+  lastSeenVisibility   CommLastSeenVisibility @default(CONTACTS) @map("last_seen_visibility")
+  readReceipts         Boolean                @default(true) @map("read_receipts")
+  statusPrivacy        CommStatusPrivacy      @default(ALL_CONTACTS) @map("status_privacy")
+  statusAudienceOrgIds String[]               @default([]) @map("status_audience_org_ids")
+  quietHoursEnabled    Boolean                @default(false) @map("quiet_hours_enabled")
+  quietHoursStart      String?                @map("quiet_hours_start")
+  quietHoursEnd        String?                @map("quiet_hours_end")
+  timezone             String?
+  createdAt            DateTime               @default(now()) @map("created_at")
+  updatedAt            DateTime               @updatedAt @map("updated_at")
+
+  @@map("comm_profiles")
+}
+
+/// Statut éphémère : `expires_at = created_at + 24 h`, jamais servi après.
+model CommStatus {
+  id              String            @id @db.Uuid
+  userId          String            @map("user_id") @db.Uuid
+  organizationId  String            @map("organization_id")
+  kind            CommStatusKind
+  text            String?
+  backgroundColor String?           @map("background_color")
+  font            String?
+  mediaKey        String?           @map("media_key")
+  mediaMimeType   String?           @map("media_mime_type")
+  durationMs      Int?              @map("duration_ms")
+  caption         String?
+  privacy         CommStatusPrivacy @default(ALL_CONTACTS)
+  audienceOrgIds  String[]          @default([]) @map("audience_org_ids")
+  localTempId     String?           @map("local_temp_id")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  expiresAt       DateTime          @map("expires_at")
+
+  views CommStatusView[]
+
+  @@unique([userId, localTempId])
+  @@index([expiresAt])
+  @@index([userId, expiresAt])
+  @@index([organizationId, expiresAt])
+  @@map("comm_statuses")
+}
+
+/// Vue d'un statut (une ligne par spectateur), supprimée avec le statut.
+model CommStatusView {
+  statusId    String   @map("status_id") @db.Uuid
+  viewerId    String   @map("viewer_id") @db.Uuid
+  viewerOrgId String   @map("viewer_org_id")
+  viewedAt    DateTime @default(now()) @map("viewed_at")
+
+  status CommStatus @relation(fields: [statusId], references: [id], onDelete: Cascade)
+
+  @@id([statusId, viewerId])
+  @@index([viewerId])
+  @@map("comm_status_views")
+}
+
+// ─────────────────────────────────────────────────────────────
+// ANNUAIRE DE COMMUNICATION — projection PROPRE à la communication
+// Aucune clé étrangère ni lecture SQL vers les tables V1 (profiles,
+// organizations, memberships). Alimentée par :
+//  1. chaque IdentityContext résolu (V1 /me, passerelle CORE-MESH,
+//     identité de développement) : auto-enrôlement de l'appelant ;
+//  2. `POST /api/v1/integration/directory` (fiches poussées par V1, portée
+//     `directory`) — remplacé à terme par les événements V1 relayés par
+//     CORE-EVT-02.
+// Cible CORE-MESH : modèle de lecture de CORE-INT-01 (voir
+// COREMESH-DIRECT-IMPLANTATION-MAP.md).
+// ─────────────────────────────────────────────────────────────
+
+model CommDirectoryUser {
+  userId          String    @id @map("user_id") @db.Uuid
+  firstName       String    @default("") @map("first_name")
+  lastName        String    @default("") @map("last_name")
+  /// Numéro E.164 tel que fourni par V1 (SMS uniquement, jamais exposé aux pairs).
+  phone           String?
+  phoneVerifiedAt DateTime? @map("phone_verified_at")
+  emailVerified   Boolean   @default(false) @map("email_verified")
+  locale          String    @default("fr")
+  avatarUrl       String?   @map("avatar_url")
+  /// ACTIVE | SUSPENDED | DELETED — état transmis par la source d'identité.
+  status          String    @default("ACTIVE")
+  /// identity_context | integration | dev
+  source          String
+  syncedAt        DateTime  @default(now()) @map("synced_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  memberships CommDirectoryMembership[]
+
+  @@index([status])
+  @@map("comm_directory_users")
+}
+
+model CommDirectoryOrganization {
+  id            String   @id
+  name          String
+  type          String?
+  slug          String?
+  countryCode   String?  @map("country_code")
+  /// Organisation listable dans les contacts des autres comptes du pays.
+  publicProfile Boolean  @default(false) @map("public_profile")
+  active        Boolean  @default(true)
+  source        String
+  syncedAt      DateTime @default(now()) @map("synced_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  memberships CommDirectoryMembership[]
+
+  @@index([countryCode, publicProfile])
+  @@map("comm_directory_organizations")
+}
+
+model CommDirectoryMembership {
+  userId         String   @map("user_id") @db.Uuid
+  organizationId String   @map("organization_id")
+  roles          String[]
+  /// Permissions de communication fournies par la source d'identité (vide = calcul local).
+  permissions    String[]
+  /// ACTIVE | INACTIVE
+  status         String   @default("ACTIVE")
+  joinedAt       DateTime @default(now()) @map("joined_at")
+  syncedAt       DateTime @default(now()) @map("synced_at")
+
+  user         CommDirectoryUser         @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  organization CommDirectoryOrganization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, organizationId])
+  @@index([organizationId, status])
+  @@map("comm_directory_memberships")
+}
+
+// ─────────────────────────────────────────────────────────────
+// OUTBOX TRANSACTIONNELLE PROPRE (Lot 0 core-common → CORE-EVT-02)
+// Remplace l'écriture dans `domain_events` (Outbox de V1).
+// ─────────────────────────────────────────────────────────────
+
+model CommOutboxEvent {
+  id             String    @id @db.Uuid
+  sequence       BigInt    @unique @default(autoincrement())
+  type           String
+  schemaVersion  Int       @default(1) @map("schema_version")
+  aggregateType  String    @map("aggregate_type")
+  aggregateId    String    @map("aggregate_id")
+  organizationId String?   @map("organization_id")
+  actorId        String?   @map("actor_id") @db.Uuid
+  /// Enveloppe complète (charte § 8.4), sans donnée personnelle.
+  envelope       Json
+  occurredAt     DateTime  @map("occurred_at")
+  /// Renseigné par le relais (CORE-EVT-02) après livraison.
+  relayedAt      DateTime? @map("relayed_at")
+
+  @@index([type, sequence])
+  @@index([aggregateType, aggregateId])
+  @@index([relayedAt, sequence])
+  @@map("comm_outbox_events")
+}
+
+// ─────────────────────────────────────────────────────────────
+// AUDIT TECHNIQUE PROPRE, append-only (cible : CORE-OBS-01)
+// Remplace l'écriture dans `audit_logs` (AuditLog de V1).
+// ─────────────────────────────────────────────────────────────
+
+model CommAuditEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  actingFor  String?  @map("acting_for") @db.Uuid
+  action     String
+  resource   String
+  resourceId String?  @map("resource_id")
+  ip         String?
+  device     String?
+  oldValue   Json?    @map("old_value")
+  newValue   Json?    @map("new_value")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([resource, resourceId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("comm_audit_events")
+}

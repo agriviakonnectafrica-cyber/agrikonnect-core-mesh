@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+yarn-error.log*
+coverage/
+dist/
+.DS_Store
+*.log
+
+# Clé de compte de service Firebase Admin : SECRET, jamais versionnée.
+*firebase-adminsdk*.json
+
+# Identités de développement local (peuvent contenir des numéros de téléphone).
+dev/identites.local.json

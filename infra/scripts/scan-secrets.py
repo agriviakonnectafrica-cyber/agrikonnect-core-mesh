@@ -26,6 +26,11 @@ PATTERNS = {
     'jwt_literal': re.compile(r'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.'),
     'password_assignment': re.compile(r"""(?i)\b(password|passwd|secret|api_?key)\s*[:=]\s*["'][^"']{8,}["']"""),
     'vault_root_token': re.compile(r'test-root-token-not-production'),
+    # Ajouts COMP-05 (CORE-COM) : clés de fournisseurs utilisées par la messagerie.
+    'google_api_key': re.compile(r'AIza[0-9A-Za-z_-]{35}'),
+    'twilio_api_key': re.compile(r'\bSK[0-9a-f]{32}\b'),
+    'twilio_account_token': re.compile(r'\bAC[0-9a-f]{32}\b.{0,80}[0-9a-f]{32}'),
+    'service_account_private_key': re.compile(r'"private_key"\s*:\s*"-----BEGIN'),
 }
 
 # Valeurs FACTICES explicitement destinées aux tests de masquage.
@@ -43,14 +48,30 @@ FACTORY_VALUES = {'FAKE-PW-VALUE-123', 'FAKE-KEY-SUPERSECRETVALUE0123456789',
                   # `test/helpers/bench-up.sh` et n'ont aucun usage hors de lui.
                   'int01-runtime-test', 'int01-migrator-test',
                   'int01-bench-client-secret', 'int01-bench-audit-secret',
-                  'bench-only-not-production', 'obs-runtime-test', 'obs-migrator-test'}
+                  'bench-only-not-production', 'obs-runtime-test', 'obs-migrator-test',
+                  # Valeurs FACTICES des tests de masquage du socle, de l'OBS, du SDK
+                  # et des tests e2e de CORE-COM : chacune existe pour prouver
+                  # qu'elle n'apparaît JAMAIS dans une réponse ou un journal.
+                  'must-not-be-returned', 'clear-secret', 'never-log-this',
+                  'eyJhbGciOiJSUzI1NiJ9.payload.signature', 'jwt-SECRET-ne-pas-fuiter',
+                  'jeton-utilisateur-quelconque-0123456789abcdef'}
+
+# Correspondances exemptées UNIQUEMENT si le texte trouvé est exactement celui-ci :
+# libellés d'interface (traductions) dont la clé s'appelle « password ».
+# Une égalité stricte évite qu'une vraie valeur commençant pareil passe le filtre.
+EXACT_LABELS = {"password: 'Password'", "password: 'Mot de passe'"}
 
 SKIP_DIRS = {'node_modules', '.git', 'dist', 'coverage', 'build', 'out', '.next', '__pycache__'}
 SKIP_EXT = {'.log', '.zip', '.sha256', '.lock', '.map'}
-SCAN_ROOTS = ['services/core-pay-01', 'services/core-pay-02', 'services/core-int-01', 'packages/core-common/src', 'infra/config', 'infra/scripts', 'core-mesh-etape-d/migrations/int-01', 'evidence/lot6', 'evidence/lot7', 'evidence/lot8']
+# Racines : tout le code du dépôt unifié (services, paquets, applications,
+# infrastructure, migrations et preuves), et plus seulement les lots 6 à 8.
+SCAN_ROOTS = ['services', 'packages', 'apps', 'infra', 'core-mesh-etape-d/migrations', 'evidence', 'contracts']
 
 
 def is_factory(match_text: str) -> bool:
+    """Vrai si la correspondance est une valeur factice ou un libellé connu."""
+    if match_text in EXACT_LABELS:
+        return True
     return any(value in match_text for value in FACTORY_VALUES)
 
 

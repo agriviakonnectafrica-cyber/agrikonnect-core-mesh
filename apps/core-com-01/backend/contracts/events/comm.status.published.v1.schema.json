@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrikonnect:core-mesh:events:comm.status.published.v1",
+  "title": "comm.status.published.v1",
+  "description": "Statut éphémère publié (24 h). Ni texte, ni légende, ni média dans l’événement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "occurred_at",
+    "producer",
+    "correlation_id",
+    "resource",
+    "classification",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "const": "comm.status.published.v1"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "core-int-01.communication"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "causation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "tenant": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "organization_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "const": "status"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "actor_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "classification": {
+      "enum": [
+        "internal"
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statusId",
+        "authorOrganizationId",
+        "kind",
+        "privacy",
+        "expiresAt"
+      ],
+      "properties": {
+        "statusId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorOrganizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "TEXT",
+            "IMAGE",
+            "AUDIO"
+          ]
+        },
+        "privacy": {
+          "type": "string",
+          "enum": [
+            "ALL_CONTACTS",
+            "SELECTED"
+          ]
+        },
+        "selectedAudienceCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "viaOfflineSync": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "_lisezmoi": "Identités de DÉVELOPPEMENT LOCAL (DEV_OPEN_ACCESS=true, hors production). Copier en dev/identites.local.json (non versionné) et adapter. Aucune lecture des tables V1 : ces identités alimentent l'annuaire de communication (source 'dev'). userId : UUID ; organizations[].id : identifiant de l'organisation ; publicProfile : listée dans les contacts du même pays.",
+  "identities": [
+    {
+      "userId": "00000000-0000-4000-8000-00000000000a",
+      "firstName": "Awa",
+      "lastName": "Exemple",
+      "phone": "+243000000001",
+      "phoneVerified": true,
+      "emailVerified": true,
+      "locale": "fr",
+      "organizations": [
+        { "id": "00000000-0000-4000-8000-0000000000a1", "name": "Coopérative Exemple A", "type": "COOPERATIVE", "countryCode": "CD", "publicProfile": true, "roles": ["COOPERATIVE_ADMIN"] }
+      ]
+    },
+    {
+      "userId": "00000000-0000-4000-8000-00000000000b",
+      "firstName": "Jean",
+      "lastName": "Exemple",
+      "locale": "fr",
+      "emailVerified": true,
+      "organizations": [
+        { "id": "00000000-0000-4000-8000-0000000000b1", "name": "Exploitation Exemple B", "type": "INDIVIDUAL", "countryCode": "CD", "publicProfile": true, "roles": ["FARMER"] }
+      ]
+    }
+  ]
+}

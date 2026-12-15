@@ -9,6 +9,8 @@ core-mesh-etape-d/runtime/
 # Secrets et variables d'environnement : jamais dans le dépôt (Vault KV v2 uniquement).
 .env
 .env.*
+# Les modèles sans valeur restent versionnés : ils listent les noms attendus.
+!.env.example
 *.pem
 *.key
 *.p12

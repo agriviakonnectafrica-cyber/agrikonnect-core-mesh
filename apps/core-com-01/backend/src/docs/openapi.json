@@ -1,0 +1,3296 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AGRIKONNECT AFRICA — API V1",
+    "version": "1.1.0-comm",
+    "description": "Contrat du service de COMMUNICATION (Push, Messages, Appels audio, Statuts 24 h, Profil de communication, SMS, Offline) tel qu'il est MONTÉ (routes/index.js), aligné sur le code par `scripts/sync-openapi.mjs`. Aucune opération métier V1 (exploitations, parcelles, coopératives, administration) n'est exposée ici ; l'identité est consommée comme IdentityContext (V1 / CORE-MESH), jamais par lecture des tables V1.\n\nToutes les réponses suivent l'enveloppe du CDC A.5 : `{ success, message?, data, meta }` en succès, `{ success: false, message, errors[], requestId }` en erreur.",
+    "contact": {
+      "name": "AGRIKONNECT AFRICA",
+      "url": "https://agrikonnect.africa"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.agrikonnect.africa",
+      "description": "Production"
+    },
+    {
+      "url": "http://localhost:4000",
+      "description": "Développement"
+    }
+  ],
+  "tags": [
+    {
+      "name": "V1 — Public"
+    },
+    {
+      "name": "V1 — Pays"
+    },
+    {
+      "name": "V1 — Auth"
+    },
+    {
+      "name": "V1 — Profil"
+    },
+    {
+      "name": "V1 — Notifications"
+    },
+    {
+      "name": "V1 — Messagerie"
+    },
+    {
+      "name": "V1 — Appels (classement à arbitrer)"
+    },
+    {
+      "name": "V1 — Organisations"
+    },
+    {
+      "name": "V1 — Coopératives"
+    },
+    {
+      "name": "V1 — Référentiel cultures"
+    },
+    {
+      "name": "V1 — Exploitations"
+    },
+    {
+      "name": "V1 — Parcelles & sol"
+    },
+    {
+      "name": "V1 — Productions"
+    },
+    {
+      "name": "V1 — Médias"
+    },
+    {
+      "name": "V1 — Tableau de bord"
+    },
+    {
+      "name": "V1 — Vérification"
+    },
+    {
+      "name": "V1 — Signalements"
+    },
+    {
+      "name": "V1 — Contrat inter-blocs"
+    },
+    {
+      "name": "V1 — Administration"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Supabase JWT"
+      },
+      "apiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "serviceAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Jeton de service (INTEGRATION_SERVICE_TOKENS)"
+      }
+    },
+    "parameters": {
+      "OrganizationId": {
+        "name": "X-Organization-Id",
+        "in": "header",
+        "required": false,
+        "description": "Organisation active. Le serveur vérifie l'appartenance (404 sinon).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Requis sur les créations sensibles (commandes, mouvements de stock, IA). Rejoue la réponse en cas de retry.",
+        "schema": {
+          "type": "string",
+          "minLength": 8
+        }
+      }
+    },
+    "schemas": {
+      "SuccessEnvelope": {
+        "type": "object",
+        "required": [
+          "success",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {},
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "totalPages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "required": [
+          "success",
+          "code",
+          "message",
+          "requestId"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "description": "Code machine stable : VALIDATION_ERROR, NOT_FOUND, CONFLICT, PAYLOAD_TOO_LARGE, TOO_MANY_REQUESTS, UNAUTHORIZED, FORBIDDEN, INTERNAL_ERROR…",
+            "example": "VALIDATION_ERROR"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Success": {
+        "description": "Succès",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SuccessEnvelope"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "Charge utile trop volumineuse, ou quota de stockage dépassé (413)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Entrée invalide (400/422)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Authentification requise (401)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Permission insuffisante (403)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Ressource introuvable ou hors tenant (404)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Conflit d'état (409)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Quota ou débit dépassé (429)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Indisponibilité temporaire de la base (503, D6). `code` : DB_LOCK_TIMEOUT, DB_DEADLOCK, DB_SERIALIZATION, DB_STATEMENT_TIMEOUT, DB_UNAVAILABLE, DB_POOL_EXHAUSTED, DB_TRANSACTION_TIMEOUT, DB_CONNECTION_LOST. L'en-tête `Retry-After` n'est posé que lorsqu'un nouvel essai est sûr (jamais pour DB_CONNECTION_LOST : issue inconnue).",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Secondes avant un nouvel essai (si présent)"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/calls": {
+      "get": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "GET /api/v1/calls",
+        "description": "Permission requise : `calls.join`. Isolation tenant : filtre sur l'organisation active.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "calls.join"
+      },
+      "post": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "POST /api/v1/calls",
+        "description": "Permission requise : `calls.start`. Isolation tenant : filtre sur l'organisation active.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "calls.start"
+      }
+    },
+    "/api/v1/calls/:id": {
+      "get": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "GET /api/v1/calls/:id",
+        "description": "Permission requise : `calls.join`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "calls.join"
+      }
+    },
+    "/api/v1/calls/:id/accept": {
+      "post": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "POST /api/v1/calls/:id/accept",
+        "description": "Permission requise : `calls.join`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "calls.join"
+      }
+    },
+    "/api/v1/calls/:id/cancel": {
+      "post": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "POST /api/v1/calls/:id/cancel",
+        "description": "Permission requise : `calls.join`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "calls.join"
+      }
+    },
+    "/api/v1/calls/:id/decline": {
+      "post": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "POST /api/v1/calls/:id/decline",
+        "description": "Permission requise : `calls.join`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "calls.join"
+      }
+    },
+    "/api/v1/calls/:id/end": {
+      "post": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "POST /api/v1/calls/:id/end",
+        "description": "Permission requise : `calls.join`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "calls.join"
+      }
+    },
+    "/api/v1/calls/:id/leave": {
+      "post": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "POST /api/v1/calls/:id/leave",
+        "description": "Permission requise : `calls.join`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "calls.join"
+      }
+    },
+    "/api/v1/calls/:id/token": {
+      "post": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "POST /api/v1/calls/:id/token",
+        "description": "Permission requise : `calls.join`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "calls.join"
+      }
+    },
+    "/api/v1/calls/config": {
+      "get": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "GET /api/v1/calls/config",
+        "description": "Permission requise : `calls.join`. Isolation tenant : filtre sur l'organisation active.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "calls.join"
+      }
+    },
+    "/api/v1/calls/eligible": {
+      "get": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "GET /api/v1/calls/eligible",
+        "description": "Permission requise : `calls.start`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Pagination — voir aussi limit, sort, order"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "calls.start"
+      }
+    },
+    "/api/v1/calls/history": {
+      "get": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "GET /api/v1/calls/history",
+        "description": "Permission requise : `messages.read`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Pagination — voir aussi limit, sort, order"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.read"
+      }
+    },
+    "/api/v1/comm-profile": {
+      "get": {
+        "tags": [
+          "Profil de communication"
+        ],
+        "summary": "Profil de COMMUNICATION (≠ profil métier V1) : nom affiché, avatar, humeur, visibilité, heures de silence, état du consentement SMS et appareils Push.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "description": "Identité absente ou invalide"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Profil de communication"
+        ],
+        "summary": "Mise à jour partielle du profil de communication.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "displayName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 60
+                  },
+                  "avatarKey": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mood": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80
+                  },
+                  "visibility": {
+                    "type": "object",
+                    "properties": {
+                      "lastSeen": {
+                        "enum": [
+                          "EVERYONE",
+                          "CONTACTS",
+                          "NOBODY"
+                        ]
+                      },
+                      "readReceipts": {
+                        "type": "boolean"
+                      },
+                      "statusPrivacy": {
+                        "enum": [
+                          "ALL_CONTACTS",
+                          "SELECTED"
+                        ]
+                      },
+                      "statusAudienceOrgIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "quietHours": {
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "start": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                      },
+                      "end": {
+                        "type": "string"
+                      },
+                      "timezone": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "description": "Identité absente ou invalide"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        }
+      }
+    },
+    "/api/v1/comm-profile/avatar/upload-url": {
+      "post": {
+        "tags": [
+          "Profil de communication"
+        ],
+        "summary": "URL de dépôt signée pour l’avatar de communication (JPEG, PNG, WebP ≤ 5 Mo).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "mimeType",
+                  "sizeBytes"
+                ],
+                "properties": {
+                  "mimeType": {
+                    "type": "string"
+                  },
+                  "sizeBytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "URL prête"
+          },
+          "401": {
+            "description": "Identité absente ou invalide"
+          },
+          "422": {
+            "description": "Validation"
+          },
+          "503": {
+            "description": "Stockage indisponible"
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Santé"
+        ],
+        "summary": "GET /api/v1/health",
+        "security": [],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/integration/conversations": {
+      "post": {
+        "tags": [
+          "Intégration V1→V10"
+        ],
+        "summary": "POST /api/v1/integration/conversations",
+        "security": [
+          {
+            "serviceAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/integration/directory": {
+      "post": {
+        "tags": [
+          "Intégration V1→V10"
+        ],
+        "summary": "Fiches de l'annuaire de communication (V1 → communication)",
+        "description": "Portée `directory` (à n'accorder qu'à V1, propriétaire de l'identité). Alimente la projection PROPRE `comm_directory_*` qui remplace toute lecture SQL des tables V1. Idempotent (`Idempotency-Key` obligatoire, rangée par service). Une fiche de personne liste TOUTES ses adhésions actives : les autres passent INACTIVE. Une organisation absente des `organizations` n'est ni renommée ni masquée.",
+        "security": [
+          {
+            "serviceAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Au moins une fiche (organisation ou personne).",
+                "properties": {
+                  "organizations": {
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "type": {
+                          "type": "string",
+                          "maxLength": 60
+                        },
+                        "slug": {
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "countryCode": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 2,
+                          "description": "ISO 3166-1 alpha-2"
+                        },
+                        "publicProfile": {
+                          "type": "boolean",
+                          "description": "Listée comme contact dans son pays"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  },
+                  "users": {
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "firstName": {
+                          "type": "string",
+                          "maxLength": 100
+                        },
+                        "lastName": {
+                          "type": "string",
+                          "maxLength": 100
+                        },
+                        "phone": {
+                          "type": "string",
+                          "nullable": true,
+                          "pattern": "^\\+[1-9]\\d{6,14}$",
+                          "description": "E.164"
+                        },
+                        "phoneVerified": {
+                          "type": "boolean"
+                        },
+                        "emailVerified": {
+                          "type": "boolean"
+                        },
+                        "locale": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 10
+                        },
+                        "avatarUrl": {
+                          "type": "string",
+                          "format": "uri",
+                          "nullable": true,
+                          "maxLength": 500
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ACTIVE",
+                            "SUSPENDED",
+                            "DELETED"
+                          ]
+                        },
+                        "memberships": {
+                          "type": "array",
+                          "maxItems": 50,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "organizationId"
+                            ],
+                            "properties": {
+                              "organizationId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "roles": {
+                                "type": "array",
+                                "maxItems": 30,
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 60
+                                }
+                              },
+                              "permissions": {
+                                "type": "array",
+                                "maxItems": 30,
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 60
+                                },
+                                "description": "Permissions de communication ; si présentes, elles font foi (sinon matrice locale par rôle)."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fiches importées : `data.imported = { organizations, users }`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/v1/integration/notifications": {
+      "post": {
+        "tags": [
+          "Intégration V1→V10"
+        ],
+        "summary": "POST /api/v1/integration/notifications",
+        "security": [
+          {
+            "serviceAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/integration/sms": {
+      "post": {
+        "tags": [
+          "Intégration V1→V10"
+        ],
+        "summary": "POST /api/v1/integration/sms",
+        "security": [
+          {
+            "serviceAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "V1 — Profil"
+        ],
+        "summary": "GET /api/v1/me",
+        "description": "Aucune permission spécifique (route publique). Isolation tenant : filtre sur l'organisation active.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": null
+      }
+    },
+    "/api/v1/me/push-devices": {
+      "get": {
+        "tags": [
+          "V1 — Profil"
+        ],
+        "summary": "GET /api/v1/me/push-devices",
+        "description": "Aucune permission spécifique (route publique).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": null
+      },
+      "post": {
+        "tags": [
+          "V1 — Profil"
+        ],
+        "summary": "POST /api/v1/me/push-devices",
+        "description": "Aucune permission spécifique (route publique).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": null
+      }
+    },
+    "/api/v1/me/push-devices/:id": {
+      "delete": {
+        "tags": [
+          "V1 — Profil"
+        ],
+        "summary": "DELETE /api/v1/me/push-devices/:id",
+        "description": "Aucune permission spécifique (route publique).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": null
+      }
+    },
+    "/api/v1/messaging/attachments/upload-url": {
+      "post": {
+        "tags": [
+          "Messagerie"
+        ],
+        "summary": "POST /api/v1/messaging/attachments/upload-url",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/messaging/blocks": {
+      "get": {
+        "tags": [
+          "Messagerie"
+        ],
+        "summary": "GET /api/v1/messaging/blocks",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Messagerie"
+        ],
+        "summary": "POST /api/v1/messaging/blocks",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/messaging/blocks/:userId": {
+      "delete": {
+        "tags": [
+          "Messagerie"
+        ],
+        "summary": "DELETE /api/v1/messaging/blocks/:userId",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/messaging/contacts": {
+      "get": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "GET /api/v1/messaging/contacts",
+        "description": "Permission requise : `messages.read`. Isolation tenant : filtre sur l'organisation active.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.read"
+      }
+    },
+    "/api/v1/messaging/conversations": {
+      "get": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "GET /api/v1/messaging/conversations",
+        "description": "Permission requise : `messages.read`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Pagination — voir aussi limit, sort, order"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.read"
+      },
+      "post": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "POST /api/v1/messaging/conversations",
+        "description": "Permission requise : `messages.write`. Isolation tenant : filtre sur l'organisation active. **Ouverture idempotente.** Si la conversation existe déjà entre les mêmes organisations, elle est **réutilisée** : réponse **200**. Une nouvelle conversation répond **201**.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "201": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.write"
+      }
+    },
+    "/api/v1/messaging/conversations/:id/archive": {
+      "post": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "POST /api/v1/messaging/conversations/:id/archive",
+        "description": "Permission requise : `messages.write`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.write"
+      }
+    },
+    "/api/v1/messaging/conversations/:id/block": {
+      "post": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "POST /api/v1/messaging/conversations/:id/block",
+        "description": "Permission requise : `messages.moderate`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.moderate"
+      }
+    },
+    "/api/v1/messaging/conversations/:id/members": {
+      "post": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "POST /api/v1/messaging/conversations/:id/members",
+        "description": "Permission requise : `messages.write`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.write"
+      }
+    },
+    "/api/v1/messaging/conversations/:id/members/:orgId": {
+      "delete": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "DELETE /api/v1/messaging/conversations/:id/members/:orgId",
+        "description": "Permission requise : `messages.write`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.write"
+      }
+    },
+    "/api/v1/messaging/conversations/:id/messages": {
+      "get": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "GET /api/v1/messaging/conversations/:id/messages",
+        "description": "Permission requise : `messages.read`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Pagination — voir aussi limit, sort, order"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.read"
+      },
+      "post": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "POST /api/v1/messaging/conversations/:id/messages",
+        "description": "Permission requise : `messages.write`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.write"
+      }
+    },
+    "/api/v1/messaging/conversations/:id/peers": {
+      "get": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "GET /api/v1/messaging/conversations/:id/peers",
+        "description": "Permission requise : `messages.read`. Isolation tenant : filtre sur l'organisation active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.read"
+      }
+    },
+    "/api/v1/messaging/groups": {
+      "post": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "POST /api/v1/messaging/groups",
+        "description": "Permission requise : `messages.write`. Isolation tenant : filtre sur l'organisation active. **Création ou réutilisation (D3).** Un groupe OUVERT de même administrateur, de même nom et de même ENSEMBLE de membres est **réutilisé** : réponse **200**, `reused: true`. Sinon **201**, `reused: false`. **Création partielle (D2)** : `partial: true` et `rejectedParticipantOrgIds` (identifiants envoyés par le client, normalisés) listent les participants non retenus, SANS motif. Aucun participant retenu : 403, rien écrit.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "201": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.write"
+      }
+    },
+    "/api/v1/messaging/sync": {
+      "post": {
+        "tags": [
+          "V1 — Messagerie"
+        ],
+        "summary": "POST /api/v1/messaging/sync",
+        "description": "Permission requise : `messages.read`. Isolation tenant : filtre sur l'organisation active.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "messages.read"
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": [
+          "V1 — Notifications"
+        ],
+        "summary": "GET /api/v1/notifications",
+        "description": "Permission requise : `notifications.read`.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Pagination — voir aussi limit, sort, order"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "notifications.read"
+      }
+    },
+    "/api/v1/notifications/:id/read": {
+      "post": {
+        "tags": [
+          "V1 — Notifications"
+        ],
+        "summary": "POST /api/v1/notifications/:id/read",
+        "description": "Permission requise : `notifications.write`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "notifications.write"
+      }
+    },
+    "/api/v1/notifications/preferences": {
+      "get": {
+        "tags": [
+          "V1 — Notifications"
+        ],
+        "summary": "GET /api/v1/notifications/preferences",
+        "description": "Permission requise : `notifications.read`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "notifications.read"
+      },
+      "put": {
+        "tags": [
+          "V1 — Notifications"
+        ],
+        "summary": "PUT /api/v1/notifications/preferences",
+        "description": "Permission requise : `notifications.write`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "notifications.write"
+      }
+    },
+    "/api/v1/notifications/read-all": {
+      "post": {
+        "tags": [
+          "V1 — Notifications"
+        ],
+        "summary": "POST /api/v1/notifications/read-all",
+        "description": "Permission requise : `notifications.write`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": "notifications.write"
+      }
+    },
+    "/api/v1/notifications/register-token": {
+      "post": {
+        "tags": [
+          "V1 — Notifications"
+        ],
+        "summary": "POST /api/v1/notifications/register-token",
+        "description": "Aucune permission spécifique (route publique).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": null
+      }
+    },
+    "/api/v1/notifications/send-test": {
+      "post": {
+        "tags": [
+          "V1 — Notifications"
+        ],
+        "summary": "POST /api/v1/notifications/send-test",
+        "description": "Aucune permission spécifique (route publique).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": null
+      }
+    },
+    "/api/v1/sms/batches": {
+      "get": {
+        "tags": [
+          "SMS"
+        ],
+        "summary": "GET /api/v1/sms/batches",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/sms/consent": {
+      "delete": {
+        "tags": [
+          "SMS"
+        ],
+        "summary": "DELETE /api/v1/sms/consent",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "SMS"
+        ],
+        "summary": "GET /api/v1/sms/consent",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "SMS"
+        ],
+        "summary": "POST /api/v1/sms/consent",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/sms/messages": {
+      "get": {
+        "tags": [
+          "SMS"
+        ],
+        "summary": "GET /api/v1/sms/messages",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/sms/messages/:id": {
+      "get": {
+        "tags": [
+          "SMS"
+        ],
+        "summary": "GET /api/v1/sms/messages/:id",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/sms/settings": {
+      "get": {
+        "tags": [
+          "SMS"
+        ],
+        "summary": "GET /api/v1/sms/settings",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/sms/test-send": {
+      "post": {
+        "tags": [
+          "SMS"
+        ],
+        "summary": "POST /api/v1/sms/test-send",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    },
+    "/api/v1/statuses": {
+      "get": {
+        "tags": [
+          "Statuts"
+        ],
+        "summary": "Statuts actifs groupés : mine (Mon statut), recent (Mises à jour récentes), viewed (Vues). Jamais de statut expiré ; purge à la volée.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "description": "Identité absente ou invalide"
+          },
+          "403": {
+            "description": "Permission manquante"
+          },
+          "404": {
+            "description": "Statut introuvable, expiré ou hors audience"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Statuts"
+        ],
+        "summary": "Publier un statut 24 h (texte stylé, photo ou note vocale ≤ 60 s + légende ; ALL_CONTACTS ou SELECTED). Idempotent par localTempId ou Idempotency-Key. Émet comm.status.published.v1.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "TEXT",
+                      "IMAGE",
+                      "AUDIO"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 700
+                  },
+                  "backgroundColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "font": {
+                    "type": "string",
+                    "enum": [
+                      "SANS",
+                      "SERIF",
+                      "MONO",
+                      "MANUSCRITE"
+                    ]
+                  },
+                  "mediaKey": {
+                    "type": "string"
+                  },
+                  "mediaMimeType": {
+                    "type": "string"
+                  },
+                  "durationMs": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 60000
+                  },
+                  "caption": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "privacy": {
+                    "type": "string",
+                    "enum": [
+                      "ALL_CONTACTS",
+                      "SELECTED"
+                    ]
+                  },
+                  "audienceOrgIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 256
+                  },
+                  "localTempId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{20,40}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rejeu (replayed: true)"
+          },
+          "201": {
+            "description": "Statut publié (expiresAt = createdAt + 24 h)"
+          },
+          "401": {
+            "description": "Identité absente ou invalide"
+          },
+          "403": {
+            "description": "Permission manquante"
+          },
+          "404": {
+            "description": "Statut introuvable, expiré ou hors audience"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        }
+      }
+    },
+    "/api/v1/statuses/:id": {
+      "delete": {
+        "tags": [
+          "Statuts"
+        ],
+        "summary": "Supprimer un de mes statuts (et son média).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "description": "Identité absente ou invalide"
+          },
+          "403": {
+            "description": "Permission manquante"
+          },
+          "404": {
+            "description": "Statut introuvable, expiré ou hors audience"
+          },
+          "422": {
+            "description": "Validation"
+          },
+          "502": {
+            "description": "Suppression du média impossible"
+          }
+        }
+      }
+    },
+    "/api/v1/statuses/:id/view": {
+      "post": {
+        "tags": [
+          "Statuts"
+        ],
+        "summary": "Enregistrer la vue d’un statut (idempotent ; sans effet sur ses propres statuts).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "description": "Identité absente ou invalide"
+          },
+          "403": {
+            "description": "Permission manquante"
+          },
+          "404": {
+            "description": "Statut introuvable, expiré ou hors audience"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        }
+      }
+    },
+    "/api/v1/statuses/:id/viewers": {
+      "get": {
+        "tags": [
+          "Statuts"
+        ],
+        "summary": "Spectateurs d’un de MES statuts (viewCount + liste ; spectateurs aux accusés coupés non nommés).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "description": "Identité absente ou invalide"
+          },
+          "403": {
+            "description": "Permission manquante"
+          },
+          "404": {
+            "description": "Statut introuvable, expiré ou hors audience"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        }
+      }
+    },
+    "/api/v1/statuses/media/upload-url": {
+      "post": {
+        "tags": [
+          "Statuts"
+        ],
+        "summary": "URL de dépôt signée pour l’image ou la note vocale d’un statut (clé produite par le serveur).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "mimeType",
+                  "sizeBytes"
+                ],
+                "properties": {
+                  "mimeType": {
+                    "type": "string"
+                  },
+                  "sizeBytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "URL prête"
+          },
+          "401": {
+            "description": "Identité absente ou invalide"
+          },
+          "403": {
+            "description": "Permission manquante"
+          },
+          "404": {
+            "description": "Statut introuvable, expiré ou hors audience"
+          },
+          "422": {
+            "description": "Validation"
+          },
+          "503": {
+            "description": "Stockage indisponible"
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/livekit": {
+      "post": {
+        "tags": [
+          "V1 — Appels (classement à arbitrer)"
+        ],
+        "summary": "POST /api/v1/webhooks/livekit",
+        "description": "Aucune permission spécifique (route publique).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-permission": null
+      }
+    },
+    "/api/v1/webhooks/twilio/status": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "POST /api/v1/webhooks/twilio/status",
+        "security": [],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          }
+        }
+      }
+    }
+  }
+}

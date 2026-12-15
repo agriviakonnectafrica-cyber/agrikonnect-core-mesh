@@ -1,0 +1,12 @@
+{
+  "name": "agrikonnect-comm-offline",
+  "private": true,
+  "description": "Push, Messagerie & SMS, Appels audio, Synchronisation Offline — lancement local",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "install:all": "npm --prefix backend install && npm --prefix apps/web install && npm --prefix apps/Mobile install",
+    "test:all": "npm --prefix backend test && npm --prefix backend run test:e2e && npm --prefix apps/web test && npm --prefix apps/Mobile test",
+    "check:all": "npm --prefix backend run check && npm --prefix backend run check:contracts && npm --prefix apps/web run typecheck && npm --prefix apps/Mobile run typecheck"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_lisezmoi": "Identités de développement des TESTS (épinglées par tests/helpers/pinTestEnv.mjs). Ne pas utiliser hors des tests.",
+  "identities": [
+    {
+      "userId": "44444444-4444-4444-8444-444444444444",
+      "firstName": "Déclarée",
+      "lastName": "Fichier",
+      "phone": "+243000000044",
+      "phoneVerified": true,
+      "locale": "en",
+      "organizations": [
+        { "id": "org_dev_fichier", "name": "Org fichier", "type": "COOPERATIVE", "countryCode": "CD", "roles": ["COOPERATIVE_ADMIN"], "permissions": ["messages.read", "messages.write"] }
+      ]
+    }
+  ]
+}
