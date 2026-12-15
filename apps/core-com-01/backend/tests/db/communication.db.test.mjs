@@ -479,7 +479,8 @@ test('DB : le schéma de test ne contient QUE des tables de communication, toute
   const tables = await prisma.$queryRaw`
     SELECT c.relname AS nom, c.relrowsecurity AS rls
     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = current_schema() AND c.relkind = 'r' AND c.relname <> '_prisma_migrations'
+    WHERE n.nspname = current_schema() AND c.relkind = 'r'
+      AND c.relname NOT IN ('_prisma_migrations', 'technical_schema_migration')
     ORDER BY c.relname`;
   const noms = tables.map((t) => t.nom);
   for (const v1 of ['profiles', 'memberships', 'organizations', 'domain_events', 'audit_logs', 'settings', 'farms', 'plots']) {
@@ -490,11 +491,18 @@ test('DB : le schéma de test ne contient QUE des tables de communication, toute
   }
   assert.equal(noms.length, 22, `22 tables de communication (${noms.join(', ')})`);
   assert.deepEqual(tables.filter((t) => !t.rls).map((t) => t.nom), [], 'RLS activée partout (accès via le service seulement)');
-  const fk = await prisma.$queryRaw`
-    SELECT count(*)::int AS n FROM information_schema.table_constraints tc
-    JOIN information_schema.constraint_column_usage u ON u.constraint_name = tc.constraint_name AND u.constraint_schema = tc.constraint_schema
-    WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_schema = current_schema() AND u.table_schema <> current_schema()`;
-  assert.equal(fk[0].n, 0, 'aucune clé étrangère hors du schéma de communication');
+  // Catalogue pg_constraint (visible de tout rôle) : information_schema ne montre
+  // que les tables POSSÉDÉES par le rôle courant, ce qui rendrait la preuve vide
+  // pour le rôle runtime de core_communication.
+  const [fk] = await prisma.$queryRaw`
+    SELECT count(*) FILTER (WHERE rn.nspname <> n.nspname)::int AS hors,
+           count(*) FILTER (WHERE rn.nspname = n.nspname)::int AS internes
+      FROM pg_constraint c
+      JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace
+      JOIN pg_class r ON r.oid = c.confrelid JOIN pg_namespace rn ON rn.oid = r.relnamespace
+     WHERE c.contype = 'f' AND n.nspname = current_schema()`;
+  assert.equal(fk.hors, 0, 'aucune clé étrangère hors du schéma de communication');
+  assert.ok(fk.internes >= 6, `preuve non vide : ${fk.internes} clés étrangères internes`);
 });
 
 test('DB : POST /integration/directory (portée V1 `directory`) puis contexte de communication de la personne importée', async () => {

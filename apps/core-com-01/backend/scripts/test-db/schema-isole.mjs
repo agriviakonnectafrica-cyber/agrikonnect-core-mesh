@@ -23,7 +23,19 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-export const SCHEMA_TEST = 'comm_offline_test';
+/**
+ * Deux cibles possibles, et seulement elles :
+ *  - `comm_offline_test` (défaut) : schéma JETABLE, recréé par `push` ;
+ *  - `core_communication` (COMM_TEST_TARGET=core_communication) : schéma réel
+ *    de COMP-05 dans AGRIKONNECT_DB_02, provisionné par
+ *    infra/scripts/provision-test-postgres-core-communication.sh et joint avec
+ *    le rôle runtime. Il n'est JAMAIS supprimé : `push` y est refusé.
+ */
+const CIBLES = Object.freeze(['comm_offline_test', 'core_communication']);
+const cible = process.env.COMM_TEST_TARGET || 'comm_offline_test';
+if (!CIBLES.includes(cible)) throw new Error(`COMM_TEST_TARGET inconnue : ${cible}`);
+export const SCHEMA_TEST = cible;
+export const SCHEMA_PROVISIONNE = cible === 'core_communication';
 
 export const urlDeTest = () => {
   const source = process.env.TEST_DATABASE_URL || process.env.DIRECT_URL;
@@ -63,6 +75,11 @@ const executer = (sql, etiquette) => {
     fs.rmSync(fichier, { force: true });
   }
 };
+
+if (process.argv[2] === 'push' && SCHEMA_PROVISIONNE) {
+  console.error('✗ core_communication est provisionné par l’infrastructure : jamais supprimé ni recréé ici.');
+  process.exit(1);
+}
 
 if (process.argv[2] === 'push') {
   // 1. Schéma de test jetable : supprimé et recréé (jamais `public`).
