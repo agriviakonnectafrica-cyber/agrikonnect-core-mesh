@@ -66,6 +66,24 @@ export const JOBS = {
    * (portées `comm.*` : appels, conversations, groupes). Les clés des autres
    * services de la base partagée ne sont jamais touchées.
    */
+  /**
+   * COMP-05 → COMP-01 : relais des actes d'audit COMMITÉS vers CORE-OBS-01,
+   * signés HMAC (Vault Transit) avec leur origine Bloc/version. Idempotent
+   * (clé stable par acte). Inactif tant que CORE_AUDIT_PROVIDER=none.
+   */
+  'audit.relayToObs': {
+    description: 'Relaie l’audit local signé vers CORE-OBS-01 (COMP-01)',
+    intervalMs: 30 * 1000,
+    run: async () => {
+      if (env.CORE_AUDIT_PROVIDER !== 'core_obs_01') return { skipped: 'CORE_AUDIT_PROVIDER=none' };
+      const { liensCoreMesh } = await import('../ports/coreMeshLinksPort.js');
+      const charges = liensCoreMesh();
+      if (!charges) return { skipped: 'liens CORE-MESH non chargés' };
+      const { relayerAuditVersObs } = await import('../shared/relaisAuditObs.js');
+      return relayerAuditVersObs({ db: prisma, emetteur: charges.liens.audit, origineParDefaut: charges.liens.origineParDefaut });
+    },
+  },
+
   'idempotency.purge': {
     description: 'Supprime les clés d’idempotence expirées (portées comm.*)',
     intervalMs: DAY_MS,

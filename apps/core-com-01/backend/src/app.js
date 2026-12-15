@@ -16,6 +16,7 @@ import { env } from './config/env.js';
 import { isOriginAllowed } from './config/cors.js';
 import routes from './routes/index.js';
 import { settingsEffects } from './middleware/settingsEffects.js';
+import { origineCoreMesh } from './middleware/origineCoreMesh.js';
 
 /**
  * Contrat OpenAPI aligné sur les routes montées (scripts/sync-openapi.mjs --check).
@@ -86,6 +87,12 @@ export const createApp = () => {
    * ne peut rien communiquer au support.
    */
   app.use(requestId);
+
+  /*
+   * Origine CORE-MESH (X-Source-Bloc / X-Source-Version) validée par la
+   * topologie quand les liens COMP-05 sont chargés ; inerte sinon.
+   */
+  app.use(origineCoreMesh);
 
   /*
    * I18N-01 — langue de la requête (Accept-Language → fr | en, repli fr).

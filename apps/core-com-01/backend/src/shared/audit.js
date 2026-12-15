@@ -55,6 +55,9 @@ export const audit = async ({
         device: req?.headers?.['user-agent'] ?? null,
         oldValue: oldValue ?? undefined,
         newValue: newValue ?? undefined,
+        // Origine CORE-MESH validée (middleware origineCoreMesh), relayée vers OBS.
+        sourceBloc: req?.coreMeshOrigine?.declaree ? req.coreMeshOrigine.sourceBloc : undefined,
+        sourceVersion: req?.coreMeshOrigine?.declaree ? req.coreMeshOrigine.sourceVersion : undefined,
       },
     });
   } catch (error) {

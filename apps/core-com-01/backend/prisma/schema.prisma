@@ -668,8 +668,28 @@ model CommAuditEvent {
   oldValue   Json?    @map("old_value")
   newValue   Json?    @map("new_value")
   createdAt  DateTime @default(now()) @map("created_at")
+  /// Origine CORE-MESH de l'appel (BLOC1..3 / V1..V10), validée par la topologie.
+  sourceBloc    String? @map("source_bloc")
+  sourceVersion String? @map("source_version")
+  /// État du relais vers COMP-01 (CORE-OBS-01), suivi à côté de l'acte immuable.
+  obsRelay   CommAuditObsRelay?
 
   @@index([resource, resourceId, createdAt])
   @@index([actorId, createdAt])
   @@map("comm_audit_events")
+}
+
+/// Relais de l'audit local vers CORE-OBS-01 (une ligne par acte relayé ou tenté).
+model CommAuditObsRelay {
+  auditEventId     String         @id @map("audit_event_id") @db.Uuid
+  attempts         Int            @default(0)
+  deliveredAt      DateTime?      @map("delivered_at")
+  obsAuditRecordId String?        @map("obs_audit_record_id")
+  auditKeyId       String?        @map("audit_key_id")
+  lastReason       String?        @map("last_reason")
+  updatedAt        DateTime       @default(now()) @updatedAt @map("updated_at")
+  auditEvent       CommAuditEvent @relation(fields: [auditEventId], references: [id], onDelete: Restrict)
+
+  @@index([deliveredAt])
+  @@map("comm_audit_obs_relay")
 }

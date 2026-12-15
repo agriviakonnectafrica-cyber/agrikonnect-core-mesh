@@ -486,10 +486,10 @@ test('DB : le schéma de test ne contient QUE des tables de communication, toute
   for (const v1 of ['profiles', 'memberships', 'organizations', 'domain_events', 'audit_logs', 'settings', 'farms', 'plots']) {
     assert.equal(noms.includes(v1), false, `table V1 « ${v1} » absente`);
   }
-  for (const attendue of ['comm_directory_users', 'comm_directory_organizations', 'comm_directory_memberships', 'comm_outbox_events', 'comm_audit_events', 'comm_statuses', 'conversations', 'call_sessions']) {
+  for (const attendue of ['comm_directory_users', 'comm_directory_organizations', 'comm_directory_memberships', 'comm_outbox_events', 'comm_audit_events', 'comm_audit_obs_relay', 'comm_statuses', 'conversations', 'call_sessions']) {
     assert.ok(noms.includes(attendue), `table ${attendue} présente`);
   }
-  assert.equal(noms.length, 22, `22 tables de communication (${noms.join(', ')})`);
+  assert.equal(noms.length, 23, `23 tables de communication (22 + relais d’audit OBS) (${noms.join(', ')})`);
   assert.deepEqual(tables.filter((t) => !t.rls).map((t) => t.nom), [], 'RLS activée partout (accès via le service seulement)');
   // Catalogue pg_constraint (visible de tout rôle) : information_schema ne montre
   // que les tables POSSÉDÉES par le rôle courant, ce qui rendrait la preuve vide

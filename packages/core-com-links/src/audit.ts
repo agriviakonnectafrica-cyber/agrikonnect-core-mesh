@@ -28,7 +28,7 @@ export const CLE_TRANSIT_COM = 'com01-audit-integrity';
 
 /** Champs autorisés dans `eventData` : identifiants et techniques uniquement. */
 export const CHAMPS_AUTORISES = Object.freeze([
-  'organizationId', 'conversationId', 'messageId', 'callId', 'statusId', 'deviceId',
+  'auditEventId', 'organizationId', 'conversationId', 'messageId', 'callId', 'statusId', 'deviceId',
   'clientOpId', 'attachmentCount', 'participantCount', 'viaOfflineSync', 'outcome', 'reasonCode',
 ] as const);
 
@@ -56,6 +56,13 @@ export interface ActeAuditCom {
   readonly origine: OrigineAppel;
   readonly result?: 'SUCCESS' | 'FAILURE';
   readonly data?: Readonly<Record<string, unknown>>;
+  /**
+   * Clé d'idempotence STABLE (ex. dérivée de l'identifiant de l'acte local) :
+   * un relais rejoué ou concurrent est dédoublonné par OBS. Défaut : aléatoire.
+   */
+  readonly idempotencyKey?: string;
+  /** Instant réel de l'opération (ISO-8601 avec fuseau). Défaut : maintenant. */
+  readonly occurredAt?: string;
 }
 
 export interface ResultatAuditCom {
@@ -66,6 +73,7 @@ export interface ResultatAuditCom {
 }
 
 const MOTIF_CODE = /^[a-z][a-z0-9_.]{2,79}$/;
+const MOTIF_IDEMPOTENCE = /^[A-Za-z0-9._:-]{8,200}$/;
 
 /** Retire toute clé hors liste blanche et toute valeur non scalaire. */
 export function chargeMinimale(data: Readonly<Record<string, unknown>> = {}): Record<string, string | number | boolean> {
@@ -117,6 +125,12 @@ export class CommAuditEmitter {
     if (!MOTIF_CODE.test(acte.actionCode)) {
       return { delivered: false, auditKeyId: null, reason: 'ACTION_CODE_INVALIDE' };
     }
+    if (acte.idempotencyKey !== undefined && !MOTIF_IDEMPOTENCE.test(acte.idempotencyKey)) {
+      return { delivered: false, auditKeyId: null, reason: 'IDEMPOTENCY_KEY_INVALIDE' };
+    }
+    if (acte.occurredAt !== undefined && Number.isNaN(Date.parse(acte.occurredAt))) {
+      return { delivered: false, auditKeyId: null, reason: 'OCCURRED_AT_INVALIDE' };
+    }
     const eventData = { ...chargeMinimale(acte.data), sourceBloc: acte.origine.sourceBloc, sourceVersion: acte.origine.sourceVersion, sourceDeclared: acte.origine.declaree };
     const cle = this.reglages.transitKey ?? CLE_TRANSIT_COM;
 
@@ -145,12 +159,12 @@ export class CommAuditEmitter {
         resourceReference: acte.resourceReference,
         result: acte.result ?? 'SUCCESS',
         correlationId: acte.correlationId,
-        occurredAt: new Date().toISOString(),
+        occurredAt: acte.occurredAt ? new Date(acte.occurredAt).toISOString() : new Date().toISOString(),
         eventData: { ...eventData, auditSignature: signature, auditSignatureAlgorithm: 'HMAC-SHA256', auditKeyId }
       };
       const reponse = await this.fetchImpl(`${this.reglages.obsEndpoint.replace(/\/$/, '')}/api/v1/audit-records`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${jeton}`, 'idempotency-key': `com01-audit-${uuidV7()}` },
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${jeton}`, 'idempotency-key': acte.idempotencyKey ?? `com01-audit-${uuidV7()}` },
         body: JSON.stringify(corps),
         signal: AbortSignal.timeout(this.reglages.timeoutMs ?? 10_000)
       });

@@ -38,9 +38,19 @@ export class VaultClient {
 
   constructor(private readonly settings: VaultSettings) {}
 
+  /**
+   * Choix du jeton Vault, du plus explicite au plus implicite.
+   *
+   * RCA 2026-12-15 (COMP-05) : la variable d'environnement `VAULT_TOKEN` était
+   * lue AVANT le fichier de jeton propre au service. Sur le banc, où cette
+   * variable porte le jeton racine, chaque service démarré par l'orchestrateur
+   * tournait donc en racine : ses politiques à moindre privilège n'étaient
+   * jamais exercées (et un service pouvait lire les secrets d'un autre).
+   * Désormais la configuration du service fait foi ; `VAULT_TOKEN` n'est plus
+   * qu'un dernier recours quand aucun moyen n'est configuré.
+   */
   private async resolveToken(): Promise<string> {
     if (this.settings.token) return this.settings.token;
-    if (process.env.VAULT_TOKEN) return process.env.VAULT_TOKEN;
     if (this.settings.tokenFile) return readFileSync(resolve(this.settings.tokenFile), 'utf8').trim();
     if (this.settings.appRole) {
       if (this.token && Date.now() < this.tokenExpiresAt - 5_000) return this.token;
@@ -52,6 +62,7 @@ export class VaultClient {
       this.tokenExpiresAt = Date.now() + (response.auth.lease_duration ?? 300) * 1000;
       return this.token;
     }
+    if (process.env.VAULT_TOKEN) return process.env.VAULT_TOKEN;
     throw new VaultUnavailableError('Aucun moyen d’authentification Vault configuré.');
   }
 

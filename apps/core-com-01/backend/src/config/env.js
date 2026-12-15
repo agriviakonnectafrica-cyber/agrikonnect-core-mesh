@@ -111,6 +111,17 @@ const schema = z.object({
    */
   OFFLINE_SYNC_PROVIDER: z.enum(['none', 'core_offline_sync']).default('none'),
   OFFLINE_SYNC_DATABASE_URL: z.preprocess(emptyToUndefined, z.string().url('OFFLINE_SYNC_DATABASE_URL doit être une URL').optional()),
+  /**
+   * Liens serveur COMP-05 (paquet @agrikonnect/core-com-links) :
+   *  - SECRETS_PROVIDER=vault : secrets d'exécution lus dans Vault KV v2 au
+   *    démarrage (src/demarrage.js), avant la lecture de cette configuration ;
+   *  - CORE_AUDIT_PROVIDER=core_obs_01 : origine (Bloc, version) validée sur
+   *    chaque requête et audit local relayé, signé, vers COMP-01 (CORE-OBS-01).
+   * Les deux exigent CORE_COM_LINKS_RUNTIME (fichier de réglages SANS secret).
+   */
+  SECRETS_PROVIDER: z.enum(['env', 'vault']).default('env'),
+  CORE_AUDIT_PROVIDER: z.enum(['none', 'core_obs_01']).default('none'),
+  CORE_COM_LINKS_RUNTIME: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   CORE_EVT_RELAY_URL: z.preprocess(emptyToUndefined, z.string().url('CORE_EVT_RELAY_URL doit être une URL').optional()),
   CORE_EVT_RELAY_TOKEN: z.preprocess(emptyToUndefined, z.string().min(32, 'CORE_EVT_RELAY_TOKEN : 32 caractères minimum').optional()),
   /** Jetons des services consommateurs (V1→V10) : `nom:jeton` séparés par des virgules (≥ 32 car.). */
@@ -393,6 +404,9 @@ if (raw.EVENT_PUBLISHER === 'http' && !(raw.CORE_EVT_RELAY_URL && raw.CORE_EVT_R
 }
 if (raw.OFFLINE_SYNC_PROVIDER === 'core_offline_sync' && !raw.OFFLINE_SYNC_DATABASE_URL) {
   erreursIdentite.push('OFFLINE_SYNC_PROVIDER=core_offline_sync exige OFFLINE_SYNC_DATABASE_URL.');
+}
+if ((raw.SECRETS_PROVIDER === 'vault' || raw.CORE_AUDIT_PROVIDER === 'core_obs_01') && !raw.CORE_COM_LINKS_RUNTIME) {
+  erreursIdentite.push('SECRETS_PROVIDER=vault ou CORE_AUDIT_PROVIDER=core_obs_01 exige CORE_COM_LINKS_RUNTIME.');
 }
 if (erreursIdentite.length > 0) {
   console.error('\n❌ Configuration d\'identité / d\'événements invalide :\n');

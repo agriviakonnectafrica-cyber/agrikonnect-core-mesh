@@ -118,6 +118,17 @@ describe('émission d’audit vers CORE-OBS-01', () => {
     await expect(panne.emettre(ACTE)).resolves.toMatchObject({ delivered: false, reason: 'AUDIT_UNAVAILABLE' });
   });
 
+  it('clé d’idempotence stable et instant réel transmis tels quels', async () => {
+    const fetchMock = jest.fn(async () => new Response('{}', { status: 200 }));
+    const emetteur = new CommAuditEmitter(REGLAGES, vaultFactice() as never, { getToken: async () => 'j' }, fetchMock as never);
+    await emetteur.emettre({ ...ACTE, idempotencyKey: 'com01-audit-evt-1234', occurredAt: '2026-12-15T10:00:00.000Z' });
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect((init.headers as Record<string, string>)['idempotency-key']).toBe('com01-audit-evt-1234');
+    expect(JSON.parse(String(init.body)).occurredAt).toBe('2026-12-15T10:00:00.000Z');
+    await expect(emetteur.emettre({ ...ACTE, idempotencyKey: 'x y' })).resolves.toMatchObject({ reason: 'IDEMPOTENCY_KEY_INVALIDE' });
+    await expect(emetteur.emettre({ ...ACTE, occurredAt: 'hier' })).resolves.toMatchObject({ reason: 'OCCURRED_AT_INVALIDE' });
+  });
+
   it('code d’action invalide : refusé sans appel à Vault', async () => {
     const vault = vaultFactice();
     const emetteur = new CommAuditEmitter(REGLAGES, vault as never, { getToken: async () => 'j' }, jest.fn() as never);
