@@ -27,17 +27,13 @@ const fileMessages = creerMoteurMessages({
     toutes: () => localDb.listSyncOperations(),
   },
   effets: {
-    echecTemporaire: (localTempId, tentatives, message) =>
-      localDb.markOutboxRetry(localTempId, tentatives, Date.now() + computeExponentialBackoffMs(tentatives), message),
+    echecTemporaire: (localTempId, tentatives, message) => localDb.marquerEchecTemporaire(localTempId, tentatives, message),
     refusDefinitif: (localTempId, motif) => localDb.markMessageRejected(localTempId, motif),
   },
   poster: async (conversationId, corps) =>
     (await api.post<{ id: string; createdAt?: string }>('/messaging/conversations/' + conversationId + '/messages', corps)).data,
   surAccuse: (localTempId, serverId, horodatage) => localDb.markMessageSent(localTempId, serverId, horodatage),
 });
-
-/** Utilisateur courant (traçabilité de l'opération). */
-const utilisateurCourant = (): string => useAuthStore.getState().user?.id ?? 'local-user';
 
 export function computeExponentialBackoffMs(retryCount: number): number {
   const exp = Math.min(retryCount, 5);
@@ -170,7 +166,6 @@ class OfflineSyncEngine {
     this.emitStatus();
     try {
       await this.processMediaUploadQueue();
-      await this.reprendreFileHistorique();
       await fileMessages.envoyer();
       // Écritures métier faites hors ligne (exploitations, parcelles, récoltes…).
       await rejouerEcritures();
@@ -229,30 +224,9 @@ class OfflineSyncEngine {
         // lisibles hors ligne sur l'appareil de l'expéditeur.
       } catch (err) {
         const nextRetry = item.retry_count + 1;
-        const backoff = computeExponentialBackoffMs(nextRetry);
-        await localDb.markOutboxRetry(item.local_temp_id, nextRetry, Date.now() + backoff, err instanceof Error ? err.message : 'Erreur média');
+        // Le message n'entre dans la file du moteur qu'une fois son média déposé.
+        await localDb.marquerEchecTemporaire(item.local_temp_id, nextRetry, err instanceof Error ? err.message : 'Erreur média');
       }
-    }
-  }
-
-  /**
-   * Reprise des messages mis en file par une version précédente de
-   * l'application (outbox_queue sans opération) : ils entrent dans le moteur
-   * partagé avec le MÊME identifiant (localTempId), donc sans risque de doublon
-   * côté serveur. Les messages dont le média n'est pas encore déposé attendent.
-   */
-  private async reprendreFileHistorique(): Promise<void> {
-    const anciens = await localDb.getReadyOutboxItems(Number.MAX_SAFE_INTEGER);
-    for (const item of anciens) {
-      const msg = await localDb.getMessageByTempId(item.local_temp_id);
-      if (!msg || (msg.local_media_uri && !msg.remote_media_url)) continue;
-      await fileMessages.enfiler({
-        localTempId: msg.local_temp_id,
-        conversationId: msg.room_id,
-        body: msg.content,
-        attachments: msg.remote_media_url ? [msg.remote_media_url] : [],
-        userId: msg.sender_id || utilisateurCourant(),
-      });
     }
   }
 
@@ -277,18 +251,23 @@ class OfflineSyncEngine {
     });
   }
 
+  /**
+   * Planifie la prochaine passe tant qu'il reste du travail : une opération
+   * du moteur partagé en échec ou en attente, ou un média à déposer. Le délai
+   * suit le nombre de tentatives de l'opération la plus éprouvée (backoff
+   * exponentiel plafonné à MAX_BACKOFF_MS).
+   */
   private scheduleNextRetryIfNeeded(): void {
-if (this.retryTimer) {
-clearTimeout(this.retryTimer);
-this.retryTimer = null;
-}
-void localDb.getReadyOutboxItems(Date.now() + MAX_BACKOFF_MS).then((items) => {
-if (items.length === 0 || !this.isOnline) return;
-const earliest = Math.min(...items.map((i) => i.next_retry_at));
-const delay = Math.max(1000, earliest - Date.now());
-this.retryTimer = setTimeout(() => { void this.triggerSync(); }, delay);
-});
-}
+    if (this.retryTimer) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+    void Promise.all([fileMessages.store.listPending(), localDb.getPendingMediaUploads()]).then(([ops, medias]) => {
+      if ((ops.length === 0 && medias.length === 0) || !this.isOnline) return;
+      const tentatives = Math.max(1, ...ops.map((op) => op.attempts ?? 0), ...medias.map((m) => m.retry_count));
+      this.retryTimer = setTimeout(() => { void this.triggerSync(); }, computeExponentialBackoffMs(tentatives));
+    }).catch(() => { /* planification au mieux : le réseau ou le premier plan relanceront */ });
+  }
 
   async syncNow(): Promise<void> {
     await this.triggerSync();

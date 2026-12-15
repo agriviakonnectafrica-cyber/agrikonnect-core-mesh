@@ -43,18 +43,9 @@ export const CREATE_TABLES_SQL: readonly string[] = [
   `CREATE INDEX IF NOT EXISTS idx_messages_room_created ON messages (room_id, created_at ASC);`,
   `CREATE INDEX IF NOT EXISTS idx_messages_sync_status ON messages (sync_status, created_at ASC);`,
 
-  `CREATE TABLE IF NOT EXISTS outbox_queue (
-    id TEXT PRIMARY KEY NOT NULL,
-    local_temp_id TEXT NOT NULL UNIQUE,
-    room_id TEXT NOT NULL,
-    action_type TEXT NOT NULL DEFAULT 'SEND_MESSAGE',
-    payload_json TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'PENDING',
-    retry_count INTEGER NOT NULL DEFAULT 0,
-    next_retry_at INTEGER NOT NULL DEFAULT 0,
-    created_at INTEGER NOT NULL
-  );`,
-  `CREATE INDEX IF NOT EXISTS idx_outbox_status_next ON outbox_queue (status, next_retry_at ASC, created_at ASC);`,
+  // L'ancienne file `outbox_queue` (héritée du dossier backend/app d'origine)
+  // n'est plus créée : la file des messages est la table `sync_operations` du
+  // moteur partagé @agrikonnect/offline-core (clé localTempId = clientOpId).
 
   `CREATE TABLE IF NOT EXISTS media_upload_queue (
     id TEXT PRIMARY KEY NOT NULL,

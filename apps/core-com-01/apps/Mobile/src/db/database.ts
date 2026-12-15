@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import type * as SQLiteTypes from 'expo-sqlite';
 import { CREATE_TABLES_SQL, DB_NAME } from './schema';
 import { newOpId, type Operation } from '@agrikonnect/offline-core';
-import type { LocalMessage, LocalRoom, MediaUploadQueueItem, MessageContentType, MessageSyncStatus, OutboxQueueItem, StatusOutboxItem } from './models';
+import type { LocalMessage, LocalRoom, MediaUploadQueueItem, MessageContentType, MessageSyncStatus, StatusOutboxItem } from './models';
 import { appliquerMessageServeur, cleLocaleExistante, type ExecuteurSql } from './deltaPlan';
 
 export function generateUuidV4(): string {
@@ -40,7 +40,6 @@ class LocalCommsDatabase {
 
   private memRooms = new Map<string, LocalRoom>();
   private memMessages = new Map<string, LocalMessage>();
-  private memOutbox = new Map<string, OutboxQueueItem>();
   private memMedia = new Map<string, MediaUploadQueueItem>();
   private memMeta = new Map<string, string>();
   private memDelivered = new Map<string, number>();
@@ -88,11 +87,10 @@ class LocalCommsDatabase {
     try {
       const raw = typeof globalThis.localStorage !== 'undefined' ? globalThis.localStorage.getItem('ak_offline_db_v1') : null;
       if (!raw) return;
-      const parsed = JSON.parse(raw) as { rooms?: LocalRoom[]; messages?: LocalMessage[]; outbox?: OutboxQueueItem[]; media?: MediaUploadQueueItem[]; meta?: Record<string, string>; operations?: Operation[] };
+      const parsed = JSON.parse(raw) as { rooms?: LocalRoom[]; messages?: LocalMessage[]; media?: MediaUploadQueueItem[]; meta?: Record<string, string>; operations?: Operation[] };
       parsed.operations?.forEach((op) => this.memOperations.set(op.opId, op));
       parsed.rooms?.forEach((r) => this.memRooms.set(r.id, r));
       parsed.messages?.forEach((m) => this.memMessages.set(m.local_temp_id, m));
-      parsed.outbox?.forEach((o) => this.memOutbox.set(o.local_temp_id, o));
       parsed.media?.forEach((mq) => this.memMedia.set(mq.local_temp_id, mq));
       if (parsed.meta) Object.entries(parsed.meta).forEach(([k, v]) => this.memMeta.set(k, v));
     } catch { /* noop */ }
@@ -104,7 +102,6 @@ class LocalCommsDatabase {
       globalThis.localStorage.setItem('ak_offline_db_v1', JSON.stringify({
         rooms: [...this.memRooms.values()],
         messages: [...this.memMessages.values()],
-        outbox: [...this.memOutbox.values()],
         media: [...this.memMedia.values()],
         meta: Object.fromEntries(this.memMeta.entries()),
         operations: [...this.memOperations.values()],
@@ -207,21 +204,12 @@ class LocalCommsDatabase {
       deleted_at: null,
     };
 
-    const outboxItem: OutboxQueueItem = {
-      id: generateUuidV4(),
-      local_temp_id: localTempId,
-      room_id: input.roomId,
-      action_type: 'SEND_MESSAGE',
-      payload_json: JSON.stringify({ roomId: input.roomId, content: input.content, type: input.type, localTempId }),
-      status: initialStatus,
-      retry_count: 0,
-      next_retry_at: now,
-      created_at: now,
-    };
+    // La file d'envoi est UNIQUEMENT celle du moteur partagé (table
+    // sync_operations) : l'appelant y place l'opération de clé localTempId.
+    // Aucune file parallèle (l'ancienne outbox_queue est retirée).
 
     if (!this.sqliteDb) {
       this.memMessages.set(localTempId, msg);
-      this.memOutbox.set(localTempId, outboxItem);
       if (hasMedia && input.localMediaUri && input.mediaMeta) {
         this.memMedia.set(localTempId, {
           id: generateUuidV4(),
@@ -253,12 +241,6 @@ class LocalCommsDatabase {
       [msg.id, msg.local_temp_id, msg.room_id, msg.sender_id, msg.sender_org_id, msg.type, msg.content, msg.local_media_uri, JSON.stringify(msg.attachments), JSON.stringify(msg.read_by), msg.sync_status, now, now],
     );
 
-    await this.sqliteDb.runAsync(
-      `INSERT INTO outbox_queue (id, local_temp_id, room_id, action_type, payload_json, status, retry_count, next_retry_at, created_at)
-       VALUES (?, ?, ?, 'SEND_MESSAGE', ?, ?, 0, ?, ?)`,
-      [outboxItem.id, outboxItem.local_temp_id, outboxItem.room_id, outboxItem.payload_json, outboxItem.status, now, now],
-    );
-
     if (hasMedia && input.localMediaUri && input.mediaMeta) {
       await this.sqliteDb.runAsync(
         `INSERT INTO media_upload_queue (id, local_temp_id, room_id, local_uri, filename, mime_type, kind, size_bytes, remote_url, status, retry_count, created_at)
@@ -287,24 +269,13 @@ class LocalCommsDatabase {
       this.memMedia.delete(localTempId);
       const m = this.memMessages.get(localTempId);
       if (m) this.memMessages.set(localTempId, { ...m, remote_media_url: remoteUrl, attachments: [remoteUrl], sync_status: 'PENDING', updated_at: now });
-      const o = this.memOutbox.get(localTempId);
-      if (o) this.memOutbox.set(localTempId, { ...o, status: 'PENDING', next_retry_at: now });
       this.persistWebStorage();
       this.notify();
       return;
     }
     await this.sqliteDb.runAsync('DELETE FROM media_upload_queue WHERE local_temp_id = ?', [localTempId]);
     await this.sqliteDb.runAsync("UPDATE messages SET remote_media_url = ?, attachments = ?, sync_status = 'PENDING', updated_at = ? WHERE local_temp_id = ?", [remoteUrl, JSON.stringify([remoteUrl]), now, localTempId]);
-    await this.sqliteDb.runAsync("UPDATE outbox_queue SET status = 'PENDING', next_retry_at = ? WHERE local_temp_id = ?", [now, localTempId]);
     this.notify();
-  }
-
-  async getReadyOutboxItems(now = Date.now()): Promise<OutboxQueueItem[]> {
-    await this.ensureInitialized();
-    if (!this.sqliteDb) {
-      return [...this.memOutbox.values()].filter((o) => (o.status === 'PENDING' || o.status === 'FAILED') && o.next_retry_at <= now).sort((a, b) => a.created_at - b.created_at);
-    }
-    return this.sqliteDb.getAllAsync<OutboxQueueItem>("SELECT * FROM outbox_queue WHERE status IN ('PENDING', 'FAILED') AND next_retry_at <= ? ORDER BY created_at ASC", [now]);
   }
 
   async getMessageByTempId(localTempId: string): Promise<LocalMessage | null> {
@@ -321,30 +292,30 @@ class LocalCommsDatabase {
   async markMessageSent(localTempId: string, serverId: string, serverTimestamp: number): Promise<void> {
     await this.ensureInitialized();
     if (!this.sqliteDb) {
-      this.memOutbox.delete(localTempId);
       const m = this.memMessages.get(localTempId);
       if (m) this.memMessages.set(localTempId, { ...m, server_id: serverId, sync_status: 'SENT', error_message: null, updated_at: serverTimestamp });
       this.persistWebStorage();
       this.notify();
       return;
     }
-    await this.sqliteDb.runAsync('DELETE FROM outbox_queue WHERE local_temp_id = ?', [localTempId]);
     await this.sqliteDb.runAsync("UPDATE messages SET server_id = ?, sync_status = 'SENT', error_message = NULL, updated_at = ? WHERE local_temp_id = ?", [serverId, serverTimestamp, localTempId]);
     this.notify();
   }
 
-  async markOutboxRetry(localTempId: string, retryCount: number, nextRetryAt: number, errorMessage: string): Promise<void> {
+  /**
+   * Échec temporaire (réseau coupé, serveur ou journal injoignable) : le
+   * message s'affiche « en échec » ; l'opération reste dans le moteur partagé,
+   * qui la renverra à la prochaine passe.
+   */
+  async marquerEchecTemporaire(localTempId: string, retryCount: number, errorMessage: string): Promise<void> {
     await this.ensureInitialized();
     if (!this.sqliteDb) {
-      const o = this.memOutbox.get(localTempId);
-      if (o) this.memOutbox.set(localTempId, { ...o, status: 'FAILED', retry_count: retryCount, next_retry_at: nextRetryAt });
       const m = this.memMessages.get(localTempId);
       if (m) this.memMessages.set(localTempId, { ...m, sync_status: 'FAILED', retry_count: retryCount, error_message: errorMessage });
       this.persistWebStorage();
       this.notify();
       return;
     }
-    await this.sqliteDb.runAsync("UPDATE outbox_queue SET status = 'FAILED', retry_count = ?, next_retry_at = ? WHERE local_temp_id = ?", [retryCount, nextRetryAt, localTempId]);
     await this.sqliteDb.runAsync("UPDATE messages SET sync_status = 'FAILED', retry_count = ?, error_message = ? WHERE local_temp_id = ?", [retryCount, errorMessage, localTempId]);
     this.notify();
   }
@@ -425,15 +396,12 @@ class LocalCommsDatabase {
     await this.ensureInitialized();
     const now = Date.now();
     if (!this.sqliteDb) {
-      const o = this.memOutbox.get(localTempId);
-      if (o) this.memOutbox.set(localTempId, { ...o, status: 'PENDING', next_retry_at: now });
       const m = this.memMessages.get(localTempId);
       if (m) this.memMessages.set(localTempId, { ...m, sync_status: m.local_media_uri && !m.remote_media_url ? 'UPLOADING' : 'PENDING', error_message: null });
       this.persistWebStorage();
       this.notify();
       return;
     }
-    await this.sqliteDb.runAsync("UPDATE outbox_queue SET status = 'PENDING', next_retry_at = ? WHERE local_temp_id = ?", [now, localTempId]);
     await this.sqliteDb.runAsync("UPDATE media_upload_queue SET status = 'PENDING' WHERE local_temp_id = ?", [localTempId]);
     await this.sqliteDb.runAsync(
       "UPDATE messages SET sync_status = CASE WHEN local_media_uri IS NOT NULL AND remote_media_url IS NULL THEN 'UPLOADING' ELSE 'PENDING' END, error_message = NULL WHERE local_temp_id = ?",
@@ -597,14 +565,12 @@ class LocalCommsDatabase {
   async markMessageRejected(localTempId: string, motif: string): Promise<void> {
     await this.ensureInitialized();
     if (!this.sqliteDb) {
-      this.memOutbox.delete(localTempId);
       const m = this.memMessages.get(localTempId);
       if (m) this.memMessages.set(localTempId, { ...m, sync_status: 'FAILED', error_message: motif });
       this.persistWebStorage();
       this.notify();
       return;
     }
-    await this.sqliteDb.runAsync('DELETE FROM outbox_queue WHERE local_temp_id = ?', [localTempId]);
     await this.sqliteDb.runAsync("UPDATE messages SET sync_status = 'FAILED', error_message = ? WHERE local_temp_id = ?", [motif, localTempId]);
     this.notify();
   }

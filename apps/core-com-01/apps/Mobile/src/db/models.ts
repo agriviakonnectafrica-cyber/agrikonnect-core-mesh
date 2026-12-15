@@ -1,6 +1,5 @@
 export type MessageSyncStatus = 'PENDING' | 'UPLOADING' | 'SENT' | 'FAILED';
 export type MessageContentType = 'TEXT' | 'AUDIO' | 'IMAGE' | 'DOCUMENT' | 'SYSTEM';
-export type OutboxActionType = 'SEND_MESSAGE' | 'MARK_READ' | 'CREATE_GROUP';
 
 export interface LocalRoom {
   id: string;
@@ -37,18 +36,6 @@ export interface LocalMessage {
   created_at: number;
   updated_at: number;
   deleted_at: number | null;
-}
-
-export interface OutboxQueueItem {
-  id: string;
-  local_temp_id: string;
-  room_id: string;
-  action_type: OutboxActionType;
-  payload_json: string;
-  status: MessageSyncStatus;
-  retry_count: number;
-  next_retry_at: number;
-  created_at: number;
 }
 
 export interface MediaUploadQueueItem {
