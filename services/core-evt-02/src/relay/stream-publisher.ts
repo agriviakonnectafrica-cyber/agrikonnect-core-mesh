@@ -45,6 +45,13 @@ export interface PublishResult {
   messageId: string;
   mode: 'INLINE' | 'REFERENCE';
   bytes: number;
+  /**
+   * Instant d'émission EXACT porté par l'enveloppe (`emittedAt`). Le worker le
+   * persiste tel quel dans `event_relay_job.delivered_at` : l'enveloppe publiée
+   * et la base portent ainsi le même instant (réserve emittedAt Lots 2-4 levée
+   * sans colonne dupliquée — 2026-12-15).
+   */
+  emittedAt: Date;
 }
 
 @Injectable()
@@ -113,13 +120,16 @@ export class StreamPublisher {
     if (bytes > objectLimit) throw new PayloadTooLargeError(bytes, objectLimit);
 
     const stream = this.streamFor(job.partition_key ?? job.event_id);
+    // Instant d'émission calculé UNE fois : publié dans l'enveloppe et renvoyé
+    // à l'appelant pour persistance (aucune seconde horloge).
+    const emittedAt = new Date();
     const fields: Record<string, string> = {
       eventId: job.event_id,
       eventType: job.event_type ?? job.event_code,
       eventVersion: '1',
       schemaVersion: job.schema_version,
       occurredAt: job.occurred_at.toISOString(),
-      emittedAt: new Date().toISOString(),
+      emittedAt: emittedAt.toISOString(),
       producerService: job.producer_service,
       correlationId: job.correlation_id,
       causationId: job.causation_id ?? '',
@@ -134,7 +144,7 @@ export class StreamPublisher {
     else fields.payloadReference = body;
 
     const messageId = await this.streams.xadd(stream, fields);
-    return { stream, messageId, mode, bytes };
+    return { stream, messageId, mode, bytes, emittedAt };
   }
 
   /**

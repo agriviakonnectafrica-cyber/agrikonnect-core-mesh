@@ -146,7 +146,8 @@ export class RelayWorker {
         errorCode: null,
         errorMessage: null,
         startedAt,
-        completedAt: new Date(),
+        // delivered_at = emittedAt de l'enveloppe publiée (même instant, prouvable).
+        completedAt: published.emittedAt,
         nextRetryAt: null,
         jobStatus: 'DELIVERED',
         jobAvailableAt: new Date()

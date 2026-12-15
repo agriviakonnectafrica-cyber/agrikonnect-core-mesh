@@ -533,13 +533,26 @@ describe('Audit HMAC vers CORE-OBS-01', () => {
 
 describe('Isolation SQL stricte et absence de secret', () => {
   it('n’accède à aucune table hors du schéma du service', () => {
-    const tables = sql(
+    // Topologie unifiée (2026-12-15) : AGRIKONNECT_DB_02 héberge aussi EVT-01,
+    // EVT-02, MDM-01 et MDM-02. L'isolation se prouve donc par les DROITS RÉELS
+    // du rôle runtime d'INT-01 (aucun accès hors de son schéma), et non par
+    // l'absence d'autres schémas dans la base — test plus strict qu'avant.
+    const accessibles = sql(
       DB_MAIN,
-      `select schemaname||'.'||tablename from pg_tables where schemaname not in ('pg_catalog','information_schema','${SCHEMA}')`
+      `select schemaname||'.'||tablename from pg_tables
+        where schemaname not in ('pg_catalog','information_schema','${SCHEMA}')
+          and has_table_privilege('core_int_01_runtime', format('%I.%I', schemaname, tablename),
+                                  'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')`
     );
-    for (const table of tables) {
-      expect(table.startsWith(`${SCHEMA}.`)).toBe(true);
-    }
+    expect(accessibles).toEqual([]);
+    // Et aucun droit d'usage sur un autre schéma applicatif.
+    const schemas = sql(
+      DB_MAIN,
+      `select nspname from pg_namespace
+        where nspname not in ('pg_catalog','information_schema','public','${SCHEMA}') and nspname not like 'pg_%'
+          and has_schema_privilege('core_int_01_runtime', nspname, 'USAGE')`
+    );
+    expect(schemas).toEqual([]);
   });
 
   it('ne possède aucune table métier (INT-01 ne détient pas les données métier)', () => {

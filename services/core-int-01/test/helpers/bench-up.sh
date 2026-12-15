@@ -236,6 +236,14 @@ for cid, secret in [('core-int-01-service','int01-bench-client-secret'),('core-i
 for nom in ['core_int_01.read','core_int_01.write','core_int_01.operate']:
     req('PUT',f"/admin/realms/agrikonnect-test/clients/{clients['core-int-01-service']}/default-client-scopes/{existants[nom]['id']}",token=tok)
 req('PUT',f"/admin/realms/agrikonnect-test/clients/{clients['core-int-01-audit']}/default-client-scopes/{existants['core_obs_01.ingest']['id']}",token=tok)
+# Zéro confiance (2026-12-15) : chaque jeton porte l'audience de SON destinataire.
+# Auparavant les deux clients n'avaient que l'audience générique `account`, que
+# l'OBS commune (audience core-obs-01, comme pour les 7 autres services) refuse.
+for cid, aud in [('core-int-01-service','core-int-01'),('core-int-01-audit','core-obs-01')]:
+    s,_=req('POST',f"/admin/realms/agrikonnect-test/clients/{clients[cid]}/protocol-mappers/models",
+            {'name':f'audience-{aud}','protocol':'openid-connect','protocolMapper':'oidc-audience-mapper',
+             'config':{'included.custom.audience':aud,'id.token.claim':'false','access.token.claim':'true'}},tok)
+    print('[bench] audience',cid,'->',aud,s)
 json.dump({'core-int-01-service':'int01-bench-client-secret','core-int-01-audit':'int01-bench-audit-secret'},
           open('/tmp/agrikonnect-core-mesh-test/secrets/int01-m2m-client.json','w'))
 print('[bench] Keycloak prêt')
@@ -254,7 +262,7 @@ commun = {
 }
 oidc = {"issuer":"http://127.0.0.1:18080/realms/agrikonnect-test",
         "jwksUri":"http://127.0.0.1:18080/realms/agrikonnect-test/protocol/openid-connect/certs",
-        "audience":"account","allowedClientIds":["core-int-01-service"],
+        "audience":"core-int-01","allowedClientIds":["core-int-01-service"],
         "allowedAlgorithms":["RS256"],"allowedTokenTypes":["Bearer"],
         "clockToleranceSeconds":30,"jwksCacheMaxAgeMs":300000}
 int01 = {**commun, "serviceName":"core-int-01","httpPort":13030,
@@ -273,7 +281,8 @@ obs = {**commun, "serviceName":"core-obs-01","httpPort":13001,
   "database":{"host":"127.0.0.1","port":55433,"database":"AGRIKONNECT_DB_01","schema":"core_audit_event",
               "user":"core_obs_01_runtime","password":"obs-runtime-test","poolMin":1,"poolMax":5,
               "connectionTimeoutMs":5000,"statementTimeoutMs":15000,"applicationName":"core-obs-01"},
-  "oidc":{**oidc,"allowedClientIds":["core-int-01-audit"]},
+  # OBS isolée (banc INT-01 seul) : audience de l OBS, client d audit INT-01 uniquement.
+  "oidc":{**oidc,"audience":"core-obs-01","allowedClientIds":["core-int-01-audit"]},
   "audit":{"transitKeyName":"obs01-audit-integrity","keyReference":"transit/keys/obs01-audit-integrity",
            "checkerReference":"transit/keys/obs01-audit-integrity","proofDirectory":f"{TR}/evidence/audit-obs",
            "anchorCopyDirectories":[],"batchPeriodParameter":"core.audit.batch_period"}}

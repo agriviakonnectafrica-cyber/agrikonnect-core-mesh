@@ -4,7 +4,6 @@ import { RUNTIME_SETTINGS, VAULT_CLIENT } from '../config/config.module';
 import { RuntimeSettings } from '../config/config.service';
 import { VaultClient } from '../config/vault.client';
 import { DatabaseService } from '../database/database.module';
-import { OutboxRow } from '../outbox/idempotency';
 import { jcsBytes } from '../time/jcs';
 import { sha256Hex, uuidV7 } from '../time/uuid';
 
@@ -102,54 +101,12 @@ export class RedisStreams implements OnModuleDestroy {
   }
 }
 
-@Injectable()
-export class OutboxRelay {
-  constructor(
-    @Inject(DatabaseService) private readonly database: DatabaseService,
-    private readonly streams: RedisStreams,
-    @Inject(RUNTIME_SETTINGS) private readonly settings: RuntimeSettings
-  ) {}
-
-  async publishBatch(limit = 100): Promise<{ published: number; stream: string }> {
-    if (!Number.isInteger(limit) || limit < 1 || limit > 1000) throw new Error('Taille de relais invalide.');
-    const stream = this.settings.redis.stream;
-    return this.database.transaction(async (client) => {
-      const rows = await this.database.transactionQuery<OutboxRow>(client,
-        `SELECT id,event_type,event_version,aggregate_type,aggregate_id,payload,payload_reference,correlation_id,
-                causation_id,idempotency_key,publication_status,attempt_count,occurred_at,available_at,published_at,
-                created_at,schema_version,partition_key,data_classification,producer_instance,traceparent
-         FROM ${this.database.schema}.technical_outbox_event
-         WHERE publication_status IN ('PENDING','RETRY_SCHEDULED') AND available_at <= now()
-         ORDER BY occurred_at, id
-         FOR UPDATE SKIP LOCKED
-         LIMIT $1`, [limit]);
-      for (const row of rows.rows) {
-        await this.streams.xadd(stream, {
-          eventId: row.id,
-          eventType: row.event_type,
-          eventVersion: String(row.event_version),
-          aggregateType: row.aggregate_type,
-          aggregateId: row.aggregate_id,
-          correlationId: row.correlation_id,
-          causationId: row.causation_id ?? '',
-          idempotencyKey: row.idempotency_key,
-          schemaVersion: row.schema_version ?? '1.0.0',
-          partitionKey: row.partition_key ?? row.aggregate_id,
-          dataClassification: row.data_classification ?? 'INTERNE',
-          producerInstance: row.producer_instance ?? '',
-          traceparent: row.traceparent ?? '',
-          payloadReference: row.payload_reference ?? '',
-          payload: row.payload === null ? '' : JSON.stringify(row.payload)
-        });
-        await this.database.transactionQuery(client,
-          `UPDATE ${this.database.schema}.technical_outbox_event
-           SET publication_status='PUBLISHED',published_at=now(),attempt_count=attempt_count+1
-           WHERE id=$1`, [row.id]);
-      }
-      return { published: rows.rows.length, stream };
-    });
-  }
-}
+/*
+ * Unification CORE-MESH (2026-12-15) — doublon supprimé : un `OutboxRelay`
+ * vivait ici, injecté par aucun service, et publiait une enveloppe SANS
+ * `occurredAt` ni `emittedAt` (champs obligatoires du contrat). Le relais
+ * canonique UNIQUE est CORE-EVT-02 (services/core-evt-02/src/relay/).
+ */
 
 @Injectable()
 export class InboxDeduplicator {
@@ -191,16 +148,11 @@ export class InboxDeduplicator {
       useFactory: (settings: RuntimeSettings, vault: VaultClient) => new RedisStreams(settings, vault)
     },
     {
-      provide: OutboxRelay,
-      inject: [DatabaseService, RedisStreams, RUNTIME_SETTINGS],
-      useFactory: (database: DatabaseService, streams: RedisStreams, settings: RuntimeSettings) => new OutboxRelay(database, streams, settings)
-    },
-    {
       provide: InboxDeduplicator,
       inject: [DatabaseService],
       useFactory: (database: DatabaseService) => new InboxDeduplicator(database)
     }
   ],
-  exports: [RedisStreams, OutboxRelay, InboxDeduplicator]
+  exports: [RedisStreams, InboxDeduplicator]
 })
 export class CoreRedisModule {}

@@ -15,6 +15,7 @@
  * Si l'infrastructure n'est pas démarrée, les suites sont explicitement
  * marquées SKIPPED — jamais silencieusement vertes.
  */
+import { readFileSync } from 'fs';
 import {
   CONFIG_ID,
   DB_MAIN,
@@ -31,6 +32,13 @@ import {
 } from '../helpers/integration-env';
 
 const RUN = Date.now().toString(36).toUpperCase();
+
+/** Référence de clé d'intégrité déclarée par l'instance CORE-OBS-01 du banc (`<env>` résolu). */
+function obsKeyReference(): string {
+  const fichier = process.env.CORE_OBS_RUNTIME_FILE ?? '/tmp/agrikonnect-core-mesh-test/runtime-settings.json';
+  const reglages = JSON.parse(readFileSync(fichier, 'utf8')) as { environment: string; audit: { keyReference: string } };
+  return reglages.audit.keyReference.replace('<env>', reglages.environment);
+}
 
 /** Détection de disponibilité : le service doit répondre et la base être lisible. */
 async function infraReady(): Promise<boolean> {
@@ -424,7 +432,10 @@ describe('Intégration — audit signé HMAC dans CORE-OBS-01', () => {
     expect(record[0]).toBe('CORE-PAY-01.payment_connector.operation');
     expect(record[1]).toBe('SUCCESS');
     expect(record[2]).toBe('HMAC-SHA256');
-    expect(record[3]).toBe('vault:transit:obs01-audit-integrity:test');
+    // La référence de clé est celle que CORE-OBS-01 déclare dans SON runtime
+    // (banc commun : runtime-settings.json). L'ancienne valeur codée en dur
+    // reflétait le banc du Lot 6, perdu (R6) — l'assertion reste stricte.
+    expect(record[3]).toBe(obsKeyReference());
     expect(record[5]).toBe('t'); // signature présente
   });
 
