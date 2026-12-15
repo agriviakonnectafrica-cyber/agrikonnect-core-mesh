@@ -9,6 +9,9 @@ import { prisma } from '../../config/prisma.js';
 import { supabaseAdmin } from '../../config/supabase.js';
 import { env } from '../../config/env.js';
 import { ApiError } from '../../shared/errors/ApiError.js';
+import {
+  portSynchro, estUuid, locataireDeSynchro, empreinteMessage, appareilDeLaRequete, raisonDeRefus,
+} from '../../ports/offlineSyncPort.js';
 import { isClientId, resolveId } from '../../shared/ids.js';
 import { estCleDeLOrganisation, estCleStockageConforme, nouvelleCleStockage, prefixeStockage } from '../../shared/storageKeys.js';
 import { logger } from '../../shared/http/logger.js';
@@ -854,9 +857,69 @@ export const postMessage = async (conversationId, { body, attachments, localTemp
     throw ApiError.notFound('Conversation introuvable');
   }
 
-  const deja = await rejouerSiDejaRecu(localTempId, conversationId, req);
-  if (deja) return deja;
+  /*
+   * COMP-05 — journal du mécanisme hors-ligne (OfflineSyncPort). Une seule clé
+   * pour toute la file : `localTempId` = `clientOpId` = identifiant du message.
+   * Le journal n'est tenu que pour un identifiant UUID (format du moteur
+   * offline-core) et un espace vérifié de forme UUID ; sinon l'idempotence
+   * métier ci-dessous suffit.
+   */
+  const synchro = await ouvrirJournalSynchro({ conversationId, body, attachments, localTempId }, monEspace, req);
 
+  const deja = await rejouerSiDejaRecu(localTempId, conversationId, req);
+  if (deja) {
+    await synchro.clore('APPLIED');
+    return deja;
+  }
+
+  try {
+    return await publierNouveauMessage({ conversation, conversationId, body, attachments, localTempId, monEspace, synchro }, req);
+  } catch (erreur) {
+    const raison = raisonDeRefus(erreur);
+    if (raison) await synchro.clore('REJECTED', raison);
+    throw erreur;
+  }
+};
+
+/**
+ * Ouvre l'entrée du journal hors-ligne d'un envoi. Rend un objet `clore`
+ * toujours appelable (sans effet si l'envoi n'est pas journalisé).
+ * Décisions du mécanisme : NEW/RETRY → appliquer ; DUPLICATE → rejouer
+ * l'issue d'origine ; REJECTED → identifiant réutilisé, conflit neutre.
+ */
+const ouvrirJournalSynchro = async ({ conversationId, body, attachments, localTempId }, monEspace, req) => {
+  const inerte = { journalise: false, clore: async () => null };
+  const port = portSynchro();
+  const locataire = locataireDeSynchro(monEspace);
+  if (!port.actif || !estUuid(localTempId) || !locataire) return inerte;
+
+  const reponse = await port.enregistrer({
+    clientOpId: localTempId,
+    organizationId: locataire,
+    userId: req.user.id,
+    deviceId: appareilDeLaRequete(req),
+    entityId: localTempId,
+    payloadSha256: empreinteMessage({ conversationId, body, attachments }),
+    correlationId: req.id ?? null,
+  });
+  if (reponse.decision === 'REJECTED') {
+    // Même message que le conflit d'identifiant métier : rien n'est révélé.
+    throw ApiError.conflict('Identifiant de message déjà utilisé');
+  }
+  if (reponse.decision === 'DUPLICATE' && reponse.status === 'REJECTED') {
+    // Rejeu d'un envoi déjà refusé définitivement : même refus, sans réappliquer.
+    throw ApiError.conflict('Envoi déjà refusé', [{ field: 'localTempId', code: reponse.reason ?? 'rejected' }]);
+  }
+  return {
+    journalise: true,
+    clore: (statut, raison = null) => port.clore({
+      clientOpId: localTempId, organizationId: locataire, statut, raison, versionServeur: statut === 'APPLIED' ? 1 : null,
+    }),
+  };
+};
+
+/** Corps de l'envoi d'un NOUVEAU message (garde, écriture, Outbox, notifications). */
+const publierNouveauMessage = async ({ conversation, conversationId, body, attachments, localTempId, monEspace, synchro }, req) => {
   if (conversation.status !== 'OPEN') throw ApiError.conflict(`Conversation ${conversation.status.toLowerCase()}`);
 
   /*
@@ -914,10 +977,15 @@ export const postMessage = async (conversationId, { body, attachments, localTemp
     // Deux envois simultanés du même `localTempId` : le second rejoue le premier.
     if (localTempId && erreur instanceof Prisma.PrismaClientKnownRequestError && erreur.code === 'P2002') {
       const gagnant = await rejouerSiDejaRecu(localTempId, conversationId, req);
-      if (gagnant) return gagnant;
+      if (gagnant) {
+        await synchro.clore('APPLIED');
+        return gagnant;
+      }
     }
     throw erreur;
   }
+  // Le message est enregistré : le reçu du mécanisme est clos APPLIED.
+  await synchro.clore('APPLIED');
 
   const [signe] = await signerPiecesJointes([message], conversation.participantOrgIds);
 

@@ -104,6 +104,13 @@ const schema = z.object({
    * `log` (journal seulement) ou `none`.
    */
   EVENT_PUBLISHER: z.enum(['outbox', 'http', 'log', 'none']).default('outbox'),
+  /**
+   * OfflineSyncPort (src/ports/offlineSyncPort.js) — journal du mécanisme
+   * hors-ligne COMP-05 : `none` (défaut, idempotence métier seule) ou
+   * `core_offline_sync` (schéma de AGRIKONNECT_DB_02, rôle runtime EXECUTE seul).
+   */
+  OFFLINE_SYNC_PROVIDER: z.enum(['none', 'core_offline_sync']).default('none'),
+  OFFLINE_SYNC_DATABASE_URL: z.preprocess(emptyToUndefined, z.string().url('OFFLINE_SYNC_DATABASE_URL doit être une URL').optional()),
   CORE_EVT_RELAY_URL: z.preprocess(emptyToUndefined, z.string().url('CORE_EVT_RELAY_URL doit être une URL').optional()),
   CORE_EVT_RELAY_TOKEN: z.preprocess(emptyToUndefined, z.string().min(32, 'CORE_EVT_RELAY_TOKEN : 32 caractères minimum').optional()),
   /** Jetons des services consommateurs (V1→V10) : `nom:jeton` séparés par des virgules (≥ 32 car.). */
@@ -383,6 +390,9 @@ if (fournisseurIdentite === 'core_mesh' && !raw.CORE_MESH_GATEWAY_URL) {
 }
 if (raw.EVENT_PUBLISHER === 'http' && !(raw.CORE_EVT_RELAY_URL && raw.CORE_EVT_RELAY_TOKEN)) {
   erreursIdentite.push('EVENT_PUBLISHER=http exige CORE_EVT_RELAY_URL et CORE_EVT_RELAY_TOKEN.');
+}
+if (raw.OFFLINE_SYNC_PROVIDER === 'core_offline_sync' && !raw.OFFLINE_SYNC_DATABASE_URL) {
+  erreursIdentite.push('OFFLINE_SYNC_PROVIDER=core_offline_sync exige OFFLINE_SYNC_DATABASE_URL.');
 }
 if (erreursIdentite.length > 0) {
   console.error('\n❌ Configuration d\'identité / d\'événements invalide :\n');
