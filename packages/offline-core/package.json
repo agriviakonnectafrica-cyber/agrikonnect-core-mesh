@@ -10,9 +10,12 @@
   },
   "scripts": {
     "build": "node -e \"console.log('offline-core: JS, pas de compilation requise')\"",
-    "test": "node --test --test-concurrency=1 test/",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
     "lint": "node --check src/index.js && node --check src/contracts.js && node --check src/operation.js && node --check src/sync-engine.js && node --check src/merge.js && node --check src/retry.js && node --check src/sync-state.js",
-    "test:unit": "node --test --test-concurrency=1 test/",
-    "test:integration": "node -e \"console.log('offline-core: aucun test d intégration propre (preuves serveur dans core_offline_sync)')\""
+    "test:unit": "node --test --test-concurrency=1 \"test/*.test.js\"",
+    "test:integration": "node --test --test-concurrency=1 \"test-integration/*.test.js\""
+  },
+  "devDependencies": {
+    "pg": "^8.13.1"
   }
 }
