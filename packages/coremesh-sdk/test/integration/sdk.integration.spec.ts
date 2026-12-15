@@ -60,7 +60,7 @@ function sdk(options: Partial<OptionsClient> = {}): CoreMeshClient {
 function operation(reference: string) {
   return {
     providerId: PROVIDER_ID, connectorConfigurationId: CONFIG_ID, operationReference: reference,
-    operationType: 'PAYMENT_COLLECTION', amount: '25.5000', currency: 'TND',
+    operationType: 'PAYMENT_COLLECTION', amount: '25.5000', currency: 'USD',
     requestingService: 'CORE-PAY-01', correlationId: crypto.randomUUID()
   };
 }

@@ -45,7 +45,7 @@ function inserer(statut: string, prefixe = ''): string {
        (id, provider_id, connector_configuration_id, operation_reference, operation_type, operation_status,
         amount, currency, idempotency_key, requesting_service, correlation_id, configuration_snapshot, requested_at)
      values ('${id}', '${PROVIDER_ID}', '${CONFIG_ID}', 'DDL-${RUN}-${id}', 'PAYMENT_COLLECTION', '${statut}',
-        10.5, 'TND', 'DDL-${id}', 'CORE-PAY-01', '${uuidV7()}', '{}'::jsonb, now())`
+        10.5, 'USD', 'DDL-${id}', 'CORE-PAY-01', '${uuidV7()}', '{}'::jsonb, now())`
   );
   return id;
 }

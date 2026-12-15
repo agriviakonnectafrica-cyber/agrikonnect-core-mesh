@@ -249,7 +249,7 @@ export class PaymentOperationService {
     return { operation: transition.row, replayed: false, providerOutcome: response.outcome };
   }
 
-  /** Rapprochement manuel : UNKNOWN/SUCCEEDED/FAILED → RECONCILED. */
+  /** Rapprochement manuel : UNKNOWN/SUCCEEDED/FAILED → RECONCILED ; REQUESTED + STILL_UNKNOWN → UNKNOWN (R3). */
   async reconcile(
     operationId: string,
     input: { outcome: 'MATCHED' | 'NOT_FOUND' | 'STILL_UNKNOWN'; externalOperationReference: string | null; evidenceReference: string | null; note: string | null },
@@ -265,6 +265,64 @@ export class PaymentOperationService {
      */
     if (existing.operation_status === 'RECONCILED') {
       throw d08Error(409, 'CONFLICT', 'Opération déjà réconciliée : transition terminale interdite.');
+    }
+    if (input.outcome === 'STILL_UNKNOWN' && existing.operation_status === 'REQUESTED') {
+      /**
+       * Réserve R3 (procédure d'exploitation, décision fondateur 2026-12-15) :
+       * une opération restée REQUESTED (processus interrompu entre l'insertion
+       * et l'appel fournisseur) n'avait AUCUNE sortie par l'API. Le constat
+       * « toujours inconnue » la fait passer en UNKNOWN — arête légale du
+       * catalogue (payment.operation.unknown.v1) — ; le rapprochement normal
+       * (MATCHED / NOT_FOUND) la mène ensuite à RECONCILED. Jamais de SQL direct.
+       */
+      await this.interactions.record({
+        providerOperationId: operationId,
+        interactionType: 'RECONCILIATION',
+        requestReference: { outcome: input.outcome },
+        responseReference: { outcome: input.outcome, note: input.note },
+        responseCode: null,
+        interactionStatus: 'COMPLETED',
+        errorCode: null,
+        startedAt: formatUtcMicros(nowUtcMicros()),
+        completedAt: formatUtcMicros(nowUtcMicros())
+      });
+      const versInconnue = await this.operations.transition({
+        operationId,
+        target: 'UNKNOWN',
+        externalReference: input.externalOperationReference,
+        completedAt: false
+      });
+      const evenement = catalogEventForStatus('UNKNOWN');
+      if (versInconnue.applied && evenement !== null) {
+        const occurredAt = formatUtcMicros(nowUtcMicros());
+        await this.database.transaction(async (client) => {
+          await this.outbox.append(client, {
+            eventType: evenement,
+            eventVersion: 1,
+            aggregateType: 'PAYMENT_OPERATION',
+            aggregateId: operationId,
+            payload: {
+              operationId,
+              operationReference: existing.operation_reference,
+              providerId: existing.provider_id,
+              operationType: existing.operation_type,
+              operationStatus: 'UNKNOWN',
+              amount: existing.amount,
+              currency: existing.currency
+            },
+            correlationId: existing.correlation_id,
+            causationId: operationId,
+            idempotencyKey: `${evenement}:${operationId}`,
+            occurredAt,
+            schemaVersion: '1.0.0',
+            partitionKey: existing.provider_id,
+            dataClassification: 'CONFIDENTIEL',
+            producerInstance: 'core-pay-01',
+            traceparent
+          });
+        });
+      }
+      return versInconnue.row;
     }
     if (input.outcome === 'STILL_UNKNOWN') {
       // Rien à transitionner : on journalise l'interaction de rapprochement.

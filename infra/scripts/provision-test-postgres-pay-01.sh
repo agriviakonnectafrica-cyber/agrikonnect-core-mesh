@@ -116,7 +116,7 @@ done
 SET ROLE core_pay_01_owner;
 INSERT INTO ${SCHEMA_NAME}.payment_provider
   (id, provider_code, provider_name, provider_type, country_code, status, created_at, updated_at)
-VALUES ('01a26201-cacf-7536-8fb4-ab8bb882716a', 'TESTPSP', 'Fournisseur de test contrôlé', 'MOBILE_MONEY', 'TN', 'ACTIVE', now(), now())
+VALUES ('01a26201-cacf-7536-8fb4-ab8bb882716a', 'TESTPSP', 'Fournisseur de test contrôlé', 'MOBILE_MONEY', 'CD', 'ACTIVE', now(), now())
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO ${SCHEMA_NAME}.payment_connector_configuration
   (id, provider_id, configuration_code, configuration_version, environment, endpoint_reference,

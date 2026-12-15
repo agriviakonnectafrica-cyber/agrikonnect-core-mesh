@@ -109,9 +109,10 @@ describe('Intégration — configuration réelle', () => {
     expect(reference).toContain('#');
   });
 
-  maybe('le DDL figé est appliqué (8 tables du schéma pay-01)', () => {
-    const tables = Number(sqlValue(DB_MAIN, `select count(*) from information_schema.tables where table_schema='core_payment_connector'`) ?? '0');
-    expect(tables).toBe(8);
+  maybe('le DDL est appliqué : 8 tables figées + 2 catalogues additifs V006 (R4/R5)', () => {
+    const tables = sql(DB_MAIN, `select table_name from information_schema.tables where table_schema='core_payment_connector' order by table_name`);
+    expect(tables).toHaveLength(10);
+    expect(tables).toEqual(expect.arrayContaining(['payment_currency_reference', 'payment_operation_type_reference']));
   });
 
   maybe('les 8 tables du lot 6 sont présentes', () => {

@@ -141,7 +141,7 @@ export function operationPayload(operationReference: string, overrides: Record<s
     operationReference,
     operationType: 'PAYMENT_COLLECTION',
     amount: '150.7500',
-    currency: 'TND',
+    currency: 'USD', // catalogue R4 (décision fondateur) : CDF ou USD
     requestingService: 'CORE-PAY-01',
     correlationId: uuidV7(),
     ...overrides
