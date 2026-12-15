@@ -14,8 +14,8 @@ const fichierSpec = path.join(racine, 'src', 'docs', 'openapi.json');
 
 /** Montages de `src/routes/index.js` : préfixe → fichier de routes (et variable du routeur). */
 const MONTAGES = [
-  ['/me/push-devices', 'src/modules/push/push.routes.js', 'router', 'V1 — Push'],
-  ['/me', 'src/modules/session/session.routes.js', 'router', 'Identité'],
+  ['/comm/me/push-devices', 'src/modules/push/push.routes.js', 'router', 'V1 — Push'],
+  ['/comm/me', 'src/modules/session/session.routes.js', 'router', 'Identité'],
   ['/notifications', 'src/modules/notifications/notifications.routes.js', 'router', 'Notifications'],
   ['/messaging', 'src/modules/messaging/messaging.routes.js', 'router', 'Messagerie'],
   ['/calls', 'src/modules/calls/calls.routes.js', 'router', 'Appels audio'],

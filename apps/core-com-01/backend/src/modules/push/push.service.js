@@ -1,5 +1,5 @@
 /**
- * Registre des appareils push de l'utilisateur connecté (`/me/push-devices`).
+ * Registre des appareils push de l'utilisateur connecté (`/comm/me/push-devices`).
  *
  *  - un jeton est unique par fournisseur. Audit F-10 (Lot C, Phase 2 V1) : un
  *    jeton ACTIF d'un autre compte ne change de propriétaire que depuis la MÊME

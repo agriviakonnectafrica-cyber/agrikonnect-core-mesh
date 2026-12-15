@@ -5,7 +5,7 @@
  * (vu à / accusés de lecture / audience par défaut des statuts), heures de
  * silence personnelles. Le profil agrège en lecture seule l'état des canaux
  * déjà gérés ailleurs : consentement SMS (`/sms/consent`) et appareils Push
- * (`/me/push-devices`) ; il ne les duplique pas.
+ * (`/comm/me/push-devices`) ; il ne les duplique pas.
  *
  * Aucune donnée V1 n'est modifiée : nom, prénom, téléphone et e-mail du
  * compte restent la propriété de V1 (charte § 2.1).
@@ -101,7 +101,7 @@ export const lireProfil = async (req) => {
     push: {
       devices: appareils ?? [],
       available: appareils !== null,
-      manageAt: '/api/v1/me/push-devices',
+      manageAt: '/api/v1/comm/me/push-devices',
     },
     updatedAt: ligne?.updatedAt ?? null,
   };

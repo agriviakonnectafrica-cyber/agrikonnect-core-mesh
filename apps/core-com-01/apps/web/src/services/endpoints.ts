@@ -44,7 +44,7 @@ export interface ContactUser {
 
 export const sessionApi = {
   /** GET /me → identité V1 résolue par le serveur + permissions de communication. */
-  me: () => api.get<SessionContext>('/me'),
+  me: () => api.get<SessionContext>('/comm/me'),
 };
 
 // ─── Messagerie ───────────────────────────────────────────────
@@ -194,8 +194,8 @@ export interface AppareilPush {
 
 export const pushDevicesApi = {
   /** GET /me/push-devices — appareils actifs de l'utilisateur courant uniquement. */
-  list: () => api.get<AppareilPush[]>('/me/push-devices'),
-  remove: (id: string) => api.delete<unknown>(`/me/push-devices/${id}`),
+  list: () => api.get<AppareilPush[]>('/comm/me/push-devices'),
+  remove: (id: string) => api.delete<unknown>(`/comm/me/push-devices/${id}`),
 };
 
 // ─── Statuts éphémères 24 h (`/statuses`) ───────────

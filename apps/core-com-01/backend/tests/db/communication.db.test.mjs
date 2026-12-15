@@ -158,7 +158,7 @@ let conversationId;
 
 test('DB : /health 200 et /me 200 en accès ouvert local (identité lue dans l’annuaire de communication)', async () => {
   assert.equal((await appeler('GET', '/health')).statut, 200);
-  const moi = await appeler('GET', '/me');
+  const moi = await appeler('GET', '/comm/me');
   assert.equal(moi.statut, 200, JSON.stringify(moi.corps));
   assert.equal(moi.corps.data.user.id, A);
   assert.equal(moi.corps.data.devOpenAccess, true);
@@ -246,15 +246,15 @@ test('DB : appel refusé ⇒ DECLINED ; sonnerie expirée ⇒ MISSED', async () 
 
 test('DB : /me/push-devices — enregistrer, lister, retirer (ses appareils seulement)', async () => {
   const jeton = `fcm-test-${crypto.randomBytes(24).toString('hex')}`;
-  const ajout = await appeler('POST', '/me/push-devices', { corps: { provider: 'FCM', token: jeton, installationId: `inst-${SUFFIXE}`, appVersion: '1.0.0' } });
+  const ajout = await appeler('POST', '/comm/me/push-devices', { corps: { provider: 'FCM', token: jeton, installationId: `inst-${SUFFIXE}`, appVersion: '1.0.0' } });
   assert.equal(ajout.statut, 201, JSON.stringify(ajout.corps));
-  const liste = await appeler('GET', '/me/push-devices');
+  const liste = await appeler('GET', '/comm/me/push-devices');
   assert.equal(liste.corps.data.length, 1);
   assert.equal(liste.corps.data[0].tokenSuffix, jeton.slice(-6), 'jeton jamais exposé en entier');
-  assert.equal((await appeler('GET', '/me/push-devices', { en: B })).corps.data.length, 0, 'B ne voit pas les appareils de A');
-  const retrait = await appeler('DELETE', `/me/push-devices/${liste.corps.data[0].id}`);
+  assert.equal((await appeler('GET', '/comm/me/push-devices', { en: B })).corps.data.length, 0, 'B ne voit pas les appareils de A');
+  const retrait = await appeler('DELETE', `/comm/me/push-devices/${liste.corps.data[0].id}`);
   assert.equal(retrait.statut, 200);
-  assert.equal((await appeler('GET', '/me/push-devices')).corps.data.length, 0);
+  assert.equal((await appeler('GET', '/comm/me/push-devices')).corps.data.length, 0);
 });
 
 test('DB : consentement SMS opt-in (donner, lire, retirer) et heures silencieuses exposées', async () => {
@@ -425,7 +425,7 @@ test('DB : /comm-profile — défauts, mise à jour, Push/SMS opt-in agrégés, 
   // SMS opt-in + Push agrégés (sources : /sms/consent, /me/push-devices).
   assert.equal((await appeler('POST', '/sms/consent', { corps: { noticeVersion: 'test' } })).statut, 201);
   const jeton = `fcm-test-${crypto.randomBytes(24).toString('hex')}`;
-  assert.equal((await appeler('POST', '/me/push-devices', { corps: { provider: 'FCM', token: jeton, installationId: `inst2-${SUFFIXE}` } })).statut, 201);
+  assert.equal((await appeler('POST', '/comm/me/push-devices', { corps: { provider: 'FCM', token: jeton, installationId: `inst2-${SUFFIXE}` } })).statut, 201);
   const agrege = await appeler('GET', '/comm-profile');
   assert.equal(agrege.corps.data.sms.optedIn, true);
   assert.equal(agrege.corps.data.push.devices.length, 1);
@@ -513,7 +513,7 @@ test('DB : POST /integration/directory (portée V1 `directory`) puis contexte de
   assert.deepEqual(enBase.memberships.map((m) => [m.organizationId, m.status]), [[ORG_B, 'ACTIVE']]);
   assert.equal((await prisma.commDirectoryOrganization.findUnique({ where: { id: ORG_B } })).name, `Ferme B ${SUFFIXE}`, 'organisation non renommée par une fiche de personne');
 
-  const moi = await appeler('GET', '/me', { en: D });
+  const moi = await appeler('GET', '/comm/me', { en: D });
   assert.equal(moi.statut, 200, JSON.stringify(moi.corps));
   assert.equal(moi.corps.data.activeOrganizationId, ORG_B);
 });

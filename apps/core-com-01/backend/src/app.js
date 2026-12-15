@@ -31,7 +31,7 @@ const specV1 = JSON.parse(
  * chemins de ces préfixes sont publiés, pour ne jamais annoncer une route
  * d'un module retiré.
  */
-export const PREFIXES_MONTES = Object.freeze(['/health', '/me', '/notifications', '/messaging', '/calls', '/sms', '/webhooks/twilio', '/webhooks/livekit', '/integration', '/statuses', '/comm-profile']);
+export const PREFIXES_MONTES = Object.freeze(['/health', '/comm/me', '/notifications', '/messaging', '/calls', '/sms', '/webhooks/twilio', '/webhooks/livekit', '/integration', '/statuses', '/comm-profile']);
 
 export const filtrerSpecification = (spec, prefixeApi = '/api/v1') => ({
   ...spec,

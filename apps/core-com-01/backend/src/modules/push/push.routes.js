@@ -1,5 +1,5 @@
 /**
- * `/api/v1/me/push-devices` — appareils push de l'utilisateur connecté.
+ * `/api/v1/comm/me/push-devices` — appareils push de l'utilisateur connecté.
  * Authentification Supabase uniquement : chacun ne gère QUE ses appareils.
  */
 import { Router } from 'express';

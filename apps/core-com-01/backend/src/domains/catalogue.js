@@ -56,7 +56,7 @@ export const DOMAINES = Object.freeze([
       { chemin: 'modules/notifications/notifications.service.js', operations: ['list', 'markRead', 'markAllRead', 'getPreferences', 'setPreferences'] },
       { chemin: 'shared/events.js', operations: ['notify', 'notifyMany'] },
     ],
-    routes: ['/me/push-devices', '/notifications'],
+    routes: ['/comm/me/push-devices', '/notifications'],
     modeles: ['pushDevice', 'notification', 'notificationPreference'],
     evenements: ['comm.push.dispatched.v1', 'comm.notification.requested.v1'],
     dependances: [],

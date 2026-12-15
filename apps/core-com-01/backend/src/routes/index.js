@@ -49,8 +49,8 @@ router.get("/health", (_req, res) => {
 });
 
 // Push (appareils), puis contexte de l'utilisateur courant (lecture seule).
-router.use("/me/push-devices", pushDevicesRoutes);
-router.use("/me", sessionRoutes);
+router.use("/comm/me/push-devices", pushDevicesRoutes);
+router.use("/comm/me", sessionRoutes);
 
 // Notifications, Messages, Appels & Synchronisation Offline
 router.use("/notifications", notificationsRoutes);

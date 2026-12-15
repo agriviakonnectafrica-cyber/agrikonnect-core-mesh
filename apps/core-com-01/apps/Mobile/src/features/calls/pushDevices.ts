@@ -10,7 +10,7 @@ import { IOS_VOIP_PRET, appelsNatifsPossibles, chargerMessaging, chargerVoipPush
 import { jetonsAEnregistrer, type JetonsNatifs } from './pushPlan';
 
 /**
- * Déclaration des jetons push de CET appareil (`/me/push-devices`).
+ * Déclaration des jetons push de CET appareil (`/comm/me/push-devices`).
  *
  * - L'identifiant d'installation est aléatoire, local, sans lien avec le
  *   matériel ; il permet au serveur de remplacer un jeton qui tourne.
@@ -76,7 +76,7 @@ export async function enregistrerCetAppareil(): Promise<number> {
   let declares = 0;
   for (const { provider, token } of jetonsAEnregistrer(Platform.OS, jetons, { voipPret: IOS_VOIP_PRET })) {
     try {
-      await api.post('/me/push-devices', { provider, token, installationId, appVersion: APP.version, locale });
+      await api.post('/comm/me/push-devices', { provider, token, installationId, appVersion: APP.version, locale });
       declares += 1;
     } catch {
       /* réessayé au prochain démarrage */
@@ -91,11 +91,11 @@ export async function retirerCetAppareil(): Promise<void> {
   try {
     const installationId = await secureStorage.get(CLE_INSTALLATION);
     if (!installationId) return;
-    const { data } = await api.get<AppareilServeur[]>('/me/push-devices');
+    const { data } = await api.get<AppareilServeur[]>('/comm/me/push-devices');
     await Promise.all(
       (data ?? [])
         .filter((appareil) => appareil.installationId === installationId)
-        .map((appareil) => api.delete(`/me/push-devices/${encodeURIComponent(appareil.id)}`).catch(() => undefined)),
+        .map((appareil) => api.delete(`/comm/me/push-devices/${encodeURIComponent(appareil.id)}`).catch(() => undefined)),
     );
     const firebase = chargerMessaging();
     if (firebase) await firebase.deleteToken(firebase.getMessaging()).catch(() => undefined);

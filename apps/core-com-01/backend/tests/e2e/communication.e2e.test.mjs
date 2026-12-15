@@ -124,7 +124,7 @@ test('E2E : routes des modules V1 retirés non montées (404)', async () => {
 // ─── Identité SANS écran de connexion ────────────────────────────────────────
 
 test('E2E : GET /me en boucle locale sans jeton ⇒ profil de développement DEV_USER_ID', async () => {
-  const { statut, corps } = await json('/me');
+  const { statut, corps } = await json('/comm/me');
   assert.equal(statut, 200);
   assert.equal(corps.data.user.id, UUID_A);
   assert.equal(corps.data.devOpenAccess, true);
@@ -139,29 +139,29 @@ test('E2E : GET /me en boucle locale sans jeton ⇒ profil de développement DEV
 
 test('E2E : organisation mémorisée PÉRIMÉE — /me retombe sur l’organisation réelle ; les autres routes restent en 404', async () => {
   const perimee = { 'x-organization-id': 'org_ancienne_v1' };
-  const moi = await json('/me', { headers: perimee });
+  const moi = await json('/comm/me', { headers: perimee });
   assert.equal(moi.statut, 200, 'le client doit pouvoir découvrir son contexte');
   assert.equal(moi.corps.data.activeOrganizationId, ORG);
   assert.equal(moi.corps.data.requestedOrganizationIgnored, true);
-  assert.equal((await json('/me')).corps.data.requestedOrganizationIgnored, false);
+  assert.equal((await json('/comm/me')).corps.data.requestedOrganizationIgnored, false);
   assert.equal((await json('/messaging/conversations', { headers: perimee })).statut, 404, 'isolation tenant inchangée');
 });
 
 test('E2E : requête relayée (X-Forwarded-For / Forwarded) ⇒ 401, jamais le profil de dev', async () => {
   for (const headers of [{ 'x-forwarded-for': '203.0.113.7' }, { forwarded: 'for=203.0.113.7' }]) {
-    const { statut } = await json('/me', { headers });
+    const { statut } = await json('/comm/me', { headers });
     assert.equal(statut, 401, JSON.stringify(headers));
   }
 });
 
 test('E2E : X-Dev-User-Id inconnu ⇒ 401 ; profil suspendu ⇒ 403 ; aucun compte créé', async () => {
-  assert.equal((await json('/me', { headers: { 'x-dev-user-id': UUID_INCONNU } })).statut, 401);
-  assert.equal((await json('/me', { headers: { 'x-dev-user-id': UUID_B } })).statut, 403);
+  assert.equal((await json('/comm/me', { headers: { 'x-dev-user-id': UUID_INCONNU } })).statut, 401);
+  assert.equal((await json('/comm/me', { headers: { 'x-dev-user-id': UUID_B } })).statut, 403);
   assert.equal(fake._store.commDirectoryUser.length, 6, 'aucune personne créée (6 fiches de départ)');
 });
 
 test('E2E : jeton Bearer invalide ⇒ 401 (vérifié normalement, pas de repli dev)', async () => {
-  const { statut } = await json('/me', { headers: { authorization: 'Bearer jeton-invalide' } });
+  const { statut } = await json('/comm/me', { headers: { authorization: 'Bearer jeton-invalide' } });
   assert.equal(statut, 401);
 });
 
@@ -194,7 +194,7 @@ test('E2E : écriture refusée (403 accountNotVerified) pour un profil de dev NO
   assert.equal(statut, 403);
   assert.equal(corps.details?.accountNotVerified, true);
   // La LECTURE reste ouverte.
-  assert.equal((await json('/me', { headers: { 'x-dev-user-id': UUID_NON_VERIFIE } })).statut, 200);
+  assert.equal((await json('/comm/me', { headers: { 'x-dev-user-id': UUID_NON_VERIFIE } })).statut, 200);
 });
 
 // ─── Temps réel ──────────────────────────────────────────────────────────────
@@ -238,7 +238,7 @@ test('E2E intégration : sans jeton de service ⇒ 401 ; jeton utilisateur jamai
   const faux = await json('/integration/notifications', { method: 'POST', headers: { authorization: 'Bearer jeton-utilisateur-quelconque-0123456789abcdef' } });
   assert.equal(faux.statut, 401);
   // Et l'inverse : un jeton de service n'ouvre aucune route utilisateur.
-  assert.equal((await json('/me', { headers: { authorization: `Bearer ${JETON_V2}`, 'x-forwarded-for': '203.0.113.1' } })).statut, 401);
+  assert.equal((await json('/comm/me', { headers: { authorization: `Bearer ${JETON_V2}`, 'x-forwarded-for': '203.0.113.1' } })).statut, 401);
 });
 
 test('E2E intégration : portée refusée ⇒ 403 ; Idempotency-Key obligatoire', async () => {
@@ -315,7 +315,7 @@ test('E2E annuaire : seule la portée `directory` pousse des fiches ; V1 importe
 });
 
 test('E2E annuaire : une personne importée par V1 obtient son contexte de communication (accès ouvert local)', async () => {
-  const { statut, corps } = await json('/me', { headers: { 'x-dev-user-id': UUID_IMPORTE } });
+  const { statut, corps } = await json('/comm/me', { headers: { 'x-dev-user-id': UUID_IMPORTE } });
   assert.equal(statut, 200, JSON.stringify(corps));
   assert.equal(corps.data.user.id, UUID_IMPORTE);
   assert.equal(corps.data.activeOrganizationId, ORG_2);
@@ -341,7 +341,7 @@ test('E2E annuaire : GET /messaging/contacts liste aussi les PERSONNES joignable
 
 test('E2E annuaire : identité DÉCLARÉE en développement (fichier) ⇒ contexte, puis projetée dans l’annuaire', async () => {
   const UUID_FICHIER = '44444444-4444-4444-8444-444444444444'; // tests/fixtures/identites-dev.test.json
-  const { statut, corps } = await json('/me', { headers: { 'x-dev-user-id': UUID_FICHIER } });
+  const { statut, corps } = await json('/comm/me', { headers: { 'x-dev-user-id': UUID_FICHIER } });
   assert.equal(statut, 200, JSON.stringify(corps));
   assert.equal(corps.data.activeOrganizationId, 'org_dev_fichier');
   assert.deepEqual([...corps.data.permissions].sort(), ['messages.read', 'messages.write'], 'permissions de l’IdentityContext appliquées telles quelles');
@@ -363,7 +363,7 @@ const demarrer = (userId, cible, extra = {}) => json('/messaging/conversations',
 }));
 
 test('MSG-01 levée : un INDÉPENDANT (aucune organisation) a un contexte de communication sans X-Organization-Id', async () => {
-  const { statut, corps } = await json('/me', enTant(UUID_INDEPENDANT));
+  const { statut, corps } = await json('/comm/me', enTant(UUID_INDEPENDANT));
   assert.equal(statut, 200, JSON.stringify(corps));
   assert.equal(corps.data.activeOrganizationId, perso(UUID_INDEPENDANT), 'espace personnel par défaut');
   for (const p of ['messages.read', 'messages.write', 'calls.start', 'calls.join']) assert.ok(corps.data.permissions.includes(p), p);

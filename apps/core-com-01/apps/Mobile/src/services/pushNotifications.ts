@@ -335,11 +335,11 @@ export async function retirerJetonPush(): Promise<void> {
   if (!firebase) return;
   try {
     const installationId = await identifiantInstallation();
-    const { data } = await api.get<AppareilServeur[]>('/me/push-devices');
+    const { data } = await api.get<AppareilServeur[]>('/comm/me/push-devices');
     await Promise.all(
       (data ?? [])
         .filter((appareil) => appareil.installationId === installationId)
-        .map((appareil) => api.delete(`/me/push-devices/${encodeURIComponent(appareil.id)}`).catch(() => undefined)),
+        .map((appareil) => api.delete(`/comm/me/push-devices/${encodeURIComponent(appareil.id)}`).catch(() => undefined)),
     );
     await firebase.deleteToken(firebase.getMessaging()).catch(() => undefined);
   } catch {

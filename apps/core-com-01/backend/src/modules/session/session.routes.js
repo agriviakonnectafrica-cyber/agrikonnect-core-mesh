@@ -55,7 +55,7 @@ export const projectionUtilisateur = (user) => {
 
 const router = Router();
 
-// `/me` découvre le contexte : une organisation mémorisée périmée est ignorée
+// `/comm/me` découvre le contexte : une organisation mémorisée périmée est ignorée
 // (l'appelant reçoit son organisation active réelle et doit l'adopter).
 router.get('/', authenticate, resolveTenantDecouverte, asyncHandler(async (req, res) =>
   success(res, {

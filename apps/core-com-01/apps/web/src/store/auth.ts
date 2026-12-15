@@ -17,7 +17,7 @@ import type { SessionUser } from '@/services/types';
  * l'extérieur ou, en développement local, d'un profil de test
  * (`DEV_OPEN_ACCESS` côté API, `VITE_DEV_USER_ID` côté Web).
  *
- * - `booting`       : premier chargement de `/me` ;
+ * - `booting`       : premier chargement de `/comm/me` ;
  * - `authenticated` : contexte disponible, les écrans s'ouvrent directement ;
  * - `anonymous`     : aucun contexte (serveur injoignable ou identité absente) :
  *                     les écrans affichent l'erreur, sans redirection.
