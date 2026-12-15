@@ -1,9 +1,10 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { IconeCloche } from '@/components/Icons';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { Puce } from '@/design-system';
+import { URL_RETOUR_ESPACE } from '@/lib/config';
 import type { GroupeEspace } from '@/lib/space-nav';
 import { COMM } from '@/theme';
 import { useI18n } from '@/i18n';
@@ -132,6 +133,16 @@ export function Header({
       style={{ height: 60 }}
     >
       <div className="flex min-w-0 items-center gap-2">
+        {/* « ← Espace » : retour vers l'espace métier (affiché seulement si configuré). */}
+        {URL_RETOUR_ESPACE ? (
+          <a
+            href={URL_RETOUR_ESPACE}
+            className="shrink-0 rounded-[9px] px-2 py-1 text-[13px] font-semibold text-marque hover:bg-fond focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--comm-sauge)]"
+            style={{ textDecoration: 'none' }}
+          >
+            {t('ui.retourEspace')}
+          </a>
+        ) : null}
         {sousTitre && sousTitre !== titre ? (
           <>
             <span className="hidden truncate text-[13px] font-medium text-texte-doux sm:inline">{titre}</span>

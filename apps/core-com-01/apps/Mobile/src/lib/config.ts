@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 
+import { urlRetourEspace } from './retourEspace';
+
 /**
  * Ordre de priorité : variable d'environnement EXPO_PUBLIC_* (build CI),
  * puis repli local. Les métadonnées sont fixées ici afin que l'application
@@ -34,6 +36,9 @@ export const REALTIME_ENABLED = process.env.EXPO_PUBLIC_REALTIME_ENABLED?.trim()
  * boucle locale (émulateur Android 10.0.2.2, `adb reverse`, Expo Web).
  */
 export const DEV_USER_ID = process.env.EXPO_PUBLIC_DEV_USER_ID?.trim() || null;
+
+/** Adresse de l'espace métier pour le lien « ← Espace » (absent = lien masqué). */
+export const URL_RETOUR_ESPACE: string | null = urlRetourEspace(process.env.EXPO_PUBLIC_ESPACE_URL);
 
 export const IS_WEB = Platform.OS === 'web';
 export const IS_IOS = Platform.OS === 'ios';

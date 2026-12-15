@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { BandeauSynchro } from '@/components/app/BandeauSynchro';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +14,7 @@ import { useI18n } from '@/i18n';
 import { FeuilleParametres } from '@/components/app/FeuilleParametres';
 import { COULEUR_ACTIVE } from '@/components/navigation/barreBasse';
 import { useAuthStore } from '@/store/auth';
+import { URL_RETOUR_ESPACE } from '@/lib/config';
 
 /**
  * En-tête des écrans de communication (Mobile) : retour optionnel, titre et
@@ -48,6 +49,17 @@ export function AppHeader({
       <View style={styles.header}>
         <View style={styles.row}>
           {back ? <IconButton icon="chevron-back" onPress={() => router.back()} accessibilityLabel={t('common.back')} color={COULEUR_ACTIVE} diameter={40} bordered={false} /> : null}
+          {/* « ← Espace » : retour vers l'espace métier (affiché seulement si configuré). */}
+          {URL_RETOUR_ESPACE ? (
+            <Pressable
+              onPress={() => { void Linking.openURL(URL_RETOUR_ESPACE as string); }}
+              accessibilityRole="link"
+              accessibilityLabel={t('ui.retourEspace')}
+              style={({ pressed }) => [styles.retourEspace, pressed ? styles.ctaPressed : null]}
+            >
+              <Text preset="caption" color={COULEUR_ACTIVE} style={styles.ctaText}>{t('ui.retourEspace')}</Text>
+            </Pressable>
+          ) : null}
           <View style={styles.flex} />
           <View style={styles.actions}>
             {showNotifications ? (
@@ -110,6 +122,7 @@ const styles = StyleSheet.create({
   ligneTitre: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, marginTop: SPACING.xs },
   titles: { flex: 1, gap: 2 },
   flex: { flex: 1 },
+  retourEspace: { minHeight: 40, justifyContent: 'center', paddingHorizontal: SPACING.xs },
   subtitle: { lineHeight: 18 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
   cta: {

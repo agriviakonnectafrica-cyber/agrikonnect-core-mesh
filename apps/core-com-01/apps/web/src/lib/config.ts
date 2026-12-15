@@ -1,3 +1,5 @@
+import { urlRetourEspace } from './retourEspace';
+
 /**
  * Configuration applicative.
  *
@@ -37,6 +39,9 @@ function origineDe(url: string): string {
  * l'accepte qu'avec `DEV_OPEN_ACCESS=true`, hors production, en local.
  */
 export const DEV_USER_ID: string | null = import.meta.env.VITE_DEV_USER_ID?.trim() || null;
+
+/** Adresse de l'espace métier pour le lien « ← Espace » (absent = lien masqué). */
+export const URL_RETOUR_ESPACE: string | null = urlRetourEspace(import.meta.env.VITE_ESPACE_URL);
 
 export const REALTIME_ENABLED = import.meta.env.VITE_REALTIME_ENABLED?.trim() !== 'false';
 

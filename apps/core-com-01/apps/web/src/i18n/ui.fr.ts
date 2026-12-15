@@ -2216,6 +2216,7 @@ export const uiFr = {
   retourALaMission: '← Retour à la mission',
   retourALaParcelle: '← Retour à la parcelle',
   retourAMonEspace: 'Retour à mon espace',
+  retourEspace: '← Espace',
   retourAuProjet: '← Retour au projet',
   retourAuxAnalyses: 'Retour aux analyses',
   retourAuxAnnonces: '← Retour aux annonces',

@@ -2218,6 +2218,7 @@ export const uiEn: UiDictionary = {
   retourALaMission: '← Back to the assignment',
   retourALaParcelle: '← Back to the plot',
   retourAMonEspace: 'Back to my space',
+  retourEspace: '← Workspace',
   retourAuProjet: '← Back to the project',
   retourAuxAnalyses: 'Back to analyses',
   retourAuxAnnonces: '← Back to listings',

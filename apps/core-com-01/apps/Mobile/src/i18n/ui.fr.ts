@@ -2147,6 +2147,7 @@ export const uiFr = {
   retourALAccueil_ff242: 'Retour à l’accueil',
   retourALAnnuaire: 'Retour à l’annuaire',
   retourAMonEspace: 'Retour à mon espace',
+  retourEspace: '← Espace',
   retourAuJournal: 'Retour au journal',
   retourAuxComptes: '← Retour aux comptes',
   retourAuxServices_3619a: '← Retour aux services',

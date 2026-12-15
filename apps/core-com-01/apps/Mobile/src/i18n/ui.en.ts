@@ -2149,6 +2149,7 @@ export const uiEn: UiDictionary = {
   retourALAccueil_ff242: 'Back to home',
   retourALAnnuaire: 'Back to the directory',
   retourAMonEspace: 'Back to my space',
+  retourEspace: '← Workspace',
   retourAuJournal: 'Back to the log',
   retourAuxComptes: '← Back to accounts',
   retourAuxServices_3619a: '← Back to services',
