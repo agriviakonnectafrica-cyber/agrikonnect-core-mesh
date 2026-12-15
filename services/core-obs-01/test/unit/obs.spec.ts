@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { requireIdempotencyKey, requireUuidV7 } from '../../src/http/http.decorators';
-import { verifyHmacEqual } from '../../src/audit/audit.service';
+import { SOURCE_CORE_MESH, verifyHmacEqual } from '../../src/audit/audit.service';
 import { envelopeForRow, toAuditRecordResponse } from '../../src/audit/audit.repository';
 import { AuditRecordRow } from '../../src/audit/audit.types';
 import { DomainError, uuidV7 } from '@agrikonnect/core-common';
@@ -131,5 +131,18 @@ describe('CORE-OBS-01 — contrat OpenAPI local', () => {
     expect(text).toMatch(/D08/);
     expect(text).toMatch(/correlationId/);
     expect(text).toMatch(/idempotency/i);
+  });
+});
+
+describe('CORE-OBS-01 — périmètre des services émetteurs', () => {
+  it('accepte les six composants CORE-MESH, dont COMP-05 CORE-COM-01', () => {
+    for (const code of ['CORE-OBS-01', 'CORE-MDM-02', 'CORE-EVT-02', 'CORE-PAY-01', 'CORE-COM-01', 'CORE-INT-01']) {
+      expect(SOURCE_CORE_MESH.test(code)).toBe(true);
+    }
+  });
+  it('refuse tout code hors périmètre', () => {
+    for (const code of ['CORE-XYZ-01', 'core-com-01', 'CORE-COM-1', 'CORE-COM-01x', 'V1-BACKEND']) {
+      expect(SOURCE_CORE_MESH.test(code)).toBe(false);
+    }
   });
 });

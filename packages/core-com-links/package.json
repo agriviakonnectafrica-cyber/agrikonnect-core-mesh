@@ -1,0 +1,32 @@
+{
+  "name": "@agrikonnect/core-com-links",
+  "version": "1.0.0",
+  "private": true,
+  "description": "COMP-05 (CORE-COM) : liens serveur TypeScript/NestJS — audit HMAC signé vers COMP-01 (CORE-OBS-01, avec sourceBloc/sourceVersion) et secrets Vault KV v2.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "jest --runInBand --forceExit",
+    "test:unit": "jest --runInBand --forceExit --testPathPattern=test/unit",
+    "test:integration": "jest --runInBand --forceExit --testPathPattern=test/integration"
+  },
+  "dependencies": {
+    "@agrikonnect/core-common": "1.0.0",
+    "@agrikonnect/coremesh-sdk": "1.0.0",
+    "@nestjs/common": "^10.4.15",
+    "reflect-metadata": "^0.2.2"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.10.2",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.2",
+    "pg": "^8.13.1",
+    "@types/pg": "^8.11.10"
+  }
+}

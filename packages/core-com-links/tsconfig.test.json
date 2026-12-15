@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "rootDir": "../..",
+    "noEmit": true,
+    "types": ["node", "jest"],
+    "isolatedModules": true,
+    "paths": {
+      "@agrikonnect/core-common": ["../core-common/src/index.ts"],
+      "@agrikonnect/coremesh-sdk": ["../coremesh-sdk/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

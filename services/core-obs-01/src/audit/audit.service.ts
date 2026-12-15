@@ -14,6 +14,13 @@ import {
 } from '@agrikonnect/core-common';
 import { timingSafeEqual } from 'node:crypto';
 
+/**
+ * Services CORE-MESH autorisés à écrire dans l'audit central.
+ * COMP-05 (CORE-COM-01) ajouté le 2026-12-15 : sa chaîne HMAC est une
+ * partition distincte, comme pour chaque service émetteur.
+ */
+export const SOURCE_CORE_MESH = /^CORE-(?:OBS|MDM|EVT|PAY|COM|INT)-\d{2}$/;
+
 @Injectable()
 export class AuditService {
   constructor(
@@ -48,7 +55,8 @@ export class AuditService {
   }
 
   private async insertRecord(client: PoolClient, dto: AuditRecordCreateDto & { occurredAt: string }, recordedAt: string): Promise<AuditRecordResponse> {
-    if (!/^CORE-(?:EVT|PAY|MDM|INT|OBS)-\d{2}$/.test(dto.sourceServiceCode)) {
+    // Périmètre CORE-MESH : COMP-01 OBS, 02 MDM, 03 EVT, 04 PAY, 05 COM, 06 INT.
+    if (!SOURCE_CORE_MESH.test(dto.sourceServiceCode)) {
       throw d08Error(422, 'UNPROCESSABLE_ENTITY', 'sourceServiceCode hors périmètre CORE-MESH.');
     }
     const partition = dto.sourceServiceCode;
