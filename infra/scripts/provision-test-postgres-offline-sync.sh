@@ -25,7 +25,7 @@ psql_base=("$PSQL" -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -v ON_ERROR_STOP=1 -X 
 
 # --- 1. Rôles (cluster) : moindre privilège, aucun superutilisateur. ----------
 "${psql_base[@]}" -d postgres \
-  -v runtime_pw="$OFFSYNC_RUNTIME_PASSWORD" -v migrator_pw="$OFFSYNC_MIGRATOR_PASSWORD" <<'SQL'
+  -v rpw="$OFFSYNC_RUNTIME_PASSWORD" -v mpw="$OFFSYNC_MIGRATOR_PASSWORD" <<'SQL'
 SELECT format('CREATE ROLE core_offline_sync_owner NOLOGIN')
  WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'core_offline_sync_owner') \gexec
 SELECT format('CREATE ROLE core_offline_sync_migrator LOGIN')
@@ -35,8 +35,8 @@ SELECT format('CREATE ROLE core_offline_sync_runtime LOGIN')
 SELECT format('CREATE ROLE core_offline_sync_readonly NOLOGIN')
  WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'core_offline_sync_readonly') \gexec
 -- Mots de passe passés en variables psql (jamais interpolés par le shell).
-ALTER ROLE core_offline_sync_migrator PASSWORD :'migrator_pw';
-ALTER ROLE core_offline_sync_runtime PASSWORD :'runtime_pw';
+ALTER ROLE core_offline_sync_migrator PASSWORD :'mpw';
+ALTER ROLE core_offline_sync_runtime PASSWORD :'rpw';
 ALTER ROLE core_offline_sync_owner NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
 ALTER ROLE core_offline_sync_migrator NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
 ALTER ROLE core_offline_sync_runtime NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
