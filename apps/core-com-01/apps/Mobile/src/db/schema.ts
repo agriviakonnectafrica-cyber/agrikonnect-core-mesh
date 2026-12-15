@@ -105,4 +105,18 @@ export const CREATE_TABLES_SQL: readonly string[] = [
     key TEXT PRIMARY KEY NOT NULL,
     value TEXT NOT NULL
   );`,
+
+  /*
+   * Opérations du moteur partagé @agrikonnect/offline-core (messages envoyés
+   * hors ligne). Table AJOUTÉE (aucune table existante modifiée) : op_id =
+   * local_temp_id du message ; `json` porte l'opération complète (état,
+   * tentatives, dernière erreur), `state` est dupliqué pour l'index.
+   */
+  `CREATE TABLE IF NOT EXISTS sync_operations (
+    op_id TEXT PRIMARY KEY NOT NULL,
+    state TEXT NOT NULL,
+    json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_sync_operations_state ON sync_operations (state, created_at ASC);`,
 ];

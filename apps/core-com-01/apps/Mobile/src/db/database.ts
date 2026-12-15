@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import type * as SQLiteTypes from 'expo-sqlite';
 import { CREATE_TABLES_SQL, DB_NAME } from './schema';
+import { newOpId, type Operation } from '@agrikonnect/offline-core';
 import type { LocalMessage, LocalRoom, MediaUploadQueueItem, MessageContentType, MessageSyncStatus, OutboxQueueItem, StatusOutboxItem } from './models';
 import { appliquerMessageServeur, cleLocaleExistante, type ExecuteurSql } from './deltaPlan';
 
@@ -45,6 +46,8 @@ class LocalCommsDatabase {
   private memDelivered = new Map<string, number>();
   private memStatusSnapshot: string | null = null;
   private memStatusOutbox = new Map<string, StatusOutboxItem>();
+  /** Opérations du moteur partagé (repli mémoire / web). */
+  private memOperations = new Map<string, Operation>();
 
   subscribe(listener: DbListener): () => void {
     this.listeners.add(listener);
@@ -85,7 +88,8 @@ class LocalCommsDatabase {
     try {
       const raw = typeof globalThis.localStorage !== 'undefined' ? globalThis.localStorage.getItem('ak_offline_db_v1') : null;
       if (!raw) return;
-      const parsed = JSON.parse(raw) as { rooms?: LocalRoom[]; messages?: LocalMessage[]; outbox?: OutboxQueueItem[]; media?: MediaUploadQueueItem[]; meta?: Record<string, string> };
+      const parsed = JSON.parse(raw) as { rooms?: LocalRoom[]; messages?: LocalMessage[]; outbox?: OutboxQueueItem[]; media?: MediaUploadQueueItem[]; meta?: Record<string, string>; operations?: Operation[] };
+      parsed.operations?.forEach((op) => this.memOperations.set(op.opId, op));
       parsed.rooms?.forEach((r) => this.memRooms.set(r.id, r));
       parsed.messages?.forEach((m) => this.memMessages.set(m.local_temp_id, m));
       parsed.outbox?.forEach((o) => this.memOutbox.set(o.local_temp_id, o));
@@ -103,6 +107,7 @@ class LocalCommsDatabase {
         outbox: [...this.memOutbox.values()],
         media: [...this.memMedia.values()],
         meta: Object.fromEntries(this.memMeta.entries()),
+        operations: [...this.memOperations.values()],
       }));
     } catch { /* noop */ }
   }
@@ -175,7 +180,9 @@ class LocalCommsDatabase {
   }): Promise<LocalMessage> {
     await this.ensureInitialized();
     const now = Date.now();
-    const localTempId = generateUuidV4();
+    // localTempId = clientOpId : identifiant d'opération du moteur partagé
+    // (UUID ; crypto.randomUUID quand l'environnement le fournit).
+    const localTempId = newOpId();
     const hasMedia = Boolean(input.localMediaUri && input.mediaMeta);
     const initialStatus: MessageSyncStatus = hasMedia ? 'UPLOADING' : 'PENDING';
 
@@ -551,6 +558,54 @@ class LocalCommsDatabase {
       `UPDATE status_outbox SET ${cles.map((k) => `${k} = ?`).join(', ')} WHERE local_temp_id = ?`,
       [...cles.map((k) => patch[k] as string | number | null), localTempId],
     );
+    this.notify();
+  }
+
+  /* ───── Opérations du moteur partagé offline-core (file des messages) ───── */
+
+  /** Lit une opération par son identifiant (= local_temp_id du message). */
+  async getSyncOperation(opId: string): Promise<Operation | null> {
+    await this.ensureInitialized();
+    if (!this.sqliteDb) return this.memOperations.get(opId) ?? null;
+    const ligne = await this.sqliteDb.getFirstAsync<{ json: string }>('SELECT json FROM sync_operations WHERE op_id = ?', [opId]);
+    return ligne ? (JSON.parse(ligne.json) as Operation) : null;
+  }
+
+  /** Écrit (ou remplace) une opération : état et compteur toujours à jour. */
+  async putSyncOperation(op: Operation): Promise<void> {
+    await this.ensureInitialized();
+    if (!this.sqliteDb) {
+      this.memOperations.set(op.opId, op);
+      this.persistWebStorage();
+      return;
+    }
+    await this.sqliteDb.runAsync(
+      'INSERT OR REPLACE INTO sync_operations (op_id, state, json, created_at) VALUES (?, ?, ?, ?)',
+      [op.opId, op.state, JSON.stringify(op), op.createdAt],
+    );
+  }
+
+  /** Toutes les opérations, dans l'ordre de création (FIFO). */
+  async listSyncOperations(): Promise<Operation[]> {
+    await this.ensureInitialized();
+    if (!this.sqliteDb) return [...this.memOperations.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const lignes = await this.sqliteDb.getAllAsync<{ json: string }>('SELECT json FROM sync_operations ORDER BY created_at ASC');
+    return lignes.map((l) => JSON.parse(l.json) as Operation);
+  }
+
+  /** Refus définitif du serveur : plus de réessai, le message reste visible en échec. */
+  async markMessageRejected(localTempId: string, motif: string): Promise<void> {
+    await this.ensureInitialized();
+    if (!this.sqliteDb) {
+      this.memOutbox.delete(localTempId);
+      const m = this.memMessages.get(localTempId);
+      if (m) this.memMessages.set(localTempId, { ...m, sync_status: 'FAILED', error_message: motif });
+      this.persistWebStorage();
+      this.notify();
+      return;
+    }
+    await this.sqliteDb.runAsync('DELETE FROM outbox_queue WHERE local_temp_id = ?', [localTempId]);
+    await this.sqliteDb.runAsync("UPDATE messages SET sync_status = 'FAILED', error_message = ? WHERE local_temp_id = ?", [motif, localTempId]);
     this.notify();
   }
 

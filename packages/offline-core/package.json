@@ -6,7 +6,10 @@
   "description": "Cœur partagé Offline-First : contrats, états, moteur de synchronisation. Utilisé à l'identique par le Web et le Mobile.",
   "main": "src/index.js",
   "exports": {
-    ".": "./src/index.js"
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
   },
   "scripts": {
     "build": "node -e \"console.log('offline-core: JS, pas de compilation requise')\"",
@@ -17,5 +20,6 @@
   },
   "devDependencies": {
     "pg": "^8.13.1"
-  }
+  },
+  "types": "src/index.d.ts"
 }

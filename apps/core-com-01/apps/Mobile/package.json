@@ -14,6 +14,7 @@
     "test": "node --test tests/*.test.mts"
   },
   "dependencies": {
+    "@agrikonnect/offline-core": "file:../../../../packages/offline-core",
     "@config-plugins/react-native-callkeep": "^14.0.2",
     "@config-plugins/react-native-webrtc": "^15.0.2",
     "@expo-google-fonts/inter": "^0.4.2",

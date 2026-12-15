@@ -116,6 +116,21 @@ export const ENTITIES = Object.freeze({
     required: ['title'],
     defaults: { report_type: 'inspection', status: 'draft' },
   },
+  /**
+   * COMP-05 (CORE-COM-01) — message envoyé hors ligne (ajout seul).
+   * Nom identique à l'entité du registre serveur `core_offline_sync`
+   * (`sync_entity_registry`, propriétaire core-com-01). L'opération porte
+   * `opId = localTempId` : le serveur dédoublonne par cet identifiant.
+   * Aucun contenu n'est journalisé côté DB_02 (empreinte seule).
+   */
+  'comm.message': {
+    strategy: STRATEGY.APPEND,
+    area: 'communication',
+    label: 'Message',
+    fields: ['conversation_id', 'body', 'attachments'],
+    required: ['conversation_id'],
+    defaults: { body: '', attachments: [] },
+  },
 });
 
 export const ENTITY_NAMES = Object.freeze(Object.keys(ENTITIES));
@@ -128,6 +143,7 @@ export const AREAS = Object.freeze({
   geospatial: { label: 'Géospatial et SIG', entities: ['geo_observations'] },
   academia: { label: 'Académia', entities: ['academic_documents'] },
   reports: { label: 'Rapports', entities: ['reports'] },
+  communication: { label: 'Communication (COMP-05)', entities: ['comm.message'] },
 });
 
 // --- Manifeste hors-ligne : quoi télécharger avant de partir sur le terrain --

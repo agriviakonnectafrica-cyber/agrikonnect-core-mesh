@@ -33,17 +33,25 @@ test('transitions autorisées seulement', () => {
   assert.equal(canTransition(SYNC_STATES.CONFLICT, SYNC_STATES.SYNCING), false);
 });
 
-test('les 7 entités couvrent les 6 areas du cahier des charges', () => {
-  assert.equal(ENTITY_NAMES.length, 7);
+test('les 8 entités couvrent les 6 areas du cahier des charges et la communication', () => {
+  assert.equal(ENTITY_NAMES.length, 8);
   const covered = new Set();
   for (const def of Object.values(ENTITIES)) covered.add(def.area);
   assert.deepEqual([...covered].sort(), [
-    'academia', 'agriculture', 'geospatial', 'inspection', 'reports',
+    'academia', 'agriculture', 'communication', 'geospatial', 'inspection', 'reports',
   ]);
 
   // users n'a pas d'entité métier : c'est la session, gérée à part.
   assert.equal(AREAS.users.entities.length, 0);
-  assert.equal(Object.keys(AREAS).length, 6);
+  assert.equal(Object.keys(AREAS).length, 7);
+});
+
+test('COMP-05 : le message est en ajout seul, contrat fermé, conversation obligatoire', () => {
+  assert.equal(ENTITIES['comm.message'].strategy, STRATEGY.APPEND);
+  assert.equal(validatePayload('comm.message', withDefaults('comm.message', { conversation_id: 'c1', body: 'Bonjour' })).ok, true);
+  assert.equal(validatePayload('comm.message', { body: 'sans fil' }).ok, false);
+  assert.equal(validatePayload('comm.message', { conversation_id: 'c1', phone: '+243' }).ok, false);
+  assert.deepEqual(withDefaults('comm.message', { conversation_id: 'c1' }).attachments, []);
 });
 
 test('les mesures et observations géospatiales sont en ajout seul', () => {

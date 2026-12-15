@@ -5,7 +5,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { localDb } from '@/db/database';
 import type { LocalMessage, MessageContentType } from '@/db/models';
 import { api } from '@/services/api/http';
-import { realtime } from '@/services/realtime';
+import { creerMoteurMessages } from '@/services/fileMessagesCoeur';
 import { useAuthStore } from '@/store/auth';
 import { rejouerEcritures } from '@/services/ecrituresHorsLigne';
 import { traiterFileStatuts } from '@/services/statutsHorsLigne';
@@ -14,6 +14,30 @@ import { ROUTE_TIRAGE_MESSAGES, tirerToutesLesPages, type ReponseTirage } from '
 const MAX_BACKOFF_MS = 60_000;
 const BASE_BACKOFF_MS = 2_000;
 const LAST_PULLED_KEY = 'comms_last_pulled_at';
+
+/**
+ * Moteur UNIQUE de file des messages (@agrikonnect/offline-core), branché sur
+ * la base locale. opId = localTempId ; envoi REST idempotent ; un refus
+ * définitif (403/404/409/422) n'est jamais réessayé, une panne l'est.
+ */
+const fileMessages = creerMoteurMessages({
+  persistance: {
+    lire: (opId) => localDb.getSyncOperation(opId),
+    ecrire: (op) => localDb.putSyncOperation(op),
+    toutes: () => localDb.listSyncOperations(),
+  },
+  effets: {
+    echecTemporaire: (localTempId, tentatives, message) =>
+      localDb.markOutboxRetry(localTempId, tentatives, Date.now() + computeExponentialBackoffMs(tentatives), message),
+    refusDefinitif: (localTempId, motif) => localDb.markMessageRejected(localTempId, motif),
+  },
+  poster: async (conversationId, corps) =>
+    (await api.post<{ id: string; createdAt?: string }>('/messaging/conversations/' + conversationId + '/messages', corps)).data,
+  surAccuse: (localTempId, serverId, horodatage) => localDb.markMessageSent(localTempId, serverId, horodatage),
+});
+
+/** Utilisateur courant (traçabilité de l'opération). */
+const utilisateurCourant = (): string => useAuthStore.getState().user?.id ?? 'local-user';
 
 export function computeExponentialBackoffMs(retryCount: number): number {
   const exp = Math.min(retryCount, 5);
@@ -126,6 +150,12 @@ class OfflineSyncEngine {
       mediaMeta: input.mediaMeta,
     });
 
+    // Sans média : l'opération part tout de suite dans la file partagée.
+    // Avec média : elle est créée après le dépôt du fichier (processMediaUploadQueue).
+    if (!persistedUri || !input.mediaMeta) {
+      await fileMessages.enfiler({ localTempId: msg.local_temp_id, conversationId: input.roomId, body: input.content, attachments: [], userId });
+    }
+
     if (this.isOnline) {
       void this.triggerSync();
     }
@@ -140,7 +170,8 @@ class OfflineSyncEngine {
     this.emitStatus();
     try {
       await this.processMediaUploadQueue();
-      await this.processOutboxQueueFifo();
+      await this.reprendreFileHistorique();
+      await fileMessages.envoyer();
       // Écritures métier faites hors ligne (exploitations, parcelles, récoltes…).
       await rejouerEcritures();
       // Statuts 24 h publiés hors ligne : média déposé, puis POST idempotent (localTempId).
@@ -189,6 +220,11 @@ class OfflineSyncEngine {
         const remoteUrl = presign.data.media.storageKey;
 
         await localDb.markMediaUploaded(item.local_temp_id, remoteUrl);
+        // Média déposé : le message entre dans la file partagée avec sa clé.
+        const msg = await localDb.getMessageByTempId(item.local_temp_id);
+        if (msg) {
+          await fileMessages.enfiler({ localTempId: msg.local_temp_id, conversationId: msg.room_id, body: msg.content, attachments: [remoteUrl], userId: msg.sender_id });
+        }
         // Le fichier local est CONSERVÉ : photo et note vocale restent
         // lisibles hors ligne sur l'appareil de l'expéditeur.
       } catch (err) {
@@ -200,71 +236,24 @@ class OfflineSyncEngine {
   }
 
   /**
-   * Worker séquentiel FIFO : envoie chaque message en attente avec idempotence
-   * via localTempId (Socket.IO send_message + ack, ou fallback REST).
+   * Reprise des messages mis en file par une version précédente de
+   * l'application (outbox_queue sans opération) : ils entrent dans le moteur
+   * partagé avec le MÊME identifiant (localTempId), donc sans risque de doublon
+   * côté serveur. Les messages dont le média n'est pas encore déposé attendent.
    */
-  private async processOutboxQueueFifo(): Promise<void> {
-    const readyItems = await localDb.getReadyOutboxItems(Date.now());
-    for (const item of readyItems) {
-      if (!this.isOnline) break;
+  private async reprendreFileHistorique(): Promise<void> {
+    const anciens = await localDb.getReadyOutboxItems(Number.MAX_SAFE_INTEGER);
+    for (const item of anciens) {
       const msg = await localDb.getMessageByTempId(item.local_temp_id);
-      if (!msg) continue;
-      if (msg.local_media_uri && !msg.remote_media_url) continue;
-
-      try {
-        const ack = await this.dispatchMessageIdempotent(msg);
-        await localDb.markMessageSent(msg.local_temp_id, ack.serverId, ack.serverTimestamp);
-      } catch (err) {
-        const nextRetry = item.retry_count + 1;
-        const backoff = computeExponentialBackoffMs(nextRetry);
-        await localDb.markOutboxRetry(
-          item.local_temp_id,
-          nextRetry,
-          Date.now() + backoff,
-          err instanceof Error ? err.message : 'Échec réseau',
-        );
-      }
-    }
-  }
-
-  private dispatchMessageIdempotent(msg: LocalMessage): Promise<{ serverId: string; serverTimestamp: number }> {
-    const attachments = msg.remote_media_url ? [msg.remote_media_url] : [];
-    const socket = (realtime as unknown as { socket?: { connected?: boolean; emit: (ev: string, data: unknown, cb: (ack: { ok?: boolean; serverId?: string; serverTimestamp?: number; error?: string }) => void) => void } }).socket;
-
-    if (socket?.connected) {
-      return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Timeout ack Socket.IO')), 8000);
-        socket.emit(
-          'send_message',
-          {
-            localTempId: msg.local_temp_id,
-            roomId: msg.room_id,
-            content: msg.content,
-            type: msg.type,
-            attachments,
-          },
-          (ack) => {
-            clearTimeout(timer);
-            if (ack?.ok && ack.serverId) {
-              resolve({ serverId: ack.serverId, serverTimestamp: ack.serverTimestamp ?? Date.now() });
-            } else {
-              reject(new Error(ack?.error || 'Ack refusé par le serveur'));
-            }
-          },
-        );
+      if (!msg || (msg.local_media_uri && !msg.remote_media_url)) continue;
+      await fileMessages.enfiler({
+        localTempId: msg.local_temp_id,
+        conversationId: msg.room_id,
+        body: msg.content,
+        attachments: msg.remote_media_url ? [msg.remote_media_url] : [],
+        userId: msg.sender_id || utilisateurCourant(),
       });
     }
-
-    return api
-      .post<{ id: string; createdAt?: string }>('/messaging/conversations/' + msg.room_id + '/messages', {
-        localTempId: msg.local_temp_id,
-        body: msg.content,
-        attachments,
-      })
-      .then((res) => ({
-        serverId: res.data.id,
-        serverTimestamp: res.data.createdAt ? new Date(res.data.createdAt).getTime() : Date.now(),
-      }));
   }
 
   /**
@@ -305,7 +294,10 @@ this.retryTimer = setTimeout(() => { void this.triggerSync(); }, delay);
     await this.triggerSync();
   }
   async sendTextMessage(input: { roomId: string; senderId: string; senderOrgId?: string | null; content: string }) {
-    const msg = await localDb.enqueueOptimisticMessage({ ...input, type: 'TEXT' }); void this.triggerSync(); return msg;
+    const msg = await localDb.enqueueOptimisticMessage({ ...input, type: 'TEXT' });
+    await fileMessages.enfiler({ localTempId: msg.local_temp_id, conversationId: input.roomId, body: input.content, attachments: [], userId: input.senderId });
+    void this.triggerSync();
+    return msg;
   }
 }
 export const offlineSyncEngine = new OfflineSyncEngine();
