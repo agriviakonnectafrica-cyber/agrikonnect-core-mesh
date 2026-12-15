@@ -57,7 +57,7 @@ Les contrats imposent la clé et la sémantique de répétition sûre, mais **ne
 
 ### CORE-EVT-01 — core_event_registry
 
-Base `AGRIKONNECT_DB_02` ; composant `COMP-01 / COMP-02`.
+Base `AGRIKONNECT_DB_02` ; composant `COMP-03`.
 
 | Méthode | Chemin | Opération | Scopes / sécurité |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Base `AGRIKONNECT_DB_02` ; composant `COMP-01 / COMP-02`.
 
 ### CORE-EVT-02 — core_event_relay
 
-Base `AGRIKONNECT_DB_02` ; composant `COMP-01 / COMP-02`.
+Base `AGRIKONNECT_DB_02` ; composant `COMP-03`.
 
 | Méthode | Chemin | Opération | Scopes / sécurité |
 |---|---|---|---|
@@ -95,7 +95,7 @@ Base `AGRIKONNECT_DB_02` ; composant `COMP-01 / COMP-02`.
 
 ### CORE-PAY-01 — core_payment_connector
 
-Base `AGRIKONNECT_DB_01` ; composant `COMP-03`.
+Base `AGRIKONNECT_DB_01` ; composant `COMP-04`.
 
 | Méthode | Chemin | Opération | Scopes / sécurité |
 |---|---|---|---|
@@ -116,7 +116,7 @@ Base `AGRIKONNECT_DB_01` ; composant `COMP-03`.
 
 ### CORE-PAY-02 — core_payment_webhook
 
-Base `AGRIKONNECT_DB_01` ; composant `COMP-03`.
+Base `AGRIKONNECT_DB_01` ; composant `COMP-04`.
 
 | Méthode | Chemin | Opération | Scopes / sécurité |
 |---|---|---|---|
@@ -132,7 +132,7 @@ Base `AGRIKONNECT_DB_01` ; composant `COMP-03`.
 
 ### CORE-MDM-01 — core_reference_data
 
-Base `AGRIKONNECT_DB_01` ; composant `COMP-04`.
+Base `AGRIKONNECT_DB_01` ; composant `COMP-02`.
 
 | Méthode | Chemin | Opération | Scopes / sécurité |
 |---|---|---|---|
@@ -153,7 +153,7 @@ Base `AGRIKONNECT_DB_01` ; composant `COMP-04`.
 
 ### CORE-MDM-02 — core_identifier_mapping
 
-Base `AGRIKONNECT_DB_01` ; composant `COMP-04`.
+Base `AGRIKONNECT_DB_01` ; composant `COMP-02`.
 
 | Méthode | Chemin | Opération | Scopes / sécurité |
 |---|---|---|---|
@@ -174,7 +174,7 @@ Base `AGRIKONNECT_DB_01` ; composant `COMP-04`.
 
 ### CORE-INT-01 — core_external_integration
 
-Base `AGRIKONNECT_DB_02` ; composant `COMP-05`.
+Base `AGRIKONNECT_DB_02` ; composant `COMP-06`.
 
 | Méthode | Chemin | Opération | Scopes / sécurité |
 |---|---|---|---|
@@ -200,7 +200,7 @@ Base `AGRIKONNECT_DB_02` ; composant `COMP-05`.
 
 ### CORE-OBS-01 — core_audit_event
 
-Base `AGRIKONNECT_DB_01` ; composant `COMP-06`.
+Base `AGRIKONNECT_DB_01` ; composant `COMP-01`.
 
 | Méthode | Chemin | Opération | Scopes / sécurité |
 |---|---|---|---|

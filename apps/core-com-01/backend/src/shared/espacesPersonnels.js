@@ -10,7 +10,7 @@
  * `senderOrgId`, clés de stockage, rooms temps réel) : chaque personne reçoit
  * un espace de communication PERSONNEL, `perso-<userId>`, dont elle est le
  * seul membre. Ce n'est PAS une organisation V1 : il n'existe que dans
- * l'annuaire de communication (projection propre CORE-INT-01), n'est jamais
+ * l'annuaire de communication (projection propre CORE-COM-01), n'est jamais
  * listé comme organisation, ne porte aucun rôle et aucune permission métier.
  * V1 reste propriétaire de l'identité, des organisations et du RBAC.
  *

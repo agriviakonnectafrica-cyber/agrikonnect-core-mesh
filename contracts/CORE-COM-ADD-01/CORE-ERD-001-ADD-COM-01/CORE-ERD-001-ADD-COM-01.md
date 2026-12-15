@@ -6,7 +6,7 @@
 | Version | 0.1.0-proposal, 2026-12-10 |
 | Statut | **PROPOSED / PENDING_APPROVAL** |
 | Étend | AGRIKONNECT-CORE-ERD-001 v1.1, § 5.7 (CORE-INT-01) |
-| Service propriétaire | CORE-INT-01 (Lot 8) |
+| Service propriétaire | CORE-COM-01 (COMP-05) — anciennement rattaché à CORE-INT-01 (Lot 8), voir COMP-NUMEROTATION-001 |
 | Base physique | AGRIKONNECT_DB_02 |
 | Schéma | `core_communication`, à côté de `core_external_integration` |
 | DDL | `migrations/core-com/V001..V003__expand_*.sql`, **non exécuté** hors base jetable |
@@ -23,7 +23,7 @@ La charte v1.1 demande d'implanter la communication **dans** CORE-MESH, et non d
 ## 2. Placement
 
 - **Base : AGRIKONNECT_DB_02**, comme `core_external_integration`. Il n'y a pas de troisième base.
-- **Schéma dédié `core_communication`.** Il a son propre journal Flyway, le même propriétaire (`core_int_01_owner`) et les mêmes rôles que CORE-INT-01 (`_migrator`, `_runtime`, `_readonly`).
+- **Schéma dédié `core_communication`.** Il a son propre journal de migrations et ses PROPRES rôles (`core_communication_owner`, `_migrator`, `_runtime`, `_readonly`), sans appartenance croisée, distincts de ceux de CORE-INT-01 et de `core_offline_sync` (décision du fondateur, 2026-12-15).
 - **Aucune clé étrangère vers un autre schéma**, et donc aucune vers `core_external_integration` ni vers une table V1. Les clés étrangères restent internes au schéma ; la preuve DDL-ISO-001 le vérifie.
 - **Zéro SQL croisé vers V1.** Ni `profiles`, ni `memberships`, ni `organizations`, ni `domain_events`, ni `audit_logs`. L'identité arrive par l'IdentityContext (JWT V1 validé). L'annuaire est une projection propre (`comm_directory_*`).
 
@@ -83,7 +83,7 @@ Les tables historiques vivent aujourd'hui dans le schéma `public` de la base V1
 
 | Id | Objet | Statut |
 |---|---|---|
-| D-COM-01 | Schéma `core_communication` sur DB_02, propriété de CORE-INT-01, journal Flyway propre | PROPOSED |
+| D-COM-01 | Schéma `core_communication` sur DB_02, propriété de CORE-COM-01 (rôles dédiés), isolé de `core_offline_sync` (privilèges séparés, aucune FK ni jointure entre schémas), journal propre | DÉCIDÉ (fondateur, 2026-12-15) |
 | D-COM-03 | Identifiant serveur UUIDv7 et `local_temp_id` séparé ; le namespace MDM-02 `comm.local` ne sert qu'à une correspondance inter-systèmes | PROPOSED |
 | D-COM-04 | Noms de tables au pluriel repris de l'atelier : écart avec D02 (singulier), renommage sans coût avant le Lot 8 | À ARBITRER |
 | RES-COM-03 | Script de copie des données historiques et rapport de comptage | OUVERTE |

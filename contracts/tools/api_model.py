@@ -23,7 +23,7 @@ def R(table, name, collection, item, create_fields=None, update_fields=None,
 SERVICES = [
     {
         "code": "CORE-EVT-01", "title": "Event Registry API", "version": "1.0.0-proposal",
-        "schema": "core_event_registry", "database": "AGRIKONNECT_DB_02", "component": "COMP-01 / COMP-02",
+        "schema": "core_event_registry", "database": "AGRIKONNECT_DB_02", "component": "COMP-03",
         "description": "Catalogue des définitions, schémas versionnés et inscriptions des producteurs/consommateurs.",
         "scopes": {
             "core_evt_01.read": "Lire le registre et les inscriptions.",
@@ -55,7 +55,7 @@ SERVICES = [
     },
     {
         "code": "CORE-EVT-02", "title": "Event Relay API", "version": "1.0.0-proposal",
-        "schema": "core_event_relay", "database": "AGRIKONNECT_DB_02", "component": "COMP-01 / COMP-02",
+        "schema": "core_event_relay", "database": "AGRIKONNECT_DB_02", "component": "COMP-03",
         "description": "Consultation et opérations contrôlées de relais, tentatives et checkpoints. Aucune garantie exactly-once.",
         "scopes": {"core_evt_02.read": "Lire jobs, tentatives et checkpoints.", "core_evt_02.operate": "Reprogrammer ou annuler un relais de façon auditée."},
         "resources": [
@@ -75,7 +75,7 @@ SERVICES = [
     },
     {
         "code": "CORE-PAY-01", "title": "Payment Connector API", "version": "1.0.0-proposal",
-        "schema": "core_payment_connector", "database": "AGRIKONNECT_DB_01", "component": "COMP-03",
+        "schema": "core_payment_connector", "database": "AGRIKONNECT_DB_01", "component": "COMP-04",
         "description": "Opérations techniques de paiement et configurations non secrètes des prestataires. Aucun objet métier commande/facture/solde.",
         "scopes": {
             "core_pay_01.read": "Lire prestataires, configurations, opérations et interactions.",
@@ -105,7 +105,7 @@ SERVICES = [
     },
     {
         "code": "CORE-PAY-02", "title": "Payment Webhook API", "version": "1.0.0-proposal",
-        "schema": "core_payment_webhook", "database": "AGRIKONNECT_DB_01", "component": "COMP-03",
+        "schema": "core_payment_webhook", "database": "AGRIKONNECT_DB_01", "component": "COMP-04",
         "description": "Réception durable, signature, déduplication, traitement et rapprochement des notifications de paiement.",
         "scopes": {"core_pay_02.read": "Lire reçus, traitements et références.", "core_pay_02.operate": "Publier une référence de rapprochement.", "core_pay_02.reprocess": "Autoriser un retraitement contrôlé."},
         "resources": [
@@ -125,7 +125,7 @@ SERVICES = [
     },
     {
         "code": "CORE-MDM-01", "title": "Reference Data API", "version": "1.0.0-proposal",
-        "schema": "core_reference_data", "database": "AGRIKONNECT_DB_01", "component": "COMP-04",
+        "schema": "core_reference_data", "database": "AGRIKONNECT_DB_01", "component": "COMP-02",
         "description": "Domaines, versions, items et historique de référentiels avec publication immuable.",
         "scopes": {
             "core_mdm_01.read": "Lire référentiels et historique.",
@@ -153,7 +153,7 @@ SERVICES = [
     },
     {
         "code": "CORE-MDM-02", "title": "Identifier Mapping API", "version": "1.0.0-proposal",
-        "schema": "core_identifier_mapping", "database": "AGRIKONNECT_DB_01", "component": "COMP-04",
+        "schema": "core_identifier_mapping", "database": "AGRIKONNECT_DB_01", "component": "COMP-02",
         "description": "Correspondances explicites, validations et résolution de conflits sans fusion automatique.",
         "scopes": {
             "core_mdm_02.read": "Lire namespaces, correspondances, validations et historique.",
@@ -181,7 +181,7 @@ SERVICES = [
     },
     {
         "code": "CORE-INT-01", "title": "External Integration API", "version": "1.0.0-proposal",
-        "schema": "core_external_integration", "database": "AGRIKONNECT_DB_02", "component": "COMP-05",
+        "schema": "core_external_integration", "database": "AGRIKONNECT_DB_02", "component": "COMP-06",
         "description": "Définitions, configurations, transformations et exécutions d'intégration sans propriété des données métier.",
         "scopes": {
             "core_int_01.read": "Lire définitions, configurations, exécutions et erreurs.",
@@ -215,7 +215,7 @@ SERVICES = [
     },
     {
         "code": "CORE-OBS-01", "title": "Audit Event API", "version": "1.0.0-proposal",
-        "schema": "core_audit_event", "database": "AGRIKONNECT_DB_01", "component": "COMP-06",
+        "schema": "core_audit_event", "database": "AGRIKONNECT_DB_01", "component": "COMP-01",
         "description": "Ingestion et consultation append-only des traces, contextes et contrôles d'intégrité. Aucune route UPDATE/DELETE.",
         "scopes": {
             "core_obs_01.read": "Lire les traces selon habilitation et minimisation.",

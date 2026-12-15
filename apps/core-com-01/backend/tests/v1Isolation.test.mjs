@@ -26,7 +26,7 @@ const TABLES_COMMUNICATION = new Set([
   'idempotency_keys', 'rate_limit_hits',
   'comm_profiles', 'comm_statuses', 'comm_status_views',
   'comm_directory_users', 'comm_directory_organizations', 'comm_directory_memberships',
-  'comm_outbox_events', 'comm_audit_events',
+  'comm_outbox_events', 'comm_audit_events', 'comm_audit_obs_relay',
 ]);
 
 /** Tables V1 qu'aucun fichier de ce service ne doit viser. */

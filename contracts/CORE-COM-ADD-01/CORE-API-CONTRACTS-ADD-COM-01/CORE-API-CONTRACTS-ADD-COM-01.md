@@ -5,7 +5,7 @@
 | Référence | AGRIKONNECT-CORE-API-CONTRACTS-ADD-COM-01 |
 | Version | 0.1.0-proposal, 2026-12-10 |
 | Statut | **PROPOSED / PENDING_APPROVAL** |
-| Étend | CORE-API-CONTRACTS-001 (CORE-INT-01), sans le modifier |
+| Étend | CORE-API-CONTRACTS-001, sans le modifier ; composant COMP-05 (CORE-COM-01), distinct de COMP-06 (CORE-INT-01) |
 | Remplace | CORE-COM-CONTRACT-PROPOSAL-001 (surface d'intégration reprise et réconciliée) |
 | Fichier | `openapi/core-com-01.openapi.yaml`, OpenAPI 3.1, généré par `../tools/generate_add_com_01.py` |
 | Vérification | `../evidence/verification.json` : validateur OpenAPI, parité avec l'atelier, corps V1 |

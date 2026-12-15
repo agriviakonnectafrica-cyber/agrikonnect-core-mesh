@@ -10,7 +10,7 @@ info:
   x-status: PROPOSED
   x-gate: GATE-E PENDING_APPROVAL
   x-service-code: CORE-EVT-01
-  x-component: COMP-01 / COMP-02
+  x-component: COMP-03
   x-logical-database: core_event_registry
   x-physical-database: AGRIKONNECT_DB_02
   x-mono-tenant: true

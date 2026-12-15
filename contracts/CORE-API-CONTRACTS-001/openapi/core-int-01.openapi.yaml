@@ -10,7 +10,7 @@ info:
   x-status: PROPOSED
   x-gate: GATE-E PENDING_APPROVAL
   x-service-code: CORE-INT-01
-  x-component: COMP-05
+  x-component: COMP-06
   x-logical-database: core_external_integration
   x-physical-database: AGRIKONNECT_DB_02
   x-mono-tenant: true

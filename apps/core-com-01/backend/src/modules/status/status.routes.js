@@ -1,5 +1,5 @@
 /**
- * `/api/v1/statuses` — statuts éphémères 24 h (CORE-INT-01 · Messages).
+ * `/api/v1/statuses` — statuts éphémères 24 h (CORE-COM-01 · Messages).
  *
  * Identité : `authenticate` (IdentityContextPort) puis organisation active
  * (`resolveTenant`). Droits : `messages.read` pour lire, `messages.write` pour

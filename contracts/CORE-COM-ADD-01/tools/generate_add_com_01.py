@@ -642,7 +642,7 @@ def construire_operation(o):
         sortie["requestBody"] = {"required": True, "content": contenu}
     sortie["responses"] = reponses
     sortie["x-status"] = STATUT
-    sortie["x-lot"] = "Lot 8 — CORE-INT-01"
+    sortie["x-lot"] = "COMP-05 — CORE-COM-01"
     if o["permission"]:
         sortie["x-permission"] = o["permission"]
     sortie["x-idempotency"] = {"none": "aucune", "optional": "Idempotency-Key facultative", "required": "Idempotency-Key obligatoire"}[o["idem"]]
@@ -661,18 +661,18 @@ def construire_openapi():
         "openapi": "3.1.0",
         "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
         "info": {
-            "title": "AGRIKONNECT CORE-MESH — CORE-INT-01 Communication API (addendum CORE-API-CONTRACTS-ADD-COM-01)",
+            "title": "AGRIKONNECT CORE-MESH — CORE-COM-01 (COMP-05) Communication API (addendum CORE-API-CONTRACTS-ADD-COM-01)",
             "version": "0.1.0-proposal",
             "description": (
                 "Push, appels audio seuls, messagerie et pièces jointes, statuts 24 h, profil de communication, SMS, "
-                "synchronisation hors ligne et intégration inter-blocs V1..V10, implantés NATIVEMENT dans CORE-INT-01 "
+                "synchronisation hors ligne et intégration inter-blocs V1..V10, implantés NATIVEMENT dans CORE-COM-01 (COMP-05) "
                 "(aucune passerelle vers un service externe).\n\n"
                 "Statut PROPOSED : aucun endpoint n'est implémenté ni déployé. Le temps réel (/realtime) est décrit dans "
                 "`x-realtime` (WebSocket, hors périmètre OpenAPI)."
             ),
             "x-status": STATUT,
             "x-gate": "Revue architecte de l'addendum puis ouverture du Lot 8",
-            "x-service-code": "CORE-INT-01",
+            "x-service-code": "CORE-COM-01",
             "x-component": "COMP-05",
             "x-logical-database": "core_communication",
             "x-physical-database": "AGRIKONNECT_DB_02",
@@ -680,7 +680,7 @@ def construire_openapi():
             "x-sensitive-data-policy": "Aucun secret en clair. Jetons Push en écriture seule ; numéros masqués en lecture ; secrets LiveKit/Twilio/FCM/APNs/stockage lus dans Vault KV v2.",
             "x-supersedes": "CORE-COM-CONTRACT-PROPOSAL-001 (surface d'intégration reprise et réconciliée, § 4 de l'addendum).",
         },
-        "servers": [{"url": "/", "description": "Serveur relatif ; routage APISIX vers CORE-INT-01."}],
+        "servers": [{"url": "/", "description": "Serveur relatif ; routage APISIX vers CORE-COM-01."}],
         "security": [{"v1UserJwt": []}],
         "tags": tags,
         "paths": chemins,
@@ -814,6 +814,17 @@ def construire_evenements():
     derive["properties"]["events"]["items"]["properties"]["payloadDefinition"]["enum"] = sorted(PAYLOADS)
     derive["properties"]["events"]["items"]["properties"]["externalConsumers"] = {"type": "array", "items": {"type": "string", "pattern": "^V(10|[1-9])$"}, "uniqueItems": True}
     derive["properties"]["extends"] = {"const": "CORE-EVENT-CONTRACTS-001"}
+    # COMP-NUMEROTATION-001 : CORE-COM-01 (COMP-05) devient un service CORE-MESH
+    # à part entière. Le canonique (scellé, non modifié) ne le connaît pas : il
+    # est ajouté ici aux listes fermées de producteurs et de consommateurs.
+    proprietes = derive["properties"]["events"]["items"]["properties"]
+    for cle in ("producer",):
+        enum = proprietes[cle]["enum"]
+        if "CORE-COM-01" not in enum:
+            enum.insert(enum.index("CORE-INT-01"), "CORE-COM-01")
+    enum_conso = proprietes["consumers"]["items"]["enum"]
+    if "CORE-COM-01" not in enum_conso:
+        enum_conso.insert(enum_conso.index("CORE-INT-01"), "CORE-COM-01")
     ecrire_json(EVT_DIR / "schemas" / "event-catalog-add-com-01.schema.json", derive)
 
     evenements = []
@@ -827,11 +838,11 @@ def construire_evenements():
             "allOf": [
                 {"$ref": f"{BASE_ID}/envelope.schema.json"},
                 {"type": "object", "properties": {"eventType": {"const": type_}, "eventVersion": {"const": 1}, "schemaVersion": {"const": "1.0.0"},
-                                                  "producerService": {"const": "CORE-INT-01"}, "dataClassification": {"const": "interne"}},
+                                                  "producerService": {"const": "CORE-COM-01"}, "dataClassification": {"const": "interne"}},
                  "required": ["eventType", "eventVersion", "schemaVersion", "payload"]},
                 {"properties": {"payload": {"$ref": f"{BASE_ID}/payloads-com.schema.json#/$defs/{defn}"}}},
             ],
-            "x-status": STATUT, "x-compatibility": "BACKWARD", "x-producer": "CORE-INT-01", "x-consumers": ["CORE-OBS-01"],
+            "x-status": STATUT, "x-compatibility": "BACKWARD", "x-producer": "CORE-COM-01", "x-consumers": ["CORE-OBS-01"],
             "x-external-consumers": [f"V{n}" for n in range(1, 11)],
             "x-partition-key": partition, "x-idempotency-key": idem, "x-data-classification": "interne",
             "x-stream": flux, "x-payload-definition": defn,
@@ -847,14 +858,14 @@ def construire_evenements():
         doc = {
             "eventId": evenement_id, "eventType": type_, "eventVersion": 1, "schemaVersion": "1.0.0",
             "occurredAt": "2026-12-10T12:00:00Z", "emittedAt": "2026-12-10T12:00:01Z",
-            "producerService": "CORE-INT-01", "producerInstance": "core-int-01-a",
+            "producerService": "CORE-COM-01", "producerInstance": "core-com-01-a",
             "correlationId": f"019a3c4e-1b2c-7d3e-8f40-0000000003{i:02d}", "causationId": None,
             "idempotencyKey": f"{exemple[champ_idem]}:{suffixe}", "partitionKey": str(exemple[champ_partition]),
             "dataClassification": "interne", "payload": exemple,
         }
         ecrire_json(EVT_DIR / "examples" / f"{type_}.json", doc)
         evenements.append({
-            "eventType": type_, "title": titre, "description": schema["description"], "producer": "CORE-INT-01",
+            "eventType": type_, "title": titre, "description": schema["description"], "producer": "CORE-COM-01",
             "consumers": ["CORE-OBS-01"], "externalConsumers": [f"V{n}" for n in range(1, 11)],
             "partitionKey": partition, "idempotencyKey": idem, "dataClassification": "interne",
             "payloadDefinition": defn, "stream": flux, "compatibility": "BACKWARD", "status": STATUT,
@@ -870,7 +881,7 @@ def construire_evenements():
                              "targetSchema": cible, "document": d})
         neg("tenant", "tenantId interdit dans l'enveloppe", lambda d: d.__setitem__("tenantId", "org-1"))
         neg("pii", "donnée personnelle (téléphone) interdite dans le payload", lambda d: d["payload"].__setitem__("phone", "+243810000000"))
-        neg("producer", "producteur autre que CORE-INT-01 refusé", lambda d: d.__setitem__("producerService", "CORE-OBS-01"))
+        neg("producer", "producteur autre que CORE-COM-01 refusé", lambda d: d.__setitem__("producerService", "CORE-OBS-01"))
         neg("payload", "payload absent refusé", lambda d: d.pop("payload"))
         if type_ == "comm.call.started.v1":
             neg("video", "appel vidéo refusé (audio seul)", lambda d: d["payload"].__setitem__("media", "VIDEO"))

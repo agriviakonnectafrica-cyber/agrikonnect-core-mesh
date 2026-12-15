@@ -6,7 +6,7 @@
 | Version | 1.0 — proposition Phase 2 |
 | Statut | PROPOSED / PENDING_APPROVAL pour les choix ouverts |
 | Service | CORE-INT-01 — External Integration Service |
-| Composant | COMP-05 |
+| Composant | COMP-06 |
 | Base physique cible | AGRIKONNECT_DB_02 |
 | Schéma / propriétaire logique | core_external_integration |
 | Périmètre | CORE-MESH exclusivement ; aucun objet métier des Blocs 1/2/3 |

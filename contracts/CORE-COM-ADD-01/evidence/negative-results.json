@@ -14,7 +14,7 @@
   {
     "id": "NEG-COM-003",
     "event": "comm.conversation.opened.v1",
-    "description": "producteur autre que CORE-INT-01 refusé",
+    "description": "producteur autre que CORE-COM-01 refusé",
     "rejete": true
   },
   {
@@ -38,7 +38,7 @@
   {
     "id": "NEG-COM-007",
     "event": "comm.message.sent.v1",
-    "description": "producteur autre que CORE-INT-01 refusé",
+    "description": "producteur autre que CORE-COM-01 refusé",
     "rejete": true
   },
   {
@@ -68,7 +68,7 @@
   {
     "id": "NEG-COM-012",
     "event": "comm.call.started.v1",
-    "description": "producteur autre que CORE-INT-01 refusé",
+    "description": "producteur autre que CORE-COM-01 refusé",
     "rejete": true
   },
   {
@@ -98,7 +98,7 @@
   {
     "id": "NEG-COM-017",
     "event": "comm.call.ended.v1",
-    "description": "producteur autre que CORE-INT-01 refusé",
+    "description": "producteur autre que CORE-COM-01 refusé",
     "rejete": true
   },
   {
@@ -122,7 +122,7 @@
   {
     "id": "NEG-COM-021",
     "event": "comm.notification.requested.v1",
-    "description": "producteur autre que CORE-INT-01 refusé",
+    "description": "producteur autre que CORE-COM-01 refusé",
     "rejete": true
   },
   {
@@ -146,7 +146,7 @@
   {
     "id": "NEG-COM-025",
     "event": "comm.status.published.v1",
-    "description": "producteur autre que CORE-INT-01 refusé",
+    "description": "producteur autre que CORE-COM-01 refusé",
     "rejete": true
   },
   {
@@ -176,7 +176,7 @@
   {
     "id": "NEG-COM-030",
     "event": "comm.push.dispatched.v1",
-    "description": "producteur autre que CORE-INT-01 refusé",
+    "description": "producteur autre que CORE-COM-01 refusé",
     "rejete": true
   },
   {

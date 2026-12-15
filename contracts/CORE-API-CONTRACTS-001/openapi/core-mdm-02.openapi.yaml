@@ -10,7 +10,7 @@ info:
   x-status: PROPOSED
   x-gate: GATE-E PENDING_APPROVAL
   x-service-code: CORE-MDM-02
-  x-component: COMP-04
+  x-component: COMP-02
   x-logical-database: core_identifier_mapping
   x-physical-database: AGRIKONNECT_DB_01
   x-mono-tenant: true

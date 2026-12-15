@@ -2,7 +2,7 @@
 // AGRIKONNECT — ATELIER COMMUNICATION (Push, Messages & SMS, Appels audio,
 // Statuts 24 h, Profil de communication, Offline) — schéma PROPRE.
 //
-// Code destiné à être implanté nativement dans CORE-MESH (CORE-INT-01,
+// Code destiné à être implanté nativement dans CORE-MESH (CORE-COM-01 = COMP-05,
 // CORE-EVT-01/02, CORE-MDM-02, Lot 0 core-common) : voir
 // COREMESH-DIRECT-IMPLANTATION-MAP.md.
 //
@@ -560,7 +560,7 @@ model CommStatusView {
 //  2. `POST /api/v1/integration/directory` (fiches poussées par V1, portée
 //     `directory`) — remplacé à terme par les événements V1 relayés par
 //     CORE-EVT-02.
-// Cible CORE-MESH : modèle de lecture de CORE-INT-01 (voir
+// Cible CORE-MESH : modèle de lecture de CORE-COM-01 (voir
 // COREMESH-DIRECT-IMPLANTATION-MAP.md).
 // ─────────────────────────────────────────────────────────────
 

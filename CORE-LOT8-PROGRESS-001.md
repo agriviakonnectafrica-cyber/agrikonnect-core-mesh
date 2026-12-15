@@ -1,7 +1,7 @@
 # CORE-LOT8-PROGRESS-001 — CORE-INT-01 External Integration Service
 
 **Date d'émission :** 11 décembre 2026
-**Lot :** 8 — `CORE-INT-01` (COMP-05)
+**Lot :** 8 — `CORE-INT-01` (COMP-06)
 **Base :** `AGRIKONNECT_DB_02` / schéma `core_external_integration`
 **Statut :** **IMPLÉMENTÉ, TESTÉ, GATES VERTS — ARRÊT POUR REVUE ARCHITECTE**
 **Production :** **BLOQUÉE** (R2–R5 Lot 7, R2–R6 Lot 6, autorisation finale distincte non données)

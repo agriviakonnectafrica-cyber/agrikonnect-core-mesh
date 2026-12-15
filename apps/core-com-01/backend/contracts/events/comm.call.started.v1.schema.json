@@ -32,7 +32,7 @@
       "format": "date-time"
     },
     "producer": {
-      "const": "core-int-01.communication"
+      "const": "core-com-01.communication"
     },
     "correlation_id": {
       "type": "string",

@@ -6,7 +6,7 @@
 | Version | 1.0 — proposition Phase 2 |
 | Statut | PROPOSED / PENDING_APPROVAL pour les choix ouverts |
 | Service | CORE-PAY-01 — Payment Connector Service |
-| Composant | COMP-03 |
+| Composant | COMP-04 |
 | Base physique cible | AGRIKONNECT_DB_01 |
 | Schéma / propriétaire logique | core_payment_connector |
 | Périmètre | CORE-MESH exclusivement ; aucun objet métier des Blocs 1/2/3 |

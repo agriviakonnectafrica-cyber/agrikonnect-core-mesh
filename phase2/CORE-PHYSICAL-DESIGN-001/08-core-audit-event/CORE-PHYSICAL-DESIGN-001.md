@@ -6,7 +6,7 @@
 | Version | 1.0 — proposition Phase 2 |
 | Statut | PROPOSED / PENDING_APPROVAL pour les choix ouverts |
 | Service | CORE-OBS-01 — Audit Event Service |
-| Composant | COMP-06 |
+| Composant | COMP-01 |
 | Base physique cible | AGRIKONNECT_DB_01 |
 | Schéma / propriétaire logique | core_audit_event |
 | Périmètre | CORE-MESH exclusivement ; aucun objet métier des Blocs 1/2/3 |

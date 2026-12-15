@@ -1,5 +1,5 @@
 /**
- * Statuts éphémères 24 h — CORE-INT-01 · Messages.
+ * Statuts éphémères 24 h — CORE-COM-01 · Messages.
  *
  * Règles :
  *  - `expiresAt = createdAt + 24 h` exactement (contrainte CHECK en base) ;

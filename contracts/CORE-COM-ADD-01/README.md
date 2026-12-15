@@ -5,7 +5,7 @@
 | Statut | **PROPOSED / PENDING_APPROVAL**, à soumettre à la revue architecte |
 | Date | 2026-12-10 |
 | Étape | **Étape 1 sur 4** : intégration contractuelle et modèle de données |
-| Service hôte | CORE-INT-01 (Lot 8), base AGRIKONNECT_DB_02, schéma `core_communication` |
+| Service hôte | CORE-COM-01 (COMP-05), base AGRIKONNECT_DB_02, schéma `core_communication` (rôles dédiés, isolé de `core_offline_sync`) |
 | Fichiers scellés | **Aucun modifié** : `contracts/MANIFEST.sha256` et les manifestes des Lots 0 à 4 sont vérifiés à chaque exécution |
 | Vérification | 70/70 contrôles (`evidence/verification.json`) et 49/49 sur PostgreSQL (`evidence/ddl-proof.json`) |
 
@@ -41,7 +41,7 @@ Cette carte reprend AGK-COMM-MAP-001 v1.0, recalée sur l'ordre des lots validé
 | Registre | CORE-EVT-01 | Évolution additive du Lot 4 | Enregistrement des 7 contrats `comm.*.v1` |
 | Relais | CORE-EVT-02 | **Lot 5** | Lecture de `comm_outbox_events` vers Redis Streams, livraison au moins une fois |
 | Audit | CORE-OBS-01 | Déjà livré (Lot 1) | Réception des `AUDIT_RECORD` de la communication |
-| Push, appels audio, messagerie, statuts 24 h, profil, SMS, intégration, `/realtime` | CORE-INT-01 | **Lot 8** | Les 6 modules de domaine, l'`IntegrationCommunicationController` et la passerelle `@WebSocketGateway({ namespace: '/realtime' })` |
+| Push, appels audio, messagerie, statuts 24 h, profil, SMS, intégration, `/realtime` | CORE-COM-01 (COMP-05) | **Lot 8** | Les 6 modules de domaine, l'`IntegrationCommunicationController` et la passerelle `@WebSocketGateway({ namespace: '/realtime' })` |
 
 ## 4. Enchaînement des étapes 2 à 4 avec les lots
 
@@ -49,7 +49,7 @@ Cette carte reprend AGK-COMM-MAP-001 v1.0, recalée sur l'ordre des lots validé
 |---|---|---|
 | 1. Contrats et données | — | **Livrée ici** (PROPOSED) |
 | 2. Socle `core-common`, MDM-02, Outbox vers EVT-02 | Revue de cet addendum ; accord pour faire évoluer `core-common` (Lot 0) et MDM-02 (Lot 3) ; Lot 5 ouvert pour le relais | Ces paquets sont scellés : une évolution additive se documente comme celles des Lots 2 et 4 (`SCELLEMENT-LOTS.md`). Le relais vers EVT-02 n'existe pas avant le Lot 5. |
-| 3. Portage NestJS dans CORE-INT-01 | Lots 5, 6 et 7 validés | Ordre des lots non négociable |
+| 3. Portage NestJS dans CORE-COM-01 (COMP-05) | Lots 5, 6 et 7 validés | Ordre des lots non négociable |
 | 4. Recette et procès-verbal d'activation V1 | Lot 8 livré | Le PV autorise `COREMESH_COMM_ENABLED=true` et la Phase 2 de retrait côté V1 |
 
 ## 5. Vérifier

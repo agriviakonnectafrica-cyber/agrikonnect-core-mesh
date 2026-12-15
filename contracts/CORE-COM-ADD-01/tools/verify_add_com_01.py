@@ -219,7 +219,7 @@ def verifier_evenements():
     controler("EVT-CAT-001", "Catalogue valide selon son schéma dérivé du canonique", not erreurs_cat, erreurs_cat[:5])
     controler("EVT-CAT-002", "Catalogue en statut PROPOSED, compatibilité BACKWARD",
               catalogue["status"] == "PROPOSED" and all(e["status"] == "PROPOSED" and e["compatibility"] == "BACKWARD" for e in catalogue["events"]), "")
-    controler("EVT-CAT-003", "Producteur unique CORE-INT-01", {e["producer"] for e in catalogue["events"]} == {"CORE-INT-01"}, "")
+    controler("EVT-CAT-003", "Producteur unique CORE-COM-01", {e["producer"] for e in catalogue["events"]} == {"CORE-COM-01"}, "")
 
     interdits = sorted({k for d in parcourir(payloads["$defs"]) for k in d.get("properties", {}) if k in CHAMPS_INTERDITS})
     controler("EVT-PII-001", "Aucun champ de donnée personnelle ou secret dans les payloads", not interdits, interdits)
@@ -272,7 +272,9 @@ def verifier_ddl_et_scellement():
 
     ok, total, ecarts = verifier_manifeste(CONTRATS / "MANIFEST.sha256", CONTRATS)
     controler("SEAL-CONTRACTS", "contracts/MANIFEST.sha256 intact (aucun contrat scellé modifié)", ok == total, f"{ok}/{total} ; écarts={ecarts}")
-    base_lots = DEPOT / "core-mesh"
+    # Dépôt historique : manifestes sous core-mesh/evidence/lots ; dépôt unifié
+    # (2026-12-15) : sous evidence/lots à la racine. Les deux dispositions sont lues.
+    base_lots = DEPOT / "core-mesh" if (DEPOT / "core-mesh" / "evidence" / "lots").is_dir() else DEPOT
     for nom, (attendu, total_attendu) in SCELLEMENT_ATTENDU.items():
         ok, total, ecarts = verifier_manifeste(base_lots / "evidence" / "lots" / nom, base_lots)
         controler(f"SEAL-{nom}", f"{nom} : état scellé documenté inchangé ({attendu}/{total_attendu})",

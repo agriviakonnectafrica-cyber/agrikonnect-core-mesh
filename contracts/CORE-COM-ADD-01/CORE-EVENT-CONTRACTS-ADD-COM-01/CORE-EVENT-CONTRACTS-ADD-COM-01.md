@@ -14,7 +14,7 @@
 
 ## 1. Les 7 événements
 
-Producteur : **CORE-INT-01**. Consommateur interne proposé : CORE-OBS-01. Consommateurs externes possibles : V1 à V10, que chaque propriétaire enregistre lui-même. Classification : `interne`.
+Producteur : **CORE-COM-01** (COMP-05 ; anciennement libellé CORE-INT-01). Consommateur interne proposé : CORE-OBS-01. Consommateurs externes possibles : V1 à V10, que chaque propriétaire enregistre lui-même. Classification : `interne`.
 
 | Type | Payload | Clé de partition | Idempotence | Stream |
 |---|---|---|---|---|
@@ -51,7 +51,7 @@ L'atelier émettait une enveloppe à lui (snake_case, `tenant.organization_id`, 
 
 ## 4. Événements consommés
 
-CORE-INT-01 consomme trois événements produits par V1 : `identity.session_revoked`, `identity.access_changed` et `membership.roles_changed`. Ils déconnectent le temps réel et mettent à jour l'annuaire. Leur contrat appartient à V1 et reste à publier par son propriétaire (RES-COM-08).
+CORE-COM-01 consomme trois événements produits par V1 : `identity.session_revoked`, `identity.access_changed` et `membership.roles_changed`. Ils déconnectent le temps réel et mettent à jour l'annuaire. Leur contrat appartient à V1 et reste à publier par son propriétaire (RES-COM-08).
 
 ## 5. Fichiers
 

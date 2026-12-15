@@ -10,7 +10,7 @@ info:
   x-status: PROPOSED
   x-gate: GATE-E PENDING_APPROVAL
   x-service-code: CORE-PAY-02
-  x-component: COMP-03
+  x-component: COMP-04
   x-logical-database: core_payment_webhook
   x-physical-database: AGRIKONNECT_DB_01
   x-mono-tenant: true
@@ -928,7 +928,7 @@ components:
           type:
           - string
           - 'null'
-          description: Conservé du DICT ; PENDING_APPROVAL avec COMP-02.
+          description: Conservé du DICT ; PENDING_APPROVAL avec COMP-03 (relais d’événements).
         referenceStatus:
           type: string
           x-status-catalog: PENDING_APPROVAL

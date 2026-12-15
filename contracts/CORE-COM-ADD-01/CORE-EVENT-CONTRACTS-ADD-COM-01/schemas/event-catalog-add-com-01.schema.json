@@ -54,6 +54,7 @@
               "CORE-PAY-02",
               "CORE-MDM-01",
               "CORE-MDM-02",
+              "CORE-COM-01",
               "CORE-INT-01",
               "CORE-OBS-01"
             ]
@@ -69,6 +70,7 @@
                 "CORE-PAY-02",
                 "CORE-MDM-01",
                 "CORE-MDM-02",
+                "CORE-COM-01",
                 "CORE-INT-01",
                 "CORE-OBS-01"
               ]

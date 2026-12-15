@@ -6,7 +6,7 @@
 | Version | 1.0 — proposition Phase 2 |
 | Statut | PROPOSED / PENDING_APPROVAL pour les choix ouverts |
 | Service | CORE-PAY-02 — Payment Webhook Service |
-| Composant | COMP-03 |
+| Composant | COMP-04 |
 | Base physique cible | AGRIKONNECT_DB_01 |
 | Schéma / propriétaire logique | core_payment_webhook |
 | Périmètre | CORE-MESH exclusivement ; aucun objet métier des Blocs 1/2/3 |
@@ -151,7 +151,7 @@ Notes de conception :
 | event_type | text | NOT NULL | — | Harmonisation GATE-A de event_code. |
 | external_operation_reference | text | NULL | — | — |
 | internal_operation_reference | text | NULL | — | Référence logique sans FK vers CORE-PAY-01. |
-| destination_service | text | NULL | — | Conservé du DICT ; PENDING_APPROVAL avec COMP-02. |
+| destination_service | text | NULL | — | Conservé du DICT ; PENDING_APPROVAL avec COMP-03 (relais d’événements). |
 | reference_status | text | NOT NULL | — | — |
 | created_at | timestamptz | NOT NULL | — | — |
 | published_at | timestamptz | NULL | — | Conservé du DICT pour l'historique de publication. |
@@ -346,7 +346,7 @@ La volumétrie reste qualitative. Aucun volume, RPO/RTO, seuil de performance, d
 | RES-18 | Contrats fournisseurs, anti-rejeu, états et stratégie sans ID externe : PENDING_APPROVAL. |
 | PAY-02-D08 | Rétention et chiffrement du payload référencé : durées TBD. |
 | PAY-02-D10 | Multi-références et publication via CORE-EVT-02 : cardinalité et outbox à confirmer. |
-| COMP-02 | `destination_service` reste PENDING_APPROVAL ; aucune FK ou règle de routage implicite. |
+| COMP-03 | `destination_service` reste PENDING_APPROVAL ; aucune FK ou règle de routage implicite. |
 | RES-08 | Durées de rétention/archivage/purge : TBD ; aucune durée chiffrée. |
 | RES-10 | Volumes, SLO et seuils de performance : TBD ; partitionnement initial non retenu. |
 | GATE-C | Le présent dossier et son DDL sont PROPOSED ; aucun statut APPROVED n'est auto-attribué. |

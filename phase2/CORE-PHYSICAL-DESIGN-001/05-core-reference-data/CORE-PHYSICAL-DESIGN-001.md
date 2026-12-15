@@ -6,7 +6,7 @@
 | Version | 1.0 — proposition Phase 2 |
 | Statut | PROPOSED / PENDING_APPROVAL pour les choix ouverts |
 | Service | CORE-MDM-01 — Reference Data Service |
-| Composant | COMP-04 |
+| Composant | COMP-02 |
 | Base physique cible | AGRIKONNECT_DB_01 |
 | Schéma / propriétaire logique | core_reference_data |
 | Périmètre | CORE-MESH exclusivement ; aucun objet métier des Blocs 1/2/3 |

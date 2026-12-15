@@ -20,7 +20,7 @@
           "const": "1.0.0"
         },
         "producerService": {
-          "const": "CORE-INT-01"
+          "const": "CORE-COM-01"
         },
         "dataClassification": {
           "const": "interne"
@@ -43,7 +43,7 @@
   ],
   "x-status": "PROPOSED",
   "x-compatibility": "BACKWARD",
-  "x-producer": "CORE-INT-01",
+  "x-producer": "CORE-COM-01",
   "x-consumers": [
     "CORE-OBS-01"
   ],

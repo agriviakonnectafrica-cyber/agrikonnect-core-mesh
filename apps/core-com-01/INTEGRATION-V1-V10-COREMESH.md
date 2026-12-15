@@ -5,11 +5,11 @@ Carte de portage associée : `COREMESH-DIRECT-IMPLANTATION-MAP.md` v1.0.
 Charte applicable : AGK-ARCH-GLOBAL-001 (§ 2.1, § 6.2 CORE-INT-01, § 6.4, § 6.5, § 8, § 9).
 Statut global : **PROPOSÉ** (contrats implémentés et testés localement, à approuver ; aucun déploiement).
 
-Ce service couvre les capacités CORE-INT-01 de la charte : Push, Messages et SMS, Appels audio, Statuts éphémères 24 h et profil de communication. Il couvre aussi la partie serveur de la synchronisation Offline (idempotence `localTempId` et delta). Il **consomme** l'identité de V1 et n'en est jamais propriétaire.
+Ce service (COMP-05, CORE-COM-01) couvre les capacités de communication que la charte rangeait sous CORE-INT-01 : Push, Messages et SMS, Appels audio, Statuts éphémères 24 h et profil de communication. Il couvre aussi la partie serveur de la synchronisation Offline (idempotence `localTempId` et delta). Il **consomme** l'identité de V1 et n'en est jamais propriétaire.
 
 **Clarification architecturale (v1.2).** Ce n'est **pas** un microservice séparé.
 
-- Son code sera implanté directement dans les services natifs CORE-MESH : CORE-INT-01, CORE-EVT-01/02, CORE-MDM-02 et `@agrikonnect/core-common`.
+- Son code sera implanté directement dans les services natifs CORE-MESH : CORE-COM-01 (COMP-05), CORE-EVT-01/02, CORE-MDM-02 et `@agrikonnect/core-common`.
 - Il n'y a **aucune passerelle** entre CORE-MESH et lui : CORE-MESH expose ces modules à V1–V10 par `/api/v1` et les événements `domaine.entite.action.vN`.
 - Il n'a **aucune dépendance SQL** aux tables V1. L'identité n'est consommée que comme `IdentityContext` abstrait (`userId`, `organizationId`, `roles`, `permissions`, `verified`).
 
@@ -110,7 +110,7 @@ Une réponse 200 vaut « profil ACTIF » : c'est V1 qui refuse lui-même un comp
 ```json
 {
   "event_id": "uuid", "event_type": "comm.message.sent.v1", "schema_version": 1,
-  "occurred_at": "2026-12-09T10:00:00.000Z", "producer": "core-int-01.communication",
+  "occurred_at": "2026-12-09T10:00:00.000Z", "producer": "core-com-01.communication",
   "correlation_id": "…", "causation_id": null,
   "tenant": { "organization_id": "…" }, "resource": { "type": "message", "id": "…" },
   "actor_id": "uuid", "classification": "internal",
@@ -358,7 +358,7 @@ Référence : AGK-COMM-INT-001 · **Version 1.1** · 2026-12-09
 Charte applicable : AGK-ARCH-GLOBAL-001 (§ 2.1, § 6.2 CORE-INT-01, § 6.4, § 6.5, § 8, § 9).
 Statut global : **PROPOSÉ** (contrats implémentés et testés localement, à approuver ; aucun déploiement).
 
-Ce service couvre les capacités CORE-INT-01 de la charte : Push, Messages et SMS, Appels audio, Statuts éphémères 24 h et profil de communication. Il couvre aussi la partie serveur de la synchronisation Offline (idempotence `localTempId` et delta). Il **consomme** l'identité de V1 et n'en est jamais propriétaire.
+Ce service (COMP-05, CORE-COM-01) couvre les capacités de communication que la charte rangeait sous CORE-INT-01 : Push, Messages et SMS, Appels audio, Statuts éphémères 24 h et profil de communication. Il couvre aussi la partie serveur de la synchronisation Offline (idempotence `localTempId` et delta). Il **consomme** l'identité de V1 et n'en est jamais propriétaire.
 
 **Historique des versions** (charte § 0 point 6 : pas de modification rétroactive)
 
@@ -444,7 +444,7 @@ Une réponse 200 vaut « profil ACTIF » : c'est V1 qui refuse lui-même un comp
 ```json
 {
   "event_id": "uuid", "event_type": "comm.message.sent.v1", "schema_version": 1,
-  "occurred_at": "2026-12-09T10:00:00.000Z", "producer": "core-int-01.communication",
+  "occurred_at": "2026-12-09T10:00:00.000Z", "producer": "core-com-01.communication",
   "correlation_id": "…", "causation_id": null,
   "tenant": { "organization_id": "…" }, "resource": { "type": "message", "id": "…" },
   "actor_id": "uuid", "classification": "internal",

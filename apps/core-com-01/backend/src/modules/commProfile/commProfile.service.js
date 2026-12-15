@@ -1,5 +1,5 @@
 /**
- * Profil de COMMUNICATION (CORE-INT-01) — distinct du profil métier V1.
+ * Profil de COMMUNICATION (CORE-COM-01, COMP-05) — distinct du profil métier V1.
  *
  * Contenu : nom affiché et avatar pour la messagerie, humeur, visibilité
  * (vu à / accusés de lecture / audience par défaut des statuts), heures de

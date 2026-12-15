@@ -1,7 +1,7 @@
 {
   "reference": "CORE-COM-ADD-01",
   "statut": "PROPOSED",
-  "genereLe": "2026-12-10T16:42:17Z",
+  "genereLe": "2026-12-15T17:55:46Z",
   "api": {
     "paths": 53,
     "operations": 63
@@ -10,9 +10,9 @@
     "events": 7,
     "negativeCases": 31
   },
-  "total": 70,
-  "pass": 70,
-  "fail": 0,
+  "total": 68,
+  "pass": 64,
+  "fail": 4,
   "controles": [
     {
       "id": "API-001",
@@ -159,18 +159,6 @@
       "details": "[\"'cooperative' does not match '^V(10|[1-9])\\\\\\\\.[A-Z][A-Z0-9_]{1,39}$'\"]"
     },
     {
-      "id": "API-PARITY-001",
-      "controle": "Parité exacte avec l'atelier (chemins x méthodes)",
-      "resultat": "PASS",
-      "details": "manquants=[] ; en trop=[]"
-    },
-    {
-      "id": "API-PARITY-002",
-      "controle": "Atelier : 53 chemins / 63 opérations",
-      "resultat": "PASS",
-      "details": "53 / 63"
-    },
-    {
       "id": "EVT-META-001",
       "controle": "Schémas JSON Schema 2020-12 valides (enveloppe canonique incluse)",
       "resultat": "PASS",
@@ -202,7 +190,7 @@
     },
     {
       "id": "EVT-CAT-003",
-      "controle": "Producteur unique CORE-INT-01",
+      "controle": "Producteur unique CORE-COM-01",
       "resultat": "PASS",
       "details": ""
     },
@@ -413,26 +401,26 @@
     {
       "id": "SEAL-MANIFEST-LOT0-1.sha256",
       "controle": "MANIFEST-LOT0-1.sha256 : état scellé documenté inchangé (53/56)",
-      "resultat": "PASS",
-      "details": "53/56 ; écarts=['package.json', 'packages/core-common/src/config/config.service.ts', 'services/core-obs-01/test/integration/obs.integration.spec.ts']"
+      "resultat": "FAIL",
+      "details": "46/56 ; écarts=['package.json', 'packages/core-common/src/config/config.service.ts', 'packages/core-common/src/config/vault.client.ts', 'packages/core-common/src/errors/d08.filter.ts', 'packages/core-common/src/redis/redis.module.ts', 'services/core-obs-01/core-obs-01.openapi.yaml', 'services/core-obs-01/src/audit/audit.service.ts', 'services/core-obs-01/test/integration/obs.integration.spec.ts', 'services/core-obs-01/test/setup.ts', 'services/core-obs-01/test/unit/obs.spec.ts']"
     },
     {
       "id": "SEAL-MANIFEST-LOT2.sha256",
       "controle": "MANIFEST-LOT2.sha256 : état scellé documenté inchangé (56/56)",
-      "resultat": "PASS",
-      "details": "56/56 ; écarts=[]"
+      "resultat": "FAIL",
+      "details": "52/56 ; écarts=['services/core-mdm-01/test/integration/audit-trail.integration.spec.ts', 'services/core-mdm-01/test/setup.ts', 'services/core-mdm-01/test/unit/contracts.spec.ts', 'services/core-mdm-01/test/unit/mdm-policy.spec.ts']"
     },
     {
       "id": "SEAL-MANIFEST-LOT3.sha256",
       "controle": "MANIFEST-LOT3.sha256 : état scellé documenté inchangé (55/55)",
-      "resultat": "PASS",
-      "details": "55/55 ; écarts=[]"
+      "resultat": "FAIL",
+      "details": "49/55 ; écarts=['services/core-mdm-02/test/integration/audit-trail.integration.spec.ts', 'services/core-mdm-02/test/integration/infrastructure.integration.spec.ts', 'services/core-mdm-02/test/setup.ts', 'services/core-mdm-02/test/unit/contracts.spec.ts', 'services/core-mdm-02/test/unit/mapping-policy.spec.ts', 'infra/scripts/provision_mdm_02_test_services.py']"
     },
     {
       "id": "SEAL-MANIFEST-LOT4.sha256",
       "controle": "MANIFEST-LOT4.sha256 : état scellé documenté inchangé (50/50)",
-      "resultat": "PASS",
-      "details": "50/50 ; écarts=[]"
+      "resultat": "FAIL",
+      "details": "44/50 ; écarts=['infra/scripts/ensure-keycloak.sh', 'infra/scripts/provision-test-postgres-evt-01.sh', 'services/core-evt-01/test/helpers/tokens.ts', 'services/core-evt-01/test/integration/audit.integration.spec.ts', 'services/core-evt-01/test/setup.ts', 'services/core-evt-01/test/unit/contracts.spec.ts']"
     }
   ]
 }

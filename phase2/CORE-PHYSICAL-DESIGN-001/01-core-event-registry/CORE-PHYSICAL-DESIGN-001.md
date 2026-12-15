@@ -6,7 +6,7 @@
 | Version | 1.0 — proposition Phase 2 |
 | Statut | PROPOSED / PENDING_APPROVAL pour les choix ouverts |
 | Service | CORE-EVT-01 — Event Registry Service |
-| Composant | COMP-01 / COMP-02 |
+| Composant | COMP-03 |
 | Base physique cible | AGRIKONNECT_DB_02 |
 | Schéma / propriétaire logique | core_event_registry |
 | Périmètre | CORE-MESH exclusivement ; aucun objet métier des Blocs 1/2/3 |

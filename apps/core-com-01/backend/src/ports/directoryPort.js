@@ -15,7 +15,7 @@
  *  - `integration` : fiches poussées par V1 (`POST /integration/directory`) ;
  *  - `dev` : identités de développement local (`dev/identites.local.json`).
  *
- * Cible CORE-MESH : modèle de lecture de CORE-INT-01, alimenté par les
+ * Cible CORE-MESH : modèle de lecture de CORE-COM-01 (COMP-05), alimenté par les
  * événements d'identité V1 relayés par CORE-EVT-02 (voir
  * COREMESH-DIRECT-IMPLANTATION-MAP.md). Ce module ne décide d'aucune règle
  * d'identité : il reflète ce que la source lui transmet.

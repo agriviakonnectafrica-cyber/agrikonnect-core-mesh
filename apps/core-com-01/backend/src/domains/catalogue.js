@@ -47,7 +47,7 @@ export const DOMAINES = Object.freeze([
   {
     id: 'push',
     libelle: 'Push et notifications (in-app, préférences, appareils)',
-    cibleCoreMesh: 'CORE-INT-01 — PUSH',
+    cibleCoreMesh: 'CORE-COM-01 (COMP-05) — PUSH',
     lot: 'Lot 8',
     dossiers: ['push', 'notifications'],
     modules: [
@@ -64,7 +64,7 @@ export const DOMAINES = Object.freeze([
   {
     id: 'calls-audio',
     libelle: 'Appels AUDIO (LiveKit, micro seul : ni vidéo ni partage d’écran)',
-    cibleCoreMesh: 'CORE-INT-01 — APPELS',
+    cibleCoreMesh: 'CORE-COM-01 (COMP-05) — APPELS',
     lot: 'Lot 8',
     dossiers: ['calls'],
     modules: [
@@ -81,7 +81,7 @@ export const DOMAINES = Object.freeze([
   {
     id: 'messaging',
     libelle: 'Messagerie (conversations, groupes, pièces jointes, blocages)',
-    cibleCoreMesh: 'CORE-INT-01 — MESSAGES',
+    cibleCoreMesh: 'CORE-COM-01 (COMP-05) — MESSAGES',
     lot: 'Lot 8',
     dossiers: ['messaging'],
     modules: [
@@ -100,7 +100,7 @@ export const DOMAINES = Object.freeze([
   {
     id: 'status-24h',
     libelle: 'Statuts éphémères 24 h (texte, photo, note vocale ; vues ; purge)',
-    cibleCoreMesh: 'CORE-INT-01 — MESSAGES (statuts)',
+    cibleCoreMesh: 'CORE-COM-01 (COMP-05) — MESSAGES (statuts)',
     lot: 'Lot 8',
     dossiers: ['status'],
     modules: [
@@ -117,7 +117,7 @@ export const DOMAINES = Object.freeze([
   {
     id: 'comm-profile',
     libelle: 'Profil de COMMUNICATION (jamais le profil métier V1)',
-    cibleCoreMesh: 'CORE-INT-01 — préférences de communication',
+    cibleCoreMesh: 'CORE-COM-01 (COMP-05) — préférences de communication',
     lot: 'Lot 8',
     dossiers: ['commProfile'],
     modules: [
@@ -133,7 +133,7 @@ export const DOMAINES = Object.freeze([
   {
     id: 'sms-delivery',
     libelle: 'SMS (consentement opt-in, plafond, heures silencieuses, statuts de livraison)',
-    cibleCoreMesh: 'CORE-INT-01 — MESSAGES (SMS)',
+    cibleCoreMesh: 'CORE-COM-01 (COMP-05) — MESSAGES (SMS)',
     lot: 'Lot 8',
     dossiers: ['smsDelivery'],
     modules: [
@@ -179,8 +179,11 @@ export const SOCLE = Object.freeze({
     { chemin: 'ports/directoryPort.js', operations: ['synchroniserContexte', 'importerFiches', 'lireIdentite', 'membresActifs', 'organisationsListables', 'coordonneesSms', 'personnesJoignables', 'assurerEspacePersonnel'] },
     { chemin: 'shared/espacesPersonnels.js', operations: ['avecEspacePersonnel', 'espacesDe', 'espaceDansConversation', 'idEspacePersonnel', 'permissionsPersonnelles', 'sujetDirectPersonnes'] },
     { chemin: 'shared/audit.js', operations: ['audit'] },
+    { chemin: 'shared/relaisAuditObs.js', operations: ['relayerAuditVersObs', 'acteDepuisEvenement', 'codeActionObs'] },
+    { chemin: 'ports/coreMeshLinksPort.js', operations: ['chargerLiensCoreMesh', 'liensCoreMesh', 'definirLiensCoreMesh', 'lireReglagesLiens'] },
+    { chemin: 'middleware/origineCoreMesh.js', operations: ['origineCoreMesh'] },
   ],
-  modeles: ['commOutboxEvent', 'commAuditEvent', 'commDirectoryUser', 'commDirectoryOrganization', 'commDirectoryMembership', 'rateLimitHit'],
+  modeles: ['commOutboxEvent', 'commAuditEvent', 'commAuditObsRelay', 'commDirectoryUser', 'commDirectoryOrganization', 'commDirectoryMembership', 'rateLimitHit'],
 });
 
 /**

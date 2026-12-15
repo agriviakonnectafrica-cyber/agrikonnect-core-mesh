@@ -10,7 +10,7 @@ info:
   x-status: PROPOSED
   x-gate: GATE-E PENDING_APPROVAL
   x-service-code: CORE-OBS-01
-  x-component: COMP-06
+  x-component: COMP-01
   x-logical-database: core_audit_event
   x-physical-database: AGRIKONNECT_DB_01
   x-mono-tenant: true

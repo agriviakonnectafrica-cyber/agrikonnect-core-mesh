@@ -28,7 +28,9 @@ import crypto from 'node:crypto';
 import { env } from '../config/env.js';
 import { logger } from '../shared/http/logger.js';
 
-export const PRODUCTEUR = 'core-int-01.communication';
+// COMP-NUMEROTATION-001 : la communication est COMP-05 (CORE-COM-01), distincte de
+// COMP-06 (CORE-INT-01, intégrations externes). Ancien libellé : core-int-01.communication.
+export const PRODUCTEUR = 'core-com-01.communication';
 export const MOTIF_TYPE_EVENEMENT = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\.v([1-9]\d*)$/;
 
 /** Clés interdites dans un payload (données personnelles ou contenu). */

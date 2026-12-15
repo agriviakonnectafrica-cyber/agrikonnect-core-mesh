@@ -1,18 +1,18 @@
 openapi: 3.1.0
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
-  title: AGRIKONNECT CORE-MESH — CORE-INT-01 Communication API (addendum CORE-API-CONTRACTS-ADD-COM-01)
+  title: AGRIKONNECT CORE-MESH — CORE-COM-01 (COMP-05) Communication API (addendum CORE-API-CONTRACTS-ADD-COM-01)
   version: 0.1.0-proposal
   description: 'Push, appels audio seuls, messagerie et pièces jointes, statuts 24 h, profil de communication, SMS, synchronisation
-    hors ligne et intégration inter-blocs V1..V10, implantés NATIVEMENT dans CORE-INT-01 (aucune passerelle vers un service
-    externe).
+    hors ligne et intégration inter-blocs V1..V10, implantés NATIVEMENT dans CORE-COM-01 (COMP-05) (aucune passerelle vers
+    un service externe).
 
 
     Statut PROPOSED : aucun endpoint n''est implémenté ni déployé. Le temps réel (/realtime) est décrit dans `x-realtime`
     (WebSocket, hors périmètre OpenAPI).'
   x-status: PROPOSED
   x-gate: Revue architecte de l'addendum puis ouverture du Lot 8
-  x-service-code: CORE-INT-01
+  x-service-code: CORE-COM-01
   x-component: COMP-05
   x-logical-database: core_communication
   x-physical-database: AGRIKONNECT_DB_02
@@ -23,7 +23,7 @@ info:
   x-supersedes: CORE-COM-CONTRACT-PROPOSAL-001 (surface d'intégration reprise et réconciliée, § 4 de l'addendum).
 servers:
 - url: /
-  description: Serveur relatif ; routage APISIX vers CORE-INT-01.
+  description: Serveur relatif ; routage APISIX vers CORE-COM-01.
 security:
 - v1UserJwt: []
 tags:
@@ -65,7 +65,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
   /api/v1/me:
     get:
@@ -110,7 +110,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
   /api/v1/me/push-devices:
     get:
@@ -154,7 +154,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
     post:
       operationId: registerPushDevice
@@ -203,7 +203,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
   /api/v1/me/push-devices/{id}:
     delete:
@@ -252,7 +252,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
   /api/v1/notifications:
     get:
@@ -319,7 +319,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: notifications.read
       x-idempotency: aucune
   /api/v1/notifications/read-all:
@@ -362,7 +362,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: notifications.write
       x-idempotency: aucune
   /api/v1/notifications/{id}/read:
@@ -412,7 +412,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: notifications.write
       x-idempotency: aucune
   /api/v1/notifications/preferences:
@@ -457,7 +457,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: notifications.read
       x-idempotency: aucune
     put:
@@ -509,7 +509,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: notifications.write
       x-idempotency: aucune
   /api/v1/notifications/register-token:
@@ -560,7 +560,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
   /api/v1/notifications/send-test:
     post:
@@ -610,7 +610,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
   /api/v1/messaging/blocks:
     get:
@@ -669,7 +669,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.read
       x-idempotency: aucune
     post:
@@ -726,7 +726,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: aucune
   /api/v1/messaging/blocks/{userId}:
@@ -778,7 +778,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: aucune
   /api/v1/messaging/conversations:
@@ -837,7 +837,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: Idempotency-Key facultative
     get:
@@ -898,7 +898,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.read
       x-idempotency: aucune
   /api/v1/messaging/contacts:
@@ -949,7 +949,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.read
       x-idempotency: aucune
   /api/v1/messaging/groups:
@@ -1008,7 +1008,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: Idempotency-Key facultative
   /api/v1/messaging/conversations/{id}/members:
@@ -1065,7 +1065,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: aucune
   /api/v1/messaging/conversations/{id}/members/{orgId}:
@@ -1121,7 +1121,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: aucune
   /api/v1/messaging/attachments/upload-url:
@@ -1174,7 +1174,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: aucune
   /api/v1/messaging/sync:
@@ -1227,7 +1227,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.read
       x-idempotency: aucune
   /api/v1/messaging/conversations/{id}/peers:
@@ -1276,7 +1276,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.read
       x-idempotency: aucune
   /api/v1/messaging/conversations/{id}/messages:
@@ -1341,7 +1341,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.read
       x-idempotency: aucune
     post:
@@ -1397,7 +1397,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: aucune
   /api/v1/messaging/conversations/{id}/archive:
@@ -1446,7 +1446,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: aucune
   /api/v1/messaging/conversations/{id}/block:
@@ -1503,7 +1503,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.moderate
       x-idempotency: aucune
   /api/v1/calls/config:
@@ -1548,7 +1548,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: calls.join
       x-idempotency: aucune
   /api/v1/calls:
@@ -1595,7 +1595,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: calls.join
       x-idempotency: aucune
     post:
@@ -1648,7 +1648,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: calls.start
       x-idempotency: Idempotency-Key facultative
   /api/v1/calls/eligible:
@@ -1700,7 +1700,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: calls.start
       x-idempotency: aucune
   /api/v1/calls/history:
@@ -1751,7 +1751,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.read
       x-idempotency: aucune
   /api/v1/calls/{id}:
@@ -1799,7 +1799,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: calls.join
       x-idempotency: aucune
   /api/v1/calls/{id}/accept:
@@ -1848,7 +1848,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: calls.join
       x-idempotency: aucune
   /api/v1/calls/{id}/decline:
@@ -1897,7 +1897,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: calls.join
       x-idempotency: aucune
   /api/v1/calls/{id}/cancel:
@@ -1946,7 +1946,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: calls.join
       x-idempotency: aucune
   /api/v1/calls/{id}/leave:
@@ -1995,7 +1995,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: calls.join
       x-idempotency: aucune
   /api/v1/calls/{id}/end:
@@ -2044,7 +2044,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: calls.join
       x-idempotency: aucune
   /api/v1/calls/{id}/token:
@@ -2093,7 +2093,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: calls.join
       x-idempotency: aucune
   /api/v1/statuses:
@@ -2140,7 +2140,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.read
       x-idempotency: aucune
     post:
@@ -2198,7 +2198,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: Idempotency-Key facultative
   /api/v1/statuses/media/upload-url:
@@ -2251,7 +2251,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: aucune
   /api/v1/statuses/{id}/view:
@@ -2302,7 +2302,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.read
       x-idempotency: aucune
   /api/v1/statuses/{id}/viewers:
@@ -2351,7 +2351,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: aucune
   /api/v1/statuses/{id}:
@@ -2400,7 +2400,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: messages.write
       x-idempotency: aucune
   /api/v1/comm-profile:
@@ -2444,7 +2444,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
     put:
       operationId: updateCommProfile
@@ -2495,7 +2495,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
   /api/v1/comm-profile/avatar/upload-url:
     post:
@@ -2546,7 +2546,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
   /api/v1/sms/consent:
     get:
@@ -2590,7 +2590,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: sms.consent
       x-idempotency: aucune
     post:
@@ -2642,7 +2642,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: sms.consent
       x-idempotency: aucune
     delete:
@@ -2694,7 +2694,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: sms.consent
       x-idempotency: aucune
   /api/v1/sms/settings:
@@ -2739,7 +2739,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
   /api/v1/sms/messages:
     get:
@@ -2825,7 +2825,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: sms.read
       x-idempotency: aucune
   /api/v1/sms/messages/{id}:
@@ -2874,7 +2874,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: sms.read
       x-idempotency: aucune
   /api/v1/sms/batches:
@@ -2919,7 +2919,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: sms.read
       x-idempotency: aucune
   /api/v1/sms/test-send:
@@ -2972,7 +2972,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-permission: sms.send
       x-idempotency: aucune
   /api/v1/webhooks/twilio/status:
@@ -3026,7 +3026,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
   /api/v1/webhooks/livekit:
     post:
@@ -3076,7 +3076,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: aucune
   /api/v1/integration/conversations:
     post:
@@ -3135,7 +3135,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: Idempotency-Key obligatoire
   /api/v1/integration/notifications:
     post:
@@ -3188,7 +3188,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: Idempotency-Key obligatoire
   /api/v1/integration/sms:
     post:
@@ -3242,7 +3242,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: Idempotency-Key obligatoire
   /api/v1/integration/directory:
     post:
@@ -3295,7 +3295,7 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
       x-status: PROPOSED
-      x-lot: Lot 8 — CORE-INT-01
+      x-lot: COMP-05 — CORE-COM-01
       x-idempotency: Idempotency-Key obligatoire
 components:
   securitySchemes:

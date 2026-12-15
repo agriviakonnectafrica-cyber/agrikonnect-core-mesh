@@ -19,7 +19,7 @@
       "eventType": "comm.conversation.opened.v1",
       "title": "Conversation ouverte",
       "description": "Conversation ouverte — contrat proposé (addendum ADD-COM-01).",
-      "producer": "CORE-INT-01",
+      "producer": "CORE-COM-01",
       "consumers": [
         "CORE-OBS-01"
       ],
@@ -49,7 +49,7 @@
       "eventType": "comm.message.sent.v1",
       "title": "Message accepté",
       "description": "Message accepté — contrat proposé (addendum ADD-COM-01).",
-      "producer": "CORE-INT-01",
+      "producer": "CORE-COM-01",
       "consumers": [
         "CORE-OBS-01"
       ],
@@ -79,7 +79,7 @@
       "eventType": "comm.call.started.v1",
       "title": "Appel audio lancé",
       "description": "Appel audio lancé — contrat proposé (addendum ADD-COM-01).",
-      "producer": "CORE-INT-01",
+      "producer": "CORE-COM-01",
       "consumers": [
         "CORE-OBS-01"
       ],
@@ -109,7 +109,7 @@
       "eventType": "comm.call.ended.v1",
       "title": "Appel terminé",
       "description": "Appel terminé — contrat proposé (addendum ADD-COM-01).",
-      "producer": "CORE-INT-01",
+      "producer": "CORE-COM-01",
       "consumers": [
         "CORE-OBS-01"
       ],
@@ -139,7 +139,7 @@
       "eventType": "comm.notification.requested.v1",
       "title": "Notification demandée",
       "description": "Notification demandée — contrat proposé (addendum ADD-COM-01).",
-      "producer": "CORE-INT-01",
+      "producer": "CORE-COM-01",
       "consumers": [
         "CORE-OBS-01"
       ],
@@ -169,7 +169,7 @@
       "eventType": "comm.status.published.v1",
       "title": "Statut publié",
       "description": "Statut publié — contrat proposé (addendum ADD-COM-01).",
-      "producer": "CORE-INT-01",
+      "producer": "CORE-COM-01",
       "consumers": [
         "CORE-OBS-01"
       ],
@@ -199,7 +199,7 @@
       "eventType": "comm.push.dispatched.v1",
       "title": "Envoi Push traité",
       "description": "Envoi Push traité — contrat proposé (addendum ADD-COM-01).",
-      "producer": "CORE-INT-01",
+      "producer": "CORE-COM-01",
       "consumers": [
         "CORE-OBS-01"
       ],
