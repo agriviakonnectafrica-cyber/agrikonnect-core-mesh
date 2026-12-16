@@ -45,6 +45,10 @@ SQL
 # Les migrations Flyway sont appliquées UNE seule fois : la présence de la table
 # socle `reference_domain` atteste du passage de V001 (schéma immuable, append-only).
 applied=$("${psql_base[@]}" -d "$DB_NAME" -Atc "SELECT to_regclass('${SCHEMA_NAME}.reference_domain') IS NOT NULL" 2>/dev/null || echo f)
+# Fail-closed (mission V1-COREMESH, Phase 1) : la table repère ne suffit pas.
+# Journal incomplet → structure comparée à une base de référence vierge ; écart → code 3.
+. "$(dirname "${BASH_SOURCE[0]}")/lib/socle-fail-closed.sh"
+[ "$applied" = "t" ] && socle_controler "${BASH_SOURCE[0]}" 4 "mdm-01"
 if [ "$applied" = "t" ]; then
   echo "[MIGRATION mdm-01] déjà appliquées (reference_domain présente) — idempotence respectée"
 else

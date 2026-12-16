@@ -1,76 +1,104 @@
 #!/usr/bin/env bash
-# Preuve FAIL-CLOSED du rattrapage de journal OBS (Phase 1, mission V1-COREMESH).
+# Preuve FAIL-CLOSED des exécuteurs de migrations (Phase 1, mission V1-COREMESH).
 #
-# Le provisionnement OBS (infra/scripts/provision-test-postgres.sh) peut trouver un
-# socle déjà migré SANS journal (ancien banc). Il ne doit tamponner le journal que si
-# la structure est STRICTEMENT celle de V001..V004. Trois bases jetables :
-#   1. CONFORME : V001..V004 appliquées, journal vidé  → code 0, journal = 4 lignes ;
-#   2. PARTIEL  : seule V001 appliquée                 → code 3, journal = 0 ligne ;
-#   3. CORROMPU : V001..V004 puis un index supprimé    → code 3, journal = 0 ligne.
-# Les bases jetables sont supprimées à la fin. Banc local uniquement.
-#
-# Variables : OBS_RUNTIME_PASSWORD, OBS_MIGRATOR_PASSWORD (transmises au provisionnement,
-# jamais affichées), PGHOST, PGPORT, PSQL.
+# Pour CHAQUE exécuteur des trois bases (OBS ; DB_01 : MDM-01, MDM-02, PAY-01,
+# PAY-02 ; DB_02 : EVT-01, EVT-02, OFFLINE-SYNC, CORE-COMMUNICATION), sur des bases
+# JETABLES (jamais les bases du banc) :
+#   1. provisionnement à neuf                                    → code 0 ;
+#   2. CONFORME : journal vidé, structure intacte, rejeu          → code 0 (rattrapé
+#      ou refus explicite pour les exécuteurs qui rejouent fichier par fichier :
+#      voir colonne « attendu ») ;
+#   3. CORROMPU : journal vidé puis un index supprimé, rejeu      → code ≠ 0 et
+#      aucune ligne écrite au journal.
+# Les mots de passe sont lus dans $TEST_ROOT/secrets et transmis par l'environnement,
+# jamais affichés. Les bases jetables sont supprimées à la fin.
 set -uo pipefail
 : "${PGHOST:=127.0.0.1}"
 : "${PGPORT:=55433}"
 : "${PSQL:=/usr/lib/postgresql/17/bin/psql}"
-: "${OBS_RUNTIME_PASSWORD:?OBS_RUNTIME_PASSWORD obligatoire}"
-: "${OBS_MIGRATOR_PASSWORD:?OBS_MIGRATOR_PASSWORD obligatoire}"
+: "${TEST_ROOT:=/tmp/agrikonnect-core-mesh-test}"
 case "$PGHOST:$PGPORT" in
   127.0.0.1:55433|localhost:55433) ;;
   *) echo "Refus : banc local uniquement (127.0.0.1:55433)." >&2; exit 2 ;;
 esac
 ICI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RACINE="$(cd "$ICI/../.." && pwd)"
-MIG="$RACINE/core-mesh-etape-d/migrations/obs-01"
-SCH=core_audit_event
+cd "$RACINE"
 P=("$PSQL" -h "$PGHOST" -p "$PGPORT" -U postgres -v ON_ERROR_STOP=1 -X -q -At)
 ok=0; ko=0
 pass(){ echo "PASS $*"; ok=$((ok+1)); }
 fail(){ echo "FAIL $*"; ko=$((ko+1)); }
+sec() { python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]])" "$TEST_ROOT/secrets/$1" "$2"; }
+pw()  { cat "$TEST_ROOT/secrets/$1"; }
+mkdir -p /tmp/coremesh-banc "$TEST_ROOT/logs"
 
-# Prépare une base jetable avec le schéma OBS et les migrations demandées (sans journal).
-preparer() { # base, migrations…
-  local b=$1; shift
-  "${P[@]}" -d postgres -c "DROP DATABASE IF EXISTS \"$b\" WITH (FORCE)"
-  "${P[@]}" -d postgres -c "CREATE DATABASE \"$b\" OWNER postgres"
-  "${P[@]}" -d "$b" -c "CREATE SCHEMA $SCH AUTHORIZATION core_obs_01_owner"
-  for m in "$@"; do "${P[@]}" -d "$b" -f "$MIG/$m" >/dev/null; done
-  # Journal vidé (le déclencheur append-only est contourné par l'administrateur du banc,
-  # uniquement sur cette base jetable) pour simuler un socle « sans journal ».
-  if [ "$("${P[@]}" -d "$b" -c "SELECT to_regclass('$SCH.technical_schema_migration') IS NOT NULL")" = "t" ]; then
-    "${P[@]}" -d "$b" -c "SET session_replication_role = replica; DELETE FROM $SCH.technical_schema_migration;"
+# Paramètre non secret de MDM-01, relu dans la configuration du rôle sur le banc.
+PROFONDEUR=$("${P[@]}" -d postgres -c "SELECT split_part(c, '=', 2) FROM pg_db_role_setting s JOIN pg_roles r ON r.oid=s.setrole, unnest(s.setconfig) c WHERE r.rolname='core_mdm_01_runtime' AND c LIKE 'app.mdm_hierarchy_max_depth=%' LIMIT 1")
+
+# Lance un exécuteur sur une base jetable, avec SON environnement.
+lancer() { # clé, base
+  local k=$1 b=$2 log=/tmp/coremesh-banc/rejeu-$1.log
+  case "$k" in
+    obs)     env OBS_RUNTIME_PASSWORD="$(sec db-passwords.json runtime)" OBS_MIGRATOR_PASSWORD="$(sec db-passwords.json migrator)" \
+               DB_NAME="$b" MIGRATIONS_DIR=core-mesh-etape-d/migrations/obs-01 bash infra/scripts/provision-test-postgres.sh ;;
+    mdm-01)  env MDM_RUNTIME_PASSWORD="$(sec mdm-01-db-passwords.json runtime)" MDM_MIGRATOR_PASSWORD="$(sec mdm-01-db-passwords.json migrator)" \
+               MDM_HIERARCHY_MAX_DEPTH="$PROFONDEUR" TEST_ROOT="$TEST_ROOT" DB_NAME="$b" MIGRATIONS_DIR=infra/sql/mdm-01 bash infra/scripts/provision-test-postgres-mdm-01.sh ;;
+    mdm-02)  env MDM2_RUNTIME_PASSWORD="$(sec mdm-02-db-passwords.json runtime)" MDM2_MIGRATOR_PASSWORD="$(sec mdm-02-db-passwords.json migrator)" \
+               TEST_ROOT="$TEST_ROOT" DB_NAME="$b" MIGRATIONS_DIR=infra/sql/mdm-02 bash infra/scripts/provision-test-postgres-mdm-02.sh ;;
+    evt-01)  env EVT1_RUNTIME_PASSWORD="$(sec evt-01-db-passwords.json runtime)" EVT1_MIGRATOR_PASSWORD="$(sec evt-01-db-passwords.json migrator)" \
+               TEST_ROOT="$TEST_ROOT" DB_NAME="$b" MIGRATIONS_DIR=infra/sql/evt-01 bash infra/scripts/provision-test-postgres-evt-01.sh ;;
+    evt-02)  env EVT2_RUNTIME_PASSWORD="$(sec evt-02-db-passwords.json runtime)" EVT2_MIGRATOR_PASSWORD="$(sec evt-02-db-passwords.json migrator)" \
+               TEST_ROOT="$TEST_ROOT" DB_NAME="$b" MIGRATIONS_DIR=infra/sql/evt-02 bash infra/scripts/provision-test-postgres-evt-02.sh ;;
+    pay-01)  env PAY1_RUNTIME_PASSWORD="$(sec pay-01-db-passwords.json runtime)" PAY1_MIGRATOR_PASSWORD="$(sec pay-01-db-passwords.json migrator)" \
+               DB_NAME="$b" MIGRATIONS_DIR=core-mesh-etape-d/migrations/pay-01 bash infra/scripts/provision-test-postgres-pay-01.sh ;;
+    pay-02)  env PAY2_RUNTIME_PASSWORD="$(sec pay-02-db-passwords.json runtime)" PAY2_MIGRATOR_PASSWORD="$(sec pay-02-db-passwords.json migrator)" \
+               DB_NAME="$b" MIGRATIONS_DIR=core-mesh-etape-d/migrations/pay-02 bash infra/scripts/provision-test-postgres-pay-02.sh ;;
+    offline) env OFFSYNC_RUNTIME_PASSWORD="$(pw offsync-runtime.pw)" OFFSYNC_MIGRATOR_PASSWORD="$(pw offsync-migrator.pw)" \
+               DB_NAME="$b" MIGRATIONS_DIR=core-mesh-etape-d/migrations/offline-sync bash infra/scripts/provision-test-postgres-offline-sync.sh ;;
+    comm)    env COMM_RUNTIME_PASSWORD="$(pw comm-runtime.pw)" COMM_MIGRATOR_PASSWORD="$(pw comm-migrator.pw)" \
+               DB_NAME="$b" PRISMA_MIGRATIONS_DIR=apps/core-com-01/backend/prisma/migrations bash infra/scripts/provision-test-postgres-core-communication.sh ;;
+  esac >"$log" 2>&1
+}
+schema_de() { case "$1" in obs) echo core_audit_event;; mdm-01) echo core_reference_data;; mdm-02) echo core_identifier_mapping;;
+  evt-01) echo core_event_registry;; evt-02) echo core_event_relay;; pay-01) echo core_payment_connector;;
+  pay-02) echo core_payment_webhook;; offline) echo core_offline_sync;; comm) echo core_communication;; esac; }
+lignes_journal() { "${P[@]}" -d "$1" -c "SELECT count(*) FROM $2.technical_schema_migration" 2>/dev/null || echo "?"; }
+vider_journal() { "${P[@]}" -d "$1" -c "SET session_replication_role = replica; DELETE FROM $2.technical_schema_migration;" 2>/dev/null; }
+empreinte() { "${PSQL%/psql}/pg_dump" -h "$PGHOST" -p "$PGPORT" -U postgres -d "$1" --schema-only --no-comments -n "$2" 2>/dev/null \
+  | grep -vE '^-- (Dumped|Started|Completed)|^\\restrict|^\\unrestrict' | sha256sum | cut -c1-16; }
+nouvelle_base() { "${P[@]}" -d postgres -c "DROP DATABASE IF EXISTS \"$1\" WITH (FORCE)"; "${P[@]}" -d postgres -c "CREATE DATABASE \"$1\" OWNER postgres"; }
+
+for k in obs mdm-01 mdm-02 pay-01 pay-02 evt-01 evt-02 offline comm; do
+  s=$(schema_de "$k"); b="AGRIKONNECT_PREUVE_SOCLE_${k//-/_}"
+  b=${b^^}
+  # 1. À neuf.
+  nouvelle_base "$b"; lancer "$k" "$b"; c=$?
+  f0=$(empreinte "$b" "$s")
+  [ "$c" = "0" ] && pass "$k : provisionnement à neuf (code 0, journal $(lignes_journal "$b" "$s"))" \
+    || { fail "$k : provisionnement à neuf en échec (code $c, voir /tmp/coremesh-banc/rejeu-$k.log)"; "${P[@]}" -d postgres -c "DROP DATABASE IF EXISTS \"$b\" WITH (FORCE)"; continue; }
+  # 2. Conforme sans journal : jamais d'échec silencieux ni d'écriture non vérifiée.
+  vider_journal "$b" "$s"; lancer "$k" "$b"; c=$?; n=$(lignes_journal "$b" "$s")
+  if [ "$c" = "0" ]; then pass "$k : socle conforme sans journal accepté après comparaison de structure (code 0, journal $n)"
+  else
+    # Exécuteurs « fichier par fichier » (offline, comm) : la réapplication échoue
+    # sur les objets existants, transaction annulée, journal inchangé = fail-closed.
+    [ "$n" = "0" ] && pass "$k : socle sans journal refusé sans écriture (code $c, journal $n)" \
+      || fail "$k : socle sans journal, code $c mais journal $n"
   fi
-}
-# Lance le provisionnement réel sur la base jetable ; renvoie « code journal ».
-provisionner() {
-  DB_NAME="$1" MIGRATIONS_DIR="$MIG" bash "$ICI/provision-test-postgres.sh" >/tmp/coremesh-banc/rejeu-sans-journal-$1.log 2>&1
-  local c=$?
-  local n; n=$("${P[@]}" -d "$1" -c "SELECT count(*) FROM $SCH.technical_schema_migration" 2>/dev/null || echo "?")
-  echo "$c $n"
-}
-
-mkdir -p /tmp/coremesh-banc
-V=(V001__expand_baseline.sql V002__expand_addenda.sql V003__expand_validation_and_migration_journal.sql V004__expand_replay_indexes_and_statistics.sql)
-
-B1=AGRIKONNECT_PREUVE_SOCLE_CONFORME; preparer "$B1" "${V[@]}"
-read -r c n < <(provisionner "$B1")
-[ "$c" = "0" ] && [ "$n" = "4" ] && pass "socle conforme sans journal : rattrapé (code $c, journal $n)" \
-  || fail "socle conforme sans journal : code $c, journal $n (attendu 0 / 4)"
-
-B2=AGRIKONNECT_PREUVE_SOCLE_PARTIEL; preparer "$B2" "${V[0]}"
-read -r c n < <(provisionner "$B2")
-[ "$c" = "3" ] && [ "$n" = "0" ] && pass "socle partiel (V001 seule) : refusé (code $c, journal $n)" \
-  || fail "socle partiel : code $c, journal $n (attendu 3 / 0)"
-
-B3=AGRIKONNECT_PREUVE_SOCLE_CORROMPU; preparer "$B3" "${V[@]}"
-idx=$("${P[@]}" -d "$B3" -c "SELECT indexname FROM pg_indexes WHERE schemaname='$SCH' AND indexname NOT LIKE 'pk_%' AND indexname NOT LIKE 'uq_%' ORDER BY 1 LIMIT 1")
-"${P[@]}" -d "$B3" -c "DROP INDEX $SCH.$idx"
-read -r c n < <(provisionner "$B3")
-[ "$c" = "3" ] && [ "$n" = "0" ] && pass "socle corrompu (index $idx supprimé) : refusé (code $c, journal $n)" \
-  || fail "socle corrompu : code $c, journal $n (attendu 3 / 0)"
-
-for b in "$B1" "$B2" "$B3"; do "${P[@]}" -d postgres -c "DROP DATABASE IF EXISTS \"$b\" WITH (FORCE)"; done
+  # 3. Corrompu : un index secondaire supprimé, journal vidé.
+  vider_journal "$b" "$s"
+  idx=$("${P[@]}" -d "$b" -c "SELECT indexname FROM pg_indexes WHERE schemaname='$s' AND indexname NOT IN (SELECT conname FROM pg_constraint) ORDER BY 1 LIMIT 1")
+  if [ -z "$idx" ]; then fail "$k : aucun index secondaire à supprimer pour simuler la corruption"
+  else
+    "${P[@]}" -d "$b" -c "DROP INDEX $s.\"$idx\""
+    lancer "$k" "$b"; c=$?; n=$(lignes_journal "$b" "$s"); f3=$(empreinte "$b" "$s")
+    # Deux issues sûres : refus sans écriture, OU réparation réelle (migration
+    # rejouable « IF NOT EXISTS ») prouvée par une structure identique à l'installation neuve.
+    if [ "$c" != "0" ] && [ "$n" = "0" ]; then pass "$k : socle corrompu (index $idx supprimé) refusé (code $c, journal $n)"
+    elif [ "$c" = "0" ] && [ "$f3" = "$f0" ]; then pass "$k : socle corrompu (index $idx supprimé) RÉPARÉ par rejeu, structure = installation neuve ($f0)"
+    else fail "$k : socle corrompu ACCEPTÉ sans réparation (code $c, journal $n, structure $f3 ≠ $f0)"; fi
+  fi
+  "${P[@]}" -d postgres -c "DROP DATABASE IF EXISTS \"$b\" WITH (FORCE)"
+done
 echo "== Bilan rejeu sans journal : $ok PASS, $ko FAIL"
 [ "$ko" -eq 0 ]

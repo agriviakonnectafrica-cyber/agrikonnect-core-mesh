@@ -50,6 +50,10 @@ SQL
 
 # 3. Migrations Étape D — rejouées seulement si le schéma n'est pas déjà en place.
 applied=$("${psql_base[@]}" -d "$DB_NAME" -Atc "SELECT to_regclass('${SCHEMA_NAME}.payment_webhook_receipt') IS NOT NULL" 2>/dev/null || echo f)
+# Fail-closed (mission V1-COREMESH, Phase 1) : la table repère ne suffit pas.
+# Journal incomplet → structure comparée à une base de référence vierge ; écart → code 3.
+. "$(dirname "${BASH_SOURCE[0]}")/lib/socle-fail-closed.sh"
+[ "$applied" = "t" ] && socle_controler "${BASH_SOURCE[0]}" 4 "pay-02"
 if [ "$applied" = "t" ]; then
   echo "[MIGRATION pay-02] schéma déjà en place — migrations non rejouées (idempotence)"
 else

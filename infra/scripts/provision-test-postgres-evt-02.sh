@@ -53,6 +53,10 @@ SQL
 
 # 4. Migrations Étape D appliquées UNE seule fois : la présence de `event_relay_job` atteste de V001.
 applied=$("${psql_base[@]}" -d "${DB_NAME}" -Atc "SELECT to_regclass('${SCHEMA_NAME}.event_relay_job') IS NOT NULL" 2>/dev/null || echo f)
+# Fail-closed (mission V1-COREMESH, Phase 1) : la table repère ne suffit pas.
+# Journal incomplet → structure comparée à une base de référence vierge ; écart → code 3.
+. "$(dirname "${BASH_SOURCE[0]}")/lib/socle-fail-closed.sh"
+[ "$applied" = "t" ] && socle_controler "${BASH_SOURCE[0]}" 4 "evt-02"
 if [ "$applied" = "t" ]; then
   echo "[MIGRATION evt-02] déjà appliquées (event_relay_job présente) — idempotence respectée"
 else

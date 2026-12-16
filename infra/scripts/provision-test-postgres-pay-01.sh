@@ -75,10 +75,20 @@ deja_appliquee() {
 # Cas particulier : schéma déjà en place sans journal V001..V004 (rejeu ancien banc).
 socle_en_place=$("${psql_base[@]}" -d "$DB_NAME" -Atc "SELECT to_regclass('${SCHEMA_NAME}.payment_provider_operation') IS NOT NULL")
 
+# Fail-closed (mission V1-COREMESH, Phase 1) : un socle sans journal n'est plus
+# « journalisé seul » à l'aveugle. Sa structure doit être identique à V001..V004
+# appliquées sur une base de référence vierge (SOCLE_REFERENCE_MAX=V005), sinon code 3.
+. "$(dirname "${BASH_SOURCE[0]}")/lib/socle-fail-closed.sh"
+if [ "$socle_en_place" = "t" ] && [ "${SOCLE_REFERENCE:-0}" != "1" ] && ! deja_appliquee V001__expand_baseline.sql; then
+  SOCLE_REFERENCE_MAX=V005 socle_controler "${BASH_SOURCE[0]}" 99 "pay-01"
+fi
+
 declare -a APPLIQUEES=()
 for chemin in $(ls "${MIGRATIONS_DIR}"/V*.sql | sort); do
   migration="$(basename "$chemin")"
   version="${migration:0:4}"
+  # Base de référence du contrôle fail-closed : on s'arrête avant SOCLE_REFERENCE_MAX.
+  if [ -n "${SOCLE_REFERENCE_MAX:-}" ] && [[ ! "$version" < "$SOCLE_REFERENCE_MAX" ]]; then continue; fi
   if deja_appliquee "$migration"; then
     echo "[MIGRATION pay-01] ${migration} déjà journalisée — non rejouée"
     continue

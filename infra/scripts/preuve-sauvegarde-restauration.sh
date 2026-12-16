@@ -42,6 +42,10 @@ total_lignes() { "${P[@]}" -d "$1" -c "
   SELECT coalesce(sum((xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I.%I', n.nspname, c.relname), false, true, '')))[1]::text::bigint),0)
     FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
    WHERE c.relkind IN ('r','p') AND n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_toast%'"; }
+lignes_schema() { "${P[@]}" -d "$1" -c "
+  SELECT coalesce(sum((xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I.%I', n.nspname, c.relname), false, true, '')))[1]::text::bigint),0)
+    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+   WHERE c.relkind IN ('r','p') AND n.nspname='$2' AND c.relname <> 'technical_schema_migration'"; }
 # Droits de connexion d'une base (hors superutilisateurs), triés ; PUBLIC noté « PUBLIC ».
 acl_base() { "${P[@]}" -d postgres -c "
   SELECT CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE a.grantee::regrole::text END||':'||a.privilege_type
@@ -89,6 +93,15 @@ for db in AGRIKONNECT_DB_01 AGRIKONNECT_DB_02 AGRIKONNECT_DB_OBS; do
   a_s=$(schema_h "$db"); b_s=$(schema_h "$cible"); a_l=$(lignes "$db"); b_l=$(lignes "$cible")
   total=$(total_lignes "$db")
   [ "${total:-0}" -gt 0 ] || { echo "FAIL $db : base source VIDE, preuve sans valeur"; ko=$((ko+1)); }
+  # DB_02 : les schémas de COMP-05 doivent porter des données réelles (hors journal),
+  # identiques dans la copie restaurée.
+  if [ "$db" = AGRIKONNECT_DB_02 ]; then
+    for sch in core_communication core_offline_sync; do
+      ns=$(lignes_schema "$db" "$sch"); nc=$(lignes_schema "$cible" "$sch")
+      [ "${ns:-0}" -gt 0 ] && [ "$ns" = "$nc" ] && { echo "PASS $db : $sch non vide et identique après restauration ($ns lignes hors journal)"; okn=$((okn+1)); } \
+        || { echo "FAIL $db : $sch source $ns / copie $nc lignes (non vide et identique exigé)"; ko=$((ko+1)); }
+    done
+  fi
   verifier_droits "$db" "$cible"
   duree=$(( $(date +%s) - t0 ))
   if [ "$a_s" = "$b_s" ] && [ "$a_l" = "$b_l" ]; then
