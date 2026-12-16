@@ -29,8 +29,18 @@ export const MOTIFS_TECHNIQUES: readonly RegExp[] = Object.freeze([
 ]);
 
 /** Vrai si le texte contient un nom de variable serveur, de clé ou de jeton. */
+/**
+ * Valeurs MÉTIER qui ressemblent à un nom de variable mais n'en sont pas :
+ * `APNS_VOIP` est le canal push d'Apple pour les appels (type d'appareil),
+ * affichable et comparé dans les écrans. Elles sont retirées avant l'examen ;
+ * une vraie variable `APNS_…` (APNS_KEY_ID, APNS_PRIVATE_KEY…) reste détectée.
+ */
+const VALEURS_METIER = /\bAPNS_VOIP\b/g;
+
 export function estMessageTechnique(message: unknown): boolean {
-  return typeof message === 'string' && MOTIFS_TECHNIQUES.some((motif) => motif.test(message));
+  if (typeof message !== 'string') return false;
+  const examine = message.replace(VALEURS_METIER, '');
+  return MOTIFS_TECHNIQUES.some((motif) => motif.test(examine));
 }
 
 /**

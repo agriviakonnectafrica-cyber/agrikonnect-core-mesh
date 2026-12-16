@@ -80,6 +80,11 @@ test('gestionnaire d\'erreurs : une ApiError technique sort avec un message neut
   }
 });
 
+test('détecteur : APNS_VOIP (canal push d\'appel) est une valeur métier, APNS_KEY_ID une variable', () => {
+  assert.equal(estMessageTechnique('APNS_VOIP'), false);
+  assert.equal(estMessageTechnique('APNS_KEY_ID absente'), true);
+});
+
 test('gestionnaire d\'erreurs : un message propre n\'est pas modifié', () => {
   const res = fausseReponse();
   errorHandler(ApiError.notFound('Ressource introuvable'), { locale: 'fr', id: 'x', method: 'GET', originalUrl: '/' }, res, () => {});

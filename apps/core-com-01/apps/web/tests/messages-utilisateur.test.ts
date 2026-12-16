@@ -27,6 +27,13 @@ describe('Messages d’erreur montrés à l’utilisateur', () => {
     }
   });
 
+  it('une valeur métier (APNS_VOIP, canal push d’appel) n’est pas un nom technique ; une vraie variable APNS_ l’est', () => {
+    expect(estMessageTechnique('APNS_VOIP')).toBe(false);
+    expect(estMessageTechnique('appareil APNS_VOIP enregistré')).toBe(false);
+    expect(estMessageTechnique('APNS_KEY_ID absente')).toBe(true);
+    expect(estMessageTechnique('APNS_VOIP sans APNS_PRIVATE_KEY')).toBe(true);
+  });
+
   it('garde un message propre, et donne le repli si le message est vide', () => {
     expect(messagePourUtilisateur('Conversation archivée', REPLI)).toBe('Conversation archivée');
     expect(messagePourUtilisateur('Rôle SUPER_ADMIN requis', REPLI)).toBe('Rôle SUPER_ADMIN requis');

@@ -239,7 +239,9 @@ export const errorHandler = (err, req, res, _next) => {
       : apiError.errors;
   }
   if (apiError.details) body.details = apiError.details;
-  if (env.isDev && apiError.status >= 500) body.stack = err?.stack;
+  // Pile d'appels en développement seulement, et JAMAIS si elle porte un nom technique :
+  // sa première ligne reprend le message brut (RCA 2026-12-16, banc sur clone neuf).
+  if (env.isDev && apiError.status >= 500 && !estMessageTechnique(err?.stack)) body.stack = err?.stack;
   // D6 — `Retry-After` uniquement pour une indisponibilité temporaire où un nouvel essai est sûr.
   if (apiError.status === 503 && Number.isInteger(apiError.details?.retryAfterSeconds)) {
     res.set?.('Retry-After', String(apiError.details.retryAfterSeconds));

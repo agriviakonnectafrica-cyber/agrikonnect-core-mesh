@@ -27,6 +27,13 @@ describe('Messages d’erreur montrés à l’utilisateur', () => {
     }
   });
 
+  it('une valeur métier (APNS_VOIP, canal push d’appel) n’est pas un nom technique ; une vraie variable APNS_ l’est', () => {
+    assert.equal(estMessageTechnique('APNS_VOIP'), false);
+    assert.equal(estMessageTechnique('appareil APNS_VOIP enregistré'), false);
+    assert.equal(estMessageTechnique('APNS_KEY_ID absente'), true);
+    assert.equal(estMessageTechnique('APNS_VOIP sans APNS_PRIVATE_KEY'), true);
+  });
+
   it('garde un message serveur propre, et donne le repli si le message est vide', () => {
     assert.equal(
       messagePourUtilisateur('Envoi de fichiers momentanément indisponible, réessaie plus tard', REPLI),

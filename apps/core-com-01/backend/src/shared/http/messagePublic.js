@@ -32,8 +32,16 @@ export const MOTIFS_TECHNIQUES = Object.freeze([
 export const MESSAGE_SERVICE_INDISPONIBLE = 'Service momentanément indisponible, réessaie dans quelques instants';
 
 /** Vrai si le texte contient un nom de variable serveur, de clé ou de jeton. */
+/**
+ * Valeurs MÉTIER qui ressemblent à un nom de variable mais n'en sont pas :
+ * `APNS_VOIP` est le canal push d'Apple pour les appels (type d'appareil),
+ * affichable côté clients. Elles sont retirées avant l'examen ;
+ * une vraie variable `APNS_…` (APNS_KEY_ID, APNS_PRIVATE_KEY…) reste détectée.
+ */
+const VALEURS_METIER = /\bAPNS_VOIP\b/g;
+
 export const estMessageTechnique = (message) =>
-  typeof message === 'string' && MOTIFS_TECHNIQUES.some((motif) => motif.test(message));
+  typeof message === 'string' && MOTIFS_TECHNIQUES.some((motif) => motif.test(message.replace(VALEURS_METIER, '')));
 
 /**
  * Renvoie le message à montrer à l'utilisateur : le message d'origine s'il est
