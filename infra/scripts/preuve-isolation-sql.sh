@@ -92,9 +92,10 @@ priv=$(admin postgres "SELECT string_agg(rolname, ',') FROM pg_roles WHERE rolna
 for db in $DB1 $DB2 $OBS; do
   pub=$(admin postgres "SELECT count(*) FROM pg_database d, aclexplode(d.datacl) a WHERE d.datname='$db' AND a.grantee=0")
   [ "$pub" = "0" ] && pass "$db : PUBLIC sans CONNECT ni TEMPORARY" || fail "$db : PUBLIC garde $pub privilège(s)"
-  reel=$(admin postgres "SELECT string_agg(a.grantee::regrole::text, ' ' ORDER BY a.grantee::regrole::text COLLATE "C") FROM pg_database d, aclexplode(d.datacl) a
+  # Tri fait côté shell (LC_ALL=C, comme sorted() de Python) pour comparer à l'identique.
+  reel=$(admin postgres "SELECT a.grantee::regrole::text FROM pg_database d, aclexplode(d.datacl) a
                           WHERE d.datname='$db' AND a.privilege_type='CONNECT' AND a.grantee<>0
-                            AND NOT (SELECT rolsuper FROM pg_roles WHERE oid=a.grantee)")
+                            AND NOT (SELECT rolsuper FROM pg_roles WHERE oid=a.grantee)" | LC_ALL=C sort | xargs)
   attendu=$(python3 -c "import json,sys;print(' '.join(sorted(json.load(open(sys.argv[1]))['bases'][sys.argv[2]])))" "$ACCES_BASES" "$db")
   [ "$reel" = "$attendu" ] && pass "$db : droits de connexion = matrice ($(echo $reel | wc -w) rôles)" || fail "$db : connexion réelle [$reel] ≠ matrice [$attendu]"
 done
