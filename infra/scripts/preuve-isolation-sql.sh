@@ -80,7 +80,35 @@ attendu_refus "COMM crée une table temporaire"                $COMM $DB2 "CREAT
 attendu_refus "OFFLINE crée une table dans core_communication" $OFF $DB2 "CREATE TABLE core_communication.intrus (x int)"
 attendu_refus "COMM crée un objet dans public"                $COMM $DB2 "CREATE TABLE public.intrus (x int)"
 
+echo "== B4. Objets dans public (chaque rôle d'exécution, dans sa base)"
+for paire in "$OFF $DB2" "$INT $DB2" "core_evt_01_runtime $DB2" "core_evt_02_runtime $DB2" "$PAY $DB1" "$MDM $DB1" "core_pay_02_runtime $DB1" "core_mdm_02_runtime $DB1" "$OBSR $OBS"; do
+  set -- $paire
+  attendu_refus "$1 crée un objet dans public ($2)" "$1" "$2" "CREATE TABLE public.intrus (x int)"
+done
+
+echo "== B5. Journaux de migrations : aucun rôle d'exécution ne les modifie"
+# Rôle d'exécution, base, schéma dont il est le « propriétaire fonctionnel ».
+for triplet in "$COMM $DB2 core_communication" "$OFF $DB2 core_offline_sync" "$INT $DB2 core_external_integration" \
+               "core_evt_01_runtime $DB2 core_event_registry" "core_evt_02_runtime $DB2 core_event_relay" \
+               "$PAY $DB1 core_payment_connector" "core_pay_02_runtime $DB1 core_payment_webhook" \
+               "$MDM $DB1 core_reference_data" "core_mdm_02_runtime $DB1 core_identifier_mapping" "$OBSR $OBS core_audit_event"; do
+  set -- $triplet
+  attendu_refus "$1 supprime le journal $3"  "$1" "$2" "DELETE FROM $3.technical_schema_migration"
+  # Colonnes communes à tous les journaux (le journal COMP-05 n'a que version,
+  # checksum_sha256, applied_at, applied_by) : la requête doit échouer sur le DROIT,
+  # pas sur une colonne inconnue, sinon le contrôle ne prouverait rien.
+  attendu_refus "$1 modifie le journal $3"   "$1" "$2" "UPDATE $3.technical_schema_migration SET applied_by = 'intrus'"
+  attendu_refus "$1 insère dans le journal $3" "$1" "$2" "INSERT INTO $3.technical_schema_migration (version) VALUES ('intrus')"
+  attendu_refus "$1 vide le journal $3"      "$1" "$2" "TRUNCATE $3.technical_schema_migration"
+done
+
 echo "== C. Catalogue"
+# La base de test AGRIKONNECT_COMM_TEST ne doit apparaître que dans des scripts de banc
+# LOCAL (dossier verification/) : jamais dans une application, une config ou l'infra.
+RACINE="$(cd "$ICI/../.." && pwd)"
+hors_test=$(cd "$RACINE" && git grep -l "AGRIKONNECT_COMM_TEST" -- . ':!verification/' ':!infra/scripts/preuve-isolation-sql.sh' 2>/dev/null)
+[ -z "$hors_test" ] && pass "AGRIKONNECT_COMM_TEST absente de tout fichier hors banc local (verification/)" \
+  || fail "AGRIKONNECT_COMM_TEST référencée hors banc local : $hors_test"
 for db in $DB1 $DB2 $OBS; do
   n=$(admin $db "SELECT count(*) FROM pg_constraint c JOIN pg_class s ON s.oid=c.conrelid JOIN pg_class d ON d.oid=c.confrelid
                  WHERE c.contype='f' AND s.relnamespace <> d.relnamespace")

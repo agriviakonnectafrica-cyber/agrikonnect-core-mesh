@@ -51,11 +51,35 @@ journaliser() { # $1 = migration, $2 = description
     (id, version, checksum_sha256, description, success, applied_at, applied_by, execution_time_ms)
     VALUES (gen_random_uuid(), '$1', '${sha}', '$2', true, now(), 'core_obs_01_migrator', 0)"
 }
-# Socle déjà en place SANS journal (ancien banc) : on constate, on ne réapplique pas.
-if [ "$("${psql_base[@]}" -d "$DB_NAME" -Atc "SELECT to_regclass('${SCHEMA_NAME}.audit_record') IS NOT NULL")" = "t" ] \
-   && [ "$("${psql_base[@]}" -d "$DB_NAME" -Atc "SELECT count(*) FROM ${SCHEMA_NAME}.technical_schema_migration")" = "0" ]; then
-  for migration in "${MIGRATIONS_OBS[@]}"; do journaliser "$migration" "Socle constaté (journal rattrapé, banc de test)"; done
-  echo "[MIGRATION] socle OBS déjà en place : journal rattrapé, aucune réapplication"
+# Empreinte de STRUCTURE du schéma (définitions seules, sans données ni commentaires).
+empreinte_schema() {
+  "${PSQL%/psql}/pg_dump" -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$1" --schema-only --no-comments -n "${SCHEMA_NAME}" 2>/dev/null \
+    | grep -vE '^-- (Dumped|Started|Completed)|^\\restrict|^\\unrestrict' | sha256sum | cut -d' ' -f1
+}
+# Socle déjà en place SANS journal (ancien banc). FAIL-CLOSED : on ne tamponne le
+# journal QUE si la structure est strictement identique à celle que produisent
+# V001..V004 appliquées sur une base de référence vierge. Un socle partiel, modifié
+# ou corrompu fait échouer le provisionnement (code 3) : aucune écriture au journal.
+if [ "$("${psql_base[@]}" -d "$DB_NAME" -Atc "SELECT to_regclass('${SCHEMA_NAME}.audit_record') IS NOT NULL")" = "t" ]; then
+  journal_ok=$(journal_existe)
+  n_journal=0; [ "$journal_ok" = "t" ] && n_journal=$("${psql_base[@]}" -d "$DB_NAME" -Atc "SELECT count(*) FROM ${SCHEMA_NAME}.technical_schema_migration")
+  if [ "$n_journal" = "0" ]; then
+    REF="${DB_NAME}_REFERENCE_SOCLE"
+    "${psql_base[@]}" -d postgres -qc "DROP DATABASE IF EXISTS \"${REF}\" WITH (FORCE)"
+    "${psql_base[@]}" -d postgres -qc "CREATE DATABASE \"${REF}\" OWNER postgres"
+    "${psql_base[@]}" -d "$REF" -qc "CREATE SCHEMA ${SCHEMA_NAME} AUTHORIZATION core_obs_01_owner"
+    for migration in "${MIGRATIONS_OBS[@]}"; do
+      "${psql_base[@]}" -d "$REF" -q -f "${MIGRATIONS_DIR}/${migration}" >/dev/null
+    done
+    attendue=$(empreinte_schema "$REF"); constatee=$(empreinte_schema "$DB_NAME")
+    "${psql_base[@]}" -d postgres -qc "DROP DATABASE IF EXISTS \"${REF}\" WITH (FORCE)"
+    if [ "$attendue" != "$constatee" ]; then
+      echo "[MIGRATION] REFUS : socle OBS sans journal dont la structure diffère de V001..V004 (${constatee:0:16} ≠ ${attendue:0:16}). Aucune écriture au journal : réparation manuelle requise." >&2
+      exit 3
+    fi
+    for migration in "${MIGRATIONS_OBS[@]}"; do journaliser "$migration" "Socle constaté conforme (empreinte ${attendue:0:16}), journal rattrapé"; done
+    echo "[MIGRATION] socle OBS conforme à V001..V004 (empreinte ${attendue:0:16}) : journal rattrapé, aucune réapplication"
+  fi
 fi
 for migration in "${MIGRATIONS_OBS[@]}"; do
   if deja_appliquee "$migration"; then echo "[MIGRATION] ${migration} déjà appliquée"; continue; fi
