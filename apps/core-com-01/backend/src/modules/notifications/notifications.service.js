@@ -10,7 +10,7 @@ import { ApiError } from '../../shared/errors/ApiError.js';
 /**
  * NOTIF-01 → NOTIF-04 — Centre de notifications.
  * - Liste des notifications de l'utilisateur courant uniquement.
- * - Préférences par type × canal (email, SMS, push, in-app).
+ * - Préférences par type × canal (email, push, in-app).
  * - Marquage lu idempotent.
  */
 

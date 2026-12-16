@@ -41,7 +41,7 @@ const notifyModerators = async (event) => {
 
 export const JOBS = {
   /*
-   * Périmètre : Push, Messagerie & SMS, Appels audio, Synchronisation Offline.
+   * Périmètre : Push, Messagerie, Appels audio, Synchronisation Offline.
    * Aucune tâche des anciens modules métier V1 (annonces, commandes, litiges,
    * data room, clés d'API, capteurs, satellite, alertes agronomiques, rapports,
    * fermes) n'est planifiée ici.
@@ -88,21 +88,6 @@ export const JOBS = {
     description: 'Supprime les clés d’idempotence expirées (portées comm.*)',
     intervalMs: DAY_MS,
     run: async () => purgerClesExpirees(),
-  },
-
-  /**
-   * Statuts éphémères — suppression des statuts dont `expiresAt` est passé,
-   * de leurs vues (cascade) et de leurs médias dans le stockage. Complète la
-   * purge à la volée de `GET /statuses` ; la lecture filtre déjà `expiresAt`,
-   * la visibilité ne dépend donc jamais de cette tâche.
-   */
-  'status.purgeExpired': {
-    description: 'Supprime les statuts expirés (24 h), leurs vues et leurs médias',
-    intervalMs: 5 * 60 * 1000,
-    run: async () => {
-      const { purgerStatutsExpires } = await import('../modules/status/status.service.js');
-      return purgerStatutsExpires();
-    },
   },
 
   'notifications.purge': {

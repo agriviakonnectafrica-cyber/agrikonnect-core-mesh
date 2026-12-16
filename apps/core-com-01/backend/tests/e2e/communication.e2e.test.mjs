@@ -233,7 +233,7 @@ const ORG_2 = 'org_e2e_2';
 
 test('E2E intégration : sans jeton de service ⇒ 401 ; jeton utilisateur jamais accepté', async () => {
   process.env.INTEGRATION_SERVICE_TOKENS = `v2-marketplace:${JETON_V2},v9-gouv:${JETON_V9}`;
-  process.env.INTEGRATION_SERVICE_SCOPES = 'v2-marketplace:conversations|notifications,v9-gouv:sms';
+  process.env.INTEGRATION_SERVICE_SCOPES = 'v2-marketplace:conversations|notifications,v9-gouv:conversations';
   assert.equal((await json('/integration/notifications', { method: 'POST' })).statut, 401);
   const faux = await json('/integration/notifications', { method: 'POST', headers: { authorization: 'Bearer jeton-utilisateur-quelconque-0123456789abcdef' } });
   assert.equal(faux.statut, 401);
@@ -289,7 +289,7 @@ const UUID_IMPORTE = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 
 test('E2E annuaire : seule la portée `directory` pousse des fiches ; V1 importe, rejeu idempotent', async () => {
   process.env.INTEGRATION_SERVICE_TOKENS = `v2-marketplace:${JETON_V2},v9-gouv:${JETON_V9},v1-identite:${JETON_V1}`;
-  process.env.INTEGRATION_SERVICE_SCOPES = 'v2-marketplace:conversations|notifications,v9-gouv:sms,v1-identite:directory';
+  process.env.INTEGRATION_SERVICE_SCOPES = 'v2-marketplace:conversations|notifications,v9-gouv:conversations,v1-identite:directory';
   const fiches = {
     organizations: [{ id: ORG_2, name: 'Coopérative E2E', type: 'COOPERATIVE', countryCode: 'cd', publicProfile: true }],
     users: [{ id: UUID_IMPORTE, firstName: 'Iris', lastName: 'Importée', phone: '+243810000077', phoneVerified: true, emailVerified: true, locale: 'en', memberships: [{ organizationId: ORG_2, roles: ['COOPERATIVE_ADMIN'] }] }],

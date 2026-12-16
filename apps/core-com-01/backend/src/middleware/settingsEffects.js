@@ -21,14 +21,13 @@ import { ApiError } from '../shared/errors/ApiError.js';
 
 /** Module → préfixes d'URL concernés (montage réel de `routes/index.js`). */
 export const MODULE_PREFIXES = Object.freeze([
-  { module: 'sms', prefixes: ['/sms'] },
   /*
    * Appels audio : second interrupteur. L'interrupteur d'infrastructure
    * `CALLS_ENABLED` (désactivé par défaut) prime toujours — voir
    * src/modules/calls/callsConfig.js.
    */
   { module: 'appels', prefixes: ['/calls'] },
-  { module: 'statuts', prefixes: ['/statuses'] },
+  // Les modules `sms` et `statuts` ont quitté COMP-05 le 2026-12-16.
 ]);
 
 /** Le module est-il désactivé ? (fonction pure, testée) */

@@ -4,9 +4,9 @@
  * Un service consommateur (marketplace V2, finances V6, logistique V7,
  * semences V8, gouvernance V9, partenaires V10…) peut, PAR CONTRAT :
  *   - ouvrir une conversation entre organisations sur un sujet métier ;
- *   - notifier des utilisateurs (in-app, push ; SMS en opt-in) ;
- *   - demander un SMS de notification (consentement, numéro vérifié, heures
- *     silencieuses et plafonds appliqués par le chemin SMS unique) ;
+ *   - notifier des utilisateurs (in-app, push) ;
+ *   (le SMS sortant n'est plus offert ici depuis le 2026-12-16 : il relève de
+ *   COMP-06 / CORE-INT-01 ; la portée `sms` et `POST /sms` ont été retirées) ;
  *   - (V1 seulement, portée `directory`) pousser les fiches de l'annuaire de
  *     communication : organisations (nom, pays, profil public) et personnes
  *     (nom, langue, téléphone, adhésions actives). C'est la source qui remplace
@@ -37,12 +37,11 @@ import { validate } from '../../middleware/validate.js';
 import { writeLimiter } from '../../middleware/rateLimit.js';
 import { ensureBusinessConversationDetaille } from '../../shared/conversations.js';
 import { notifyMany } from '../../shared/events.js';
-import { envoyerSmsNotification } from '../../shared/smsNotification.js';
 import { emitToOrganizations } from '../../realtime/bus.js';
 import { publierEvenement } from '../../ports/eventPublisherPort.js';
 import { importerFiches } from '../../ports/directoryPort.js';
 
-export const OPERATIONS_INTEGRATION = Object.freeze(['conversations', 'notifications', 'sms', 'directory']);
+export const OPERATIONS_INTEGRATION = Object.freeze(['conversations', 'notifications', 'directory']);
 
 /** Fonction pure (testée) : `nom:op1|op2,nom2:op1` → Map(nom → Set(op)). Opérations inconnues ignorées. */
 export const lirePortees = (brut = '') => {
@@ -82,16 +81,9 @@ const notificationSchema = z.object({
   type: z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/, 'type attendu : domaine.evenement'),
   title: z.string().trim().min(1).max(160),
   body: z.string().trim().max(1000).optional(),
-  channels: z.array(z.enum(['IN_APP', 'PUSH', 'SMS'])).min(1).max(3).default(['IN_APP']),
+  channels: z.array(z.enum(['IN_APP', 'PUSH'])).min(1).max(2).default(['IN_APP']),
   /** Lien interne de l'application (même règle que les clients : chemin relatif). */
   link: z.string().regex(/^\/(?!\/)[A-Za-z0-9/_-]*$/).max(200).optional(),
-  organizationIds: z.array(ID).max(20).optional(),
-}).strict();
-
-const smsSchema = z.object({
-  userId: UUID,
-  text: z.string().trim().min(1).max(480),
-  organizationIds: z.array(ID).max(20).optional(),
 }).strict();
 
 const router = Router();
@@ -115,12 +107,11 @@ router.post('/conversations', writeLimiter, exigerPortee('conversations'), idemp
 
 router.post('/notifications', writeLimiter, exigerPortee('notifications'), idempotenceService('notifications'), validate(notificationSchema),
   asyncHandler(async (req, res) => {
-    const { userIds, type, title, body, channels, link, organizationIds } = req.body;
+    const { userIds, type, title, body, channels, link } = req.body;
     const creees = await notifyMany([...new Set(userIds)], {
       type, title, body: body ?? null, channels,
       payload: { ...(link ? { link } : {}), source: req.service.name },
       dedupeKey: `int:${req.service.name}:${req.headers['idempotency-key']}`,
-      sms: organizationIds ? { organizationIds } : null,
     });
     await publierEvenement({
       type: 'comm.notification.requested.v1',
@@ -128,13 +119,6 @@ router.post('/notifications', writeLimiter, exigerPortee('notifications'), idemp
       payload: { notificationType: type, recipientCount: new Set(userIds).size, channels, requestedBy: req.service.name },
     }, { req });
     created(res, { created: creees.length });
-  }));
-
-router.post('/sms', writeLimiter, exigerPortee('sms'), idempotenceService('sms'), validate(smsSchema),
-  asyncHandler(async (req, res) => {
-    const resultat = await envoyerSmsNotification({ userId: req.body.userId, texte: req.body.text, organizationIds: req.body.organizationIds ?? null });
-    // `sent: false` + `skipReason` (NO_CONSENT, QUIET_HOURS, NO_PHONE…) n'est pas une erreur du contrat.
-    success(res, { sent: Boolean(resultat?.sent), skipReason: resultat?.skipReason ?? (resultat?.error ? 'ERROR' : null) }, { status: 202 });
   }));
 
 const ORG_ID = z.string().trim().min(1).max(128);

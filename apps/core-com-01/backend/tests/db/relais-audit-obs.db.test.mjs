@@ -52,7 +52,6 @@ Object.assign(process.env, {
   REALTIME_ENABLED: 'false',
   RATE_LIMIT_STORE: 'memory',
   PUSH_ENABLED: 'false',
-  SMS_PROVIDER: 'console',
   EMAIL_PROVIDER: 'console',
   CALLS_ENABLED: 'false',
 });

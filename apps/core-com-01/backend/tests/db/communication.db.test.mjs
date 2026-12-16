@@ -12,7 +12,7 @@
  *   - `current_schema()` ET `search_path` doivent valoir `comm_offline_test` :
  *     sinon arrêt immédiat (aucune ligne écrite, rien dans `public`) ;
  *   - données créées par CE passage (suffixe unique), supprimées à la fin.
- * Aucun appel externe : push coupé, SMS « console », LiveKit sur un hôte
+ * Aucun appel externe : push coupé, aucun SMS (hors COMP-05), LiveKit sur un hôte
  * `.invalid` (le jeton audio est signé localement), stockage Supabase pointé
  * sur une adresse locale fermée (suppression des médias simulée et comptée).
  */
@@ -43,7 +43,6 @@ Object.assign(process.env, {
   REALTIME_ENABLED: 'true',
   RATE_LIMIT_STORE: 'memory',
   PUSH_ENABLED: 'false',
-  SMS_PROVIDER: 'console',
   EMAIL_PROVIDER: 'console',
   CALLS_ENABLED: 'true',
   LIVEKIT_URL: 'wss://livekit.test.invalid',
@@ -70,11 +69,8 @@ if (schema !== SCHEMA_TEST || !String(chemin).includes(SCHEMA_TEST) || /\bpublic
 const { createApp } = await import('../../src/app.js');
 const { attachRealtime } = await import('../../src/realtime/index.js');
 const { expirerSonneries } = await import('../../src/modules/calls/calls.service.js');
-const statuts = await import('../../src/modules/status/status.service.js');
 const { JOBS } = await import('../../src/jobs/index.js');
 const { nouvelleCleStockage } = await import('../../src/shared/storageKeys.js');
-const mediasSupprimes = [];
-statuts.definirSuppresseurMedias(async (cles) => { mediasSupprimes.push(...cles); return { removed: cles.length }; });
 
 /* ── Données de ce passage : ANNUAIRE DE COMMUNICATION (aucune table V1) ──
  * Mêmes fiches que celles qu'enverrait V1 par `POST /integration/directory`. */
@@ -118,11 +114,9 @@ test.after(async () => {
     () => prisma.message.deleteMany({ where: { conversationId: { in: conv } } }),
     () => prisma.conversation.deleteMany({ where: { id: { in: conv } } }),
     () => prisma.commOutboxEvent.deleteMany({ where: { OR: [{ actorId: { in: [A, B, C, D] } }, { aggregateId: { in: [...conv, ...appels] } }, { organizationId: { in: [ORG_A, ORG_B, ORG_C] } }] } }),
-    () => prisma.commStatus.deleteMany({ where: { userId: { in: [A, B, C] } } }),
     () => prisma.commProfile.deleteMany({ where: { userId: { in: [A, B, C] } } }),
     () => prisma.notification.deleteMany({ where: { userId: { in: [A, B, C] } } }),
     () => prisma.notificationPreference.deleteMany({ where: { userId: { in: [A, B, C] } } }),
-    () => prisma.smsConsent.deleteMany({ where: { userId: { in: [A, B, C] } } }),
     () => prisma.pushDevice.deleteMany({ where: { userId: { in: [A, B, C] } } }),
     () => prisma.userBlock.deleteMany({ where: { OR: [{ blockerId: { in: [A, B, C] } }, { blockedId: { in: [A, B, C] } }] } }),
     () => prisma.idempotencyKey.deleteMany({ where: { OR: [{ userId: { in: [A, B, C] } }, { scope: { startsWith: 'comm.integration.v1-test.' } }] } }),
@@ -139,8 +133,6 @@ test.after(async () => {
       console.warn('nettoyage :', erreur.message.split('\n')[0]);
     }
   }
-  statuts.definirHorloge(null);
-  statuts.definirSuppresseurMedias(null);
   await prisma.$disconnect();
 });
 
@@ -242,7 +234,7 @@ test('DB : appel refusé ⇒ DECLINED ; sonnerie expirée ⇒ MISSED', async () 
   assert.equal((await prisma.callSession.findUnique({ where: { id } })).status, 'MISSED');
 });
 
-/* ─────────────── 4. Push, SMS opt-in, heures silencieuses, blocage ─────────────── */
+/* ─────────────── 4. Push, heures silencieuses, blocage (statuts et SMS retirés) ─────────────── */
 
 test('DB : /me/push-devices — enregistrer, lister, retirer (ses appareils seulement)', async () => {
   const jeton = `fcm-test-${crypto.randomBytes(24).toString('hex')}`;
@@ -257,153 +249,32 @@ test('DB : /me/push-devices — enregistrer, lister, retirer (ses appareils seul
   assert.equal((await appeler('GET', '/comm/me/push-devices')).corps.data.length, 0);
 });
 
-test('DB : consentement SMS opt-in (donner, lire, retirer) et heures silencieuses exposées', async () => {
-  const reglages = await appeler('GET', '/sms/settings');
-  assert.equal(reglages.statut, 200);
-  assert.deepEqual(Object.keys(reglages.corps.data.quietHours).sort(), ['enabled', 'end', 'start', 'timezone']);
-  assert.equal(JSON.stringify(reglages.corps.data).includes('AUTH_TOKEN'), false);
-
-  assert.equal((await appeler('GET', '/sms/consent')).corps.data.count, 0, 'aucun consentement par défaut (opt-in)');
-  assert.equal((await appeler('POST', '/sms/consent', { corps: { noticeVersion: 'test' } })).statut, 201);
-  const accorde = await appeler('GET', '/sms/consent');
-  assert.equal(accorde.corps.data.items[0].status, 'GRANTED');
-  assert.equal((await appeler('DELETE', '/sms/consent', { corps: {} })).statut, 200);
-  assert.equal((await appeler('GET', '/sms/consent')).corps.data.items[0].status, 'WITHDRAWN', 'retrait tracé, ligne conservée');
-
-  // Préférence SMS : opt-in par type.
-  const pref = await appeler('PUT', '/notifications/preferences', { corps: { preferences: [{ type: 'message.new', channel: 'SMS', enabled: true }] } });
-  assert.equal(pref.statut, 200, JSON.stringify(pref.corps));
-});
-
-/* ─────────────── 6. Statuts éphémères 24 h ─────────────── */
-
-let statutTexteId;
-let statutImageId;
-const cleImage = nouvelleCleStockage(ORG_A, 'media', 'jpg');
-
-test('DB : publier un statut texte stylé (24 h exactes, Outbox sans texte) et rejeu localTempId', async () => {
-  const localTempId = `st_${crypto.randomUUID().replaceAll('-', '')}`.slice(0, 32);
-  const corps = { kind: 'TEXT', text: 'Au champ ce matin 🌱', backgroundColor: '#2D6A4F', font: 'SERIF', localTempId };
-  const pub = await appeler('POST', '/statuses', { corps });
-  assert.equal(pub.statut, 201, JSON.stringify(pub.corps));
-  statutTexteId = pub.corps.data.id;
-  const ligne = await prisma.commStatus.findUnique({ where: { id: statutTexteId } });
-  assert.equal(ligne.expiresAt.getTime() - ligne.createdAt.getTime(), 24 * 3600 * 1000, 'expiresAt = createdAt + 24 h');
-  assert.equal(ligne.font, 'SERIF');
-
-  const rejeu = await appeler('POST', '/statuses', { corps });
-  assert.equal(rejeu.statut, 200, JSON.stringify(rejeu.corps));
-  assert.equal(rejeu.corps.data.id, statutTexteId);
-  assert.equal(rejeu.corps.data.replayed, true);
-  assert.equal(await prisma.commStatus.count({ where: { userId: A } }), 1, 'aucun doublon hors ligne');
-
-  const evt = await prisma.commOutboxEvent.findFirst({ where: { type: 'comm.status.published.v1', aggregateId: statutTexteId } });
-  assert.ok(evt, 'comm.status.published.v1 dans comm_outbox_events');
-  assert.equal(evt.envelope.payload.viaOfflineSync, true);
-  assert.equal(JSON.stringify(evt.envelope).includes('Au champ'), false, 'aucun texte dans l’événement');
-
-  // La contrainte CHECK refuse toute autre durée de vie.
-  await assert.rejects(prisma.commStatus.create({ data: {
-    id: crypto.randomUUID(), userId: A, organizationId: ORG_A, kind: 'TEXT', text: 'x',
-    createdAt: new Date(), expiresAt: new Date(Date.now() + 48 * 3600 * 1000),
-  } }), /comm_statuses_expires_24h_check|check constraint/i);
-});
-
-test('DB : statut photo + légende ; validation (vidéo refusée, clé étrangère refusée)', async () => {
-  const pub = await appeler('POST', '/statuses', { corps: { kind: 'IMAGE', mediaKey: cleImage, mediaMimeType: 'image/jpeg', caption: 'Récolte du jour' } });
-  assert.equal(pub.statut, 201, JSON.stringify(pub.corps));
-  statutImageId = pub.corps.data.id;
-  assert.equal((await appeler('POST', '/statuses', { corps: { kind: 'VIDEO', mediaKey: cleImage } })).statut, 422);
-  const etrangere = nouvelleCleStockage(ORG_B, 'media', 'jpg');
-  assert.equal((await appeler('POST', '/statuses', { corps: { kind: 'IMAGE', mediaKey: etrangere, mediaMimeType: 'image/jpeg' } })).statut, 422);
-  assert.equal((await appeler('POST', '/statuses', { corps: { kind: 'AUDIO', mediaKey: cleImage, mediaMimeType: 'audio/mp4', durationMs: 90_000 } })).statut, 422);
-});
-
-test('DB : GET /statuses groupé (Mon statut / Récents / Vus) ; contact voit, non-contact non', async () => {
-  const moi = await appeler('GET', '/statuses');
-  assert.equal(moi.statut, 200, JSON.stringify(moi.corps));
-  assert.deepEqual(moi.corps.data.mine.statuses.map((x) => x.id), [statutTexteId, statutImageId]);
-  assert.equal(moi.corps.data.mine.statuses[0].viewCount, 0);
-
-  const b = await appeler('GET', '/statuses', { en: B });
-  assert.equal(b.statut, 200);
-  assert.equal(b.corps.data.recent.length, 1, 'B partage une conversation avec A');
-  assert.equal(b.corps.data.recent[0].author.userId, A);
-  assert.equal(b.corps.data.recent[0].unseenCount, 2);
-  assert.equal(b.corps.data.viewed.length, 0);
-
-  const c = await appeler('GET', '/statuses', { en: C });
-  assert.equal(c.corps.data.recent.length + c.corps.data.viewed.length, 0, 'C n’est pas un contact : rien');
-  assert.equal((await appeler('POST', `/statuses/${statutTexteId}/view`, { en: C, corps: {} })).statut, 404, 'hors audience = 404');
-});
-
-test('DB : vues — enregistrées une fois, passage en « Vues », compteur et liste pour l’auteur seul', async () => {
-  for (const id of [statutTexteId, statutImageId]) {
-    const v = await appeler('POST', `/statuses/${id}/view`, { en: B, corps: {} });
-    assert.equal(v.statut, 200, JSON.stringify(v.corps));
+test('DB : statuts et SMS ne sont plus servis par COMP-05 (décision du 2026-12-16)', async () => {
+  // Routes non montées : 404 (le SMS sortant relève de COMP-06 / CORE-INT-01).
+  for (const [methode, chemin] of [['GET', '/statuses'], ['POST', '/statuses'], ['GET', '/sms/settings'], ['POST', '/sms/consent']]) {
+    const r = await appeler(methode, chemin, methode === 'POST' ? { corps: {} } : {});
+    assert.equal(r.statut, 404, `${methode} ${chemin} → ${r.statut}`);
   }
-  const deux = await appeler('POST', `/statuses/${statutTexteId}/view`, { en: B, corps: {} });
-  assert.equal(deux.corps.data.replayed, true);
-  assert.equal(await prisma.commStatusView.count({ where: { statusId: statutTexteId } }), 1);
-
-  const b = await appeler('GET', '/statuses', { en: B });
-  assert.equal(b.corps.data.recent.length, 0);
-  assert.equal(b.corps.data.viewed[0].author.userId, A);
-
-  const spect = await appeler('GET', `/statuses/${statutTexteId}/viewers`);
-  assert.equal(spect.statut, 200, JSON.stringify(spect.corps));
-  assert.equal(spect.corps.data.viewCount, 1);
-  assert.equal(spect.corps.data.items[0].viewer.userId, B);
-  assert.equal((await appeler('GET', `/statuses/${statutTexteId}/viewers`, { en: B })).statut, 404, 'liste réservée à l’auteur');
-  assert.equal((await appeler('POST', `/statuses/${statutTexteId}/view`, { corps: {} })).corps.data.own, true);
+  // Le contexte /comm/me n'annonce plus aucune permission SMS.
+  const moi = await appeler('GET', '/comm/me');
+  assert.equal(moi.statut, 200);
+  assert.equal(moi.corps.data.permissions.some((p) => p.startsWith('sms.')), false);
 });
 
-test('DB : confidentialité SELECTED — seul le contact choisi voit', async () => {
-  const refus = await appeler('POST', '/statuses', { corps: { kind: 'TEXT', text: 'Pour C', privacy: 'SELECTED', audienceOrgIds: [ORG_C] } });
-  assert.equal(refus.statut, 422, 'C n’est pas un contact de conversation');
-  const pub = await appeler('POST', '/statuses', { corps: { kind: 'TEXT', text: 'Pour B', privacy: 'SELECTED', audienceOrgIds: [ORG_B] } });
-  assert.equal(pub.statut, 201, JSON.stringify(pub.corps));
-  const b = await appeler('GET', '/statuses', { en: B });
-  assert.ok(b.corps.data.recent[0].statuses.some((x) => x.id === pub.corps.data.id));
-  assert.equal((await appeler('DELETE', `/statuses/${pub.corps.data.id}`, { en: B })).statut, 404, 'seul l’auteur supprime');
-  assert.equal((await appeler('DELETE', `/statuses/${pub.corps.data.id}`)).statut, 200);
-  assert.equal(await prisma.commStatus.count({ where: { id: pub.corps.data.id } }), 0);
-});
-
-test('DB : après 24 h — masqué immédiatement, puis purgé (statut, vues, média) par la tâche', async () => {
-  // Horloge avancée de 24 h + 1 s : aucune écriture « truquée » en base.
-  statuts.definirHorloge(() => new Date(Date.now() + 24 * 3600 * 1000 + 1000));
-  try {
-    const b = await appeler('POST', `/statuses/${statutImageId}/view`, { en: B, corps: {} });
-    assert.equal(b.statut, 404, 'statut expiré : 404');
-    // La liste purge à la volée puis ne renvoie rien d'expiré.
-    const liste = await appeler('GET', '/statuses', { en: B });
-    assert.equal(liste.corps.data.recent.length + liste.corps.data.viewed.length, 0);
-    assert.equal((await appeler('GET', '/statuses')).corps.data.mine.statuses.length, 0);
-
-    const bilan = await JOBS['status.purgeExpired'].run();
-    assert.equal(typeof bilan.deleted, 'number');
-    assert.equal(await prisma.commStatus.count({ where: { userId: A } }), 0, 'statuts supprimés');
-    assert.equal(await prisma.commStatusView.count({ where: { statusId: { in: [statutTexteId, statutImageId] } } }), 0, 'vues supprimées en cascade');
-    assert.ok(mediasSupprimes.includes(cleImage), 'média supprimé du stockage');
-  } finally {
-    statuts.definirHorloge(null);
-  }
-});
-
-/* ─────────────── 7. Profil de communication ─────────────── */
-
-test('DB : /comm-profile — défauts, mise à jour, Push/SMS opt-in agrégés, quietHours appliquées', async () => {
+test('DB : /comm-profile — défauts, mise à jour, Push agrégé, quietHours appliquées (sans statuts ni SMS)', async () => {
   const lu = await appeler('GET', '/comm-profile');
   assert.equal(lu.statut, 200, JSON.stringify(lu.corps));
   assert.equal(lu.corps.data.persisted, false);
   assert.equal(lu.corps.data.visibility.readReceipts, true);
   assert.equal(lu.corps.data.quietHours.enabled, false);
+  assert.deepEqual(lu.corps.data.quietHours.appliesTo, ['PUSH'], 'le silence ne vise plus que le Push');
   assert.equal(lu.corps.data.accountName, 'Awa Test', 'nom du compte (IdentityContext) en lecture seule');
+  assert.equal('sms' in lu.corps.data, false, 'aucun bloc SMS exposé');
+  assert.equal('statusPrivacy' in lu.corps.data.visibility, false, 'aucune audience de statut exposée');
 
   const maj = await appeler('PUT', '/comm-profile', { corps: {
     displayName: 'Awa · Coop', mood: 'Au champ',
-    visibility: { lastSeen: 'NOBODY', readReceipts: false, statusPrivacy: 'SELECTED', statusAudienceOrgIds: [ORG_B] },
+    visibility: { lastSeen: 'NOBODY', readReceipts: false },
     quietHours: { enabled: true, start: '00:00', end: '23:59', timezone: 'Africa/Kinshasa' },
   } });
   assert.equal(maj.statut, 200, JSON.stringify(maj.corps));
@@ -413,29 +284,20 @@ test('DB : /comm-profile — défauts, mise à jour, Push/SMS opt-in agrégés, 
   assert.equal(maj.corps.data.quietHours.activeNow, true);
   assert.equal((await prisma.commDirectoryUser.findUnique({ where: { userId: A } })).firstName, 'Awa', 'nom du compte (annuaire) inchangé : le profil de communication est séparé');
 
-  assert.equal((await appeler('PUT', '/comm-profile', { corps: { visibility: { statusAudienceOrgIds: [ORG_C] } } })).statut, 422, 'audience hors contacts refusée');
+  assert.equal((await appeler('PUT', '/comm-profile', { corps: { visibility: { statusPrivacy: 'SELECTED' } } })).statut, 422, 'champ statuts retiré : refusé');
   assert.equal((await appeler('PUT', '/comm-profile', { corps: { quietHours: { start: '25:00' } } })).statut, 422);
   assert.equal((await appeler('PUT', '/comm-profile', { corps: { userId: B } })).statut, 422, 'aucun identifiant d’autrui accepté');
 
-  // Confidentialité par défaut du profil appliquée au prochain statut.
-  const st = await appeler('POST', '/statuses', { corps: { kind: 'TEXT', text: 'Par défaut' } });
-  assert.equal(st.statut, 201);
-  assert.equal((await prisma.commStatus.findUnique({ where: { id: st.corps.data.id } })).privacy, 'SELECTED');
-
-  // SMS opt-in + Push agrégés (sources : /sms/consent, /me/push-devices).
-  assert.equal((await appeler('POST', '/sms/consent', { corps: { noticeVersion: 'test' } })).statut, 201);
+  // Push agrégé (source : /me/push-devices) ; le jeton n'est jamais exposé.
   const jeton = `fcm-test-${crypto.randomBytes(24).toString('hex')}`;
   assert.equal((await appeler('POST', '/comm/me/push-devices', { corps: { provider: 'FCM', token: jeton, installationId: `inst2-${SUFFIXE}` } })).statut, 201);
   const agrege = await appeler('GET', '/comm-profile');
-  assert.equal(agrege.corps.data.sms.optedIn, true);
   assert.equal(agrege.corps.data.push.devices.length, 1);
   assert.equal(JSON.stringify(agrege.corps.data).includes(jeton), false, 'jeton Push jamais exposé');
 
-  // Heures de silence : le SMS de notification est retenu (USER_QUIET_HOURS).
-  const { envoyerSmsNotification } = await import('../../src/shared/smsNotification.js');
+  // Heures de silence personnelles : A est en silence, B non.
   const { enSilenceUtilisateur } = await import('../../src/shared/silenceUtilisateur.js');
   assert.equal(await enSilenceUtilisateur(A), true);
-  assert.equal((await envoyerSmsNotification({ userId: A, texte: 'test silence' })).skipReason, 'USER_QUIET_HOURS');
   assert.equal(await enSilenceUtilisateur(B), false, 'B n’a pas d’heures de silence');
 });
 
@@ -462,13 +324,6 @@ test('DB : blocage — B bloqué par A : ses nouveaux messages ne sont plus livr
   const delta = await appeler('POST', '/messaging/sync', { corps: { lastPulledAt: avant, roomIds: [conversationId] } });
   assert.equal(delta.statut, 200);
   assert.equal(JSON.stringify(delta.corps.data).includes('Message après blocage'), false, 'invisible pour A');
-
-  // Statuts : une relation bloquée ne voit pas les statuts (dans les deux sens).
-  const stB = await appeler('POST', '/statuses', { en: B, corps: { kind: 'TEXT', text: 'Statut de B' } });
-  assert.equal(stB.statut, 201, JSON.stringify(stB.corps));
-  const vueA = await appeler('GET', '/statuses');
-  assert.equal([...vueA.corps.data.recent, ...vueA.corps.data.viewed].some((g) => g.author.userId === B), false, 'statut de B invisible pour A');
-  assert.equal((await appeler('POST', `/statuses/${stB.corps.data.id}/view`, { corps: {} })).statut, 404);
 
   assert.equal((await appeler('DELETE', `/messaging/blocks/${B}`)).statut, 200);
 });

@@ -5,8 +5,8 @@
  * émis, aucun compte créé. La route renvoie l'identité déjà résolue par
  * `authenticate` (IdentityContext : V1 / CORE-MESH, ou identité de
  * développement local quand `DEV_OPEN_ACCESS=true`) et les SEULES permissions
- * de communication utiles pour afficher Discussions, Statuts, Appels audio,
- * Notifications et SMS. Le serveur
+ * de communication utiles pour afficher Discussions, Appels audio et
+ * Notifications. Le serveur
  * revérifie chaque permission sur chaque route : cette liste ne sert qu'à
  * l'affichage.
  */

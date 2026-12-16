@@ -2,7 +2,7 @@
 /**
  * Types MIME des médias de communication — fonctions PURES, sans dépendance.
  *
- * Partagés par la messagerie (pièces jointes), les statuts 24 h et le profil
+ * Partagés par la messagerie (pièces jointes) et le profil
  * de communication (avatar). Placés dans `shared/` pour qu'aucun domaine
  * n'importe un autre domaine pour une simple table de types (portage NestJS :
  * pas de dépendance circulaire entre modules).

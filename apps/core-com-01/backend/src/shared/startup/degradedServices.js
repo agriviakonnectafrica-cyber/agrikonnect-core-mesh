@@ -3,8 +3,9 @@
  *
  * ## Pourquoi
  *
- * L'application démarre **sans aucun service externe configuré** : SMS et
- * e-mail tombent sur leur fournisseur `console`. C'est voulu pour le développement
+ * L'application démarre **sans aucun service externe configuré** : l'e-mail
+ * tombe sur son fournisseur `console` (le SMS sortant n'est plus dans COMP-05 :
+ * il relève de COMP-06 / CORE-INT-01). C'est voulu pour le développement
  * local, mais c'est aussi exactement la configuration qui, en production, ferait
  * tourner une plateforme qui n'envoie rien à personne.
  *
@@ -15,13 +16,13 @@
  * ## Règle de fond
  *
  * Chaque finding indique ce qui **ne fonctionnera pas**, pas seulement ce qui
- * est « en mode démo ». « SMS en console » ne dit rien à un exploitant ;
- * « aucune alerte SMS ne sera délivrée » lui dit ce qu'il perd.
+ * est « en mode démo ». « E-mail en console » ne dit rien à un exploitant ;
+ * « aucun e-mail ne sera délivré » lui dit ce qu'il perd.
  */
 
 /**
  * @typedef {object} Finding
- * @property {string} service — nom court (`sms`, `email`, …).
+ * @property {string} service — nom court (`email`, `auth`, …).
  * @property {'degrade'|'incomplet'|'ok'} niveau
  * @property {string} mode — valeur réellement en vigueur.
  * @property {string} consequence — ce qui ne marche pas dans cet état.
@@ -41,35 +42,6 @@
 export const evaluerServicesExternes = (cfg) => {
   const findings = [];
   const estProd = cfg.NODE_ENV === 'production';
-
-  /* ── SMS ────────────────────────────────────────────────────── */
-  const smsProvider = cfg.SMS_PROVIDER ?? 'console';
-  if (smsProvider === 'console') {
-    findings.push({
-      service: 'sms',
-      niveau: 'degrade',
-      mode: 'console',
-      consequence:
-        'Aucun SMS ne part. Les messages sont écrits dans les journaux du backend '
-        + '(préfixe `[SMS:console]`) : les alertes de seuil et les codes OTP ne sont '
-        + 'pas délivrés aux agriculteurs.',
-      pourRetablir:
-        "SMS_PROVIDER=twilio + TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN + TWILIO_SENDER_ID "
-        + '(voir docs/SMS-TWILIO.md — l’envoi réel en RDC n’a jamais été exécuté ici)',
-    });
-  } else if (smsProvider === 'twilio' && !(cfg.TWILIO_ACCOUNT_SID && cfg.TWILIO_AUTH_TOKEN)) {
-    findings.push({
-      service: 'sms',
-      niveau: 'incomplet',
-      mode: 'twilio sans identifiants',
-      consequence:
-        'Le fournisseur est twilio mais les identifiants manquent : chaque envoi échouera '
-        + 'et sera enregistré en `FAILED` plutôt que délivré.',
-      pourRetablir: 'TWILIO_ACCOUNT_SID et TWILIO_AUTH_TOKEN',
-    });
-  } else {
-    findings.push({ service: 'sms', niveau: 'ok', mode: smsProvider, consequence: 'Envoi réel actif.' });
-  }
 
   /* ── E-mail ─────────────────────────────────────────────────── */
   const emailProvider = cfg.EMAIL_PROVIDER ?? 'console';

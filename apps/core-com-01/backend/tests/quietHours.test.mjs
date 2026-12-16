@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { dansFenetreSilence, heureLocale, enMinutes } from '../src/shared/quietHours.js';
 
 /**
- * Fenêtre de silence des SMS d'alerte.
+ * Fenêtre de silence (heures de silence personnelles, notifications Push).
  *
  * Les heures attendues sont exprimées en UTC et vérifiées dans le fuseau du
  * destinataire. C'est le point central : un backend qui appliquerait son heure

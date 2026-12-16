@@ -2,10 +2,14 @@
  * Profil de COMMUNICATION (CORE-COM-01, COMP-05) — distinct du profil métier V1.
  *
  * Contenu : nom affiché et avatar pour la messagerie, humeur, visibilité
- * (vu à / accusés de lecture / audience par défaut des statuts), heures de
- * silence personnelles. Le profil agrège en lecture seule l'état des canaux
- * déjà gérés ailleurs : consentement SMS (`/sms/consent`) et appareils Push
- * (`/comm/me/push-devices`) ; il ne les duplique pas.
+ * (vu à / accusés de lecture), heures de silence personnelles. Le profil
+ * agrège en lecture seule les appareils Push (`/comm/me/push-devices`) ; il ne
+ * les duplique pas.
+ *
+ * Depuis le 2026-12-16, les statuts éphémères et le SMS ne font plus partie de
+ * COMP-05 : l'audience des statuts et le consentement SMS ne sont plus exposés.
+ * Les colonnes `status_privacy` / `status_audience_org_ids` restent en base
+ * (migrations additives uniquement), sans lecture ni écriture.
  *
  * Aucune donnée V1 n'est modifiée : nom, prénom, téléphone et e-mail du
  * compte restent la propriété de V1 (charte § 2.1).
@@ -19,9 +23,8 @@ import { estCleDeLOrganisation, nouvelleCleStockage } from '../../shared/storage
 import { fenetreUtilisateur, silenceParDefaut } from '../../shared/silenceUtilisateur.js';
 import { dansFenetreSilence } from '../../shared/quietHours.js';
 import { normaliserTypeMime } from '../../shared/media/typesMime.js';
-import { organisationsContacts, signerMedias } from '../status/status.service.js';
+import { signerMedias } from '../../shared/media/signerMedias.js';
 import * as push from '../push/push.service.js';
-import * as sms from '../smsDelivery/smsDelivery.service.js';
 
 export const HUMEURS_SUGGEREES = Object.freeze([
   'Disponible', 'Au champ', 'En réunion', 'En déplacement', 'Occupé·e', 'Appels urgents uniquement',
@@ -37,8 +40,6 @@ export const PROFIL_PAR_DEFAUT = Object.freeze({
   mood: null,
   lastSeenVisibility: 'CONTACTS',
   readReceipts: true,
-  statusPrivacy: 'ALL_CONTACTS',
-  statusAudienceOrgIds: [],
   quietHoursEnabled: false,
   quietHoursStart: null,
   quietHoursEnd: null,
@@ -50,19 +51,17 @@ const nomDuCompte = (user) => [user?.profile?.firstName, user?.profile?.lastName
 
 export const lireProfil = async (req) => {
   const userId = req.user.id;
-  const organizationId = req.tenant.organizationId;
   const ligne = await prisma.commProfile.findUnique({ where: { userId } });
   const profil = { ...PROFIL_PAR_DEFAUT, ...(ligne ?? {}) };
   const defauts = silenceParDefaut();
   const fenetre = fenetreUtilisateur(profil, defauts);
 
-  const [urls, appareils, consentement] = await Promise.all([
+  const [urls, appareils] = await Promise.all([
     signerMedias([profil.avatarKey]),
     push.lister(req).catch((erreur) => {
       logger.warn('[comm-profile] appareils Push illisibles :', erreur?.message ?? erreur);
       return null;
     }),
-    sms.getSmsConsent({ organizationId, userId }).catch(() => null),
   ]);
 
   return {
@@ -78,8 +77,6 @@ export const lireProfil = async (req) => {
     visibility: {
       lastSeen: profil.lastSeenVisibility,
       readReceipts: profil.readReceipts,
-      statusPrivacy: profil.statusPrivacy,
-      statusAudienceOrgIds: profil.statusAudienceOrgIds ?? [],
     },
     quietHours: {
       enabled: profil.quietHoursEnabled,
@@ -87,16 +84,8 @@ export const lireProfil = async (req) => {
       end: profil.quietHoursEnd ?? defauts.end,
       timezone: profil.timezone ?? defauts.timezone,
       activeNow: fenetre ? dansFenetreSilence(new Date(), fenetre).silencieux : false,
-      appliesTo: ['PUSH', 'SMS'],
-      exceptions: ['call.incoming', 'OTP'],
-    },
-    sms: {
-      purpose: env.SMS_ALERT_PURPOSE,
-      consent: consentement
-        ? { status: consentement.status, grantedAt: consentement.grantedAt, withdrawnAt: consentement.withdrawnAt, noticeVersion: consentement.noticeVersion }
-        : null,
-      optedIn: Boolean(consentement && consentement.status === 'GRANTED' && !consentement.withdrawnAt),
-      manageAt: '/api/v1/sms/consent',
+      appliesTo: ['PUSH'],
+      exceptions: ['call.incoming'],
     },
     push: {
       devices: appareils ?? [],
@@ -124,15 +113,6 @@ export const modifierProfil = async (entree, req) => {
   const v = entree.visibility ?? {};
   if (v.lastSeen !== undefined) data.lastSeenVisibility = v.lastSeen;
   if (v.readReceipts !== undefined) data.readReceipts = v.readReceipts;
-  if (v.statusPrivacy !== undefined) data.statusPrivacy = v.statusPrivacy;
-  if (v.statusAudienceOrgIds !== undefined) {
-    const contacts = await organisationsContacts(organizationId);
-    const retenus = [...new Set(v.statusAudienceOrgIds)].filter((id) => contacts.has(id) || id === organizationId);
-    if (retenus.length !== new Set(v.statusAudienceOrgIds).size) {
-      throw ApiError.badRequest('Audience : seuls tes contacts de conversation sont acceptés', [{ field: 'visibility.statusAudienceOrgIds', code: 'not_a_contact' }]);
-    }
-    data.statusAudienceOrgIds = retenus;
-  }
   const q = entree.quietHours ?? {};
   if (q.enabled !== undefined) data.quietHoursEnabled = q.enabled;
   if (q.start !== undefined) data.quietHoursStart = q.start;
@@ -144,11 +124,6 @@ export const modifierProfil = async (entree, req) => {
       throw ApiError.badRequest('Fuseau horaire inconnu (ex. Africa/Kinshasa)', [{ field: 'quietHours.timezone', code: 'invalid' }]);
     }
     data.timezone = q.timezone;
-  }
-
-  const final = { ...PROFIL_PAR_DEFAUT, ...((await prisma.commProfile.findUnique({ where: { userId } })) ?? {}), ...data };
-  if (final.statusPrivacy === 'SELECTED' && !(final.statusAudienceOrgIds ?? []).length) {
-    throw ApiError.badRequest('Audience « contacts choisis » : choisis au moins un contact', [{ field: 'visibility.statusAudienceOrgIds', code: 'empty' }]);
   }
 
   // `avatarKey` remplacé : l'ancien média est retiré du stockage (sans bloquer).

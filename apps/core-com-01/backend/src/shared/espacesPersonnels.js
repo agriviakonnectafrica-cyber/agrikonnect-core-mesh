@@ -16,7 +16,7 @@
  *
  * Permissions de l'espace personnel : celles de communication que la
  * personne détient déjà dans au moins une de ses organisations (hors
- * modération et SMS), ou le socle « personne » si elle n'a aucune
+ * modération), ou le socle « personne » si elle n'a aucune
  * organisation (indépendant). Un compte sans droit de messagerie nulle part
  * n'en obtient donc pas par ce biais.
  */
@@ -28,7 +28,7 @@ export const TYPE_ESPACE_PERSONNEL = 'PERSONAL';
 /** Socle d'un utilisateur indépendant (aucune organisation). */
 export const PERMISSIONS_INDEPENDANT = Object.freeze([
   'messages.read', 'messages.write', 'calls.start', 'calls.join',
-  'notifications.read', 'notifications.write', 'sms.consent',
+  'notifications.read', 'notifications.write',
 ]);
 
 /** Permissions reportables d'une organisation vers l'espace personnel. */

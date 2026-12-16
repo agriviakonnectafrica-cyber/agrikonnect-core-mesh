@@ -7,7 +7,8 @@
  * en conserve la projection minimale nécessaire à la communication :
  *  - qui sont les membres ACTIFS d'une organisation (destinataires, invitables,
  *    rooms temps réel) ;
- *  - nom affiché, langue, téléphone (SMS) ;
+ *  - nom affiché, langue, téléphone (fiche V1, conservée ; le SMS sortant relève
+ *    de COMP-06 / CORE-INT-01 depuis le 2026-12-16) ;
  *  - organisations listables comme contacts.
  *
  * Sources d'alimentation (colonne `source`) :
@@ -319,27 +320,6 @@ export const noms = async (userIds, { db = prisma } = {}) => {
   if (!userIds?.length) return new Map();
   const lignes = await db.commDirectoryUser.findMany({ where: { userId: { in: userIds } }, select: { userId: true, firstName: true, lastName: true } });
   return new Map(lignes.map((l) => [l.userId, { firstName: l.firstName, lastName: l.lastName }]));
-};
-
-/**
- * Coordonnées SMS : numéro, vérification, et une adhésion ACTIVE imputable
- * (parmi `organizationIds` si l'appelant les connaît).
- */
-export const coordonneesSms = async (userId, { organizationIds = null, db = prisma } = {}) => {
-  const u = await db.commDirectoryUser.findUnique({
-    where: { userId },
-    select: {
-      phone: true,
-      phoneVerifiedAt: true,
-      memberships: {
-        where: { ...ADHESION_ACTIVE, ...(organizationIds?.length ? { organizationId: { in: organizationIds } } : {}) },
-        select: { organizationId: true },
-        take: 1,
-      },
-    },
-  });
-  if (!u) return null;
-  return { phone: u.phone, phoneVerifiedAt: u.phoneVerifiedAt, organizationId: u.memberships[0]?.organizationId ?? null };
 };
 
 /** Utilisateurs portant un rôle de modération actif (alertes de supervision). */

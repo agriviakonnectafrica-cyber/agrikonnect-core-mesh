@@ -22,8 +22,7 @@ const profilSchema = z.object({
   visibility: z.object({
     lastSeen: z.enum(['EVERYONE', 'CONTACTS', 'NOBODY']).optional(),
     readReceipts: z.boolean().optional(),
-    statusPrivacy: z.enum(['ALL_CONTACTS', 'SELECTED']).optional(),
-    statusAudienceOrgIds: z.array(z.string().min(1).max(60)).max(256).optional(),
+    // Audience des statuts retirée avec le module statuts (2026-12-16).
   }).strict().optional(),
   quietHours: z.object({
     enabled: z.boolean().optional(),

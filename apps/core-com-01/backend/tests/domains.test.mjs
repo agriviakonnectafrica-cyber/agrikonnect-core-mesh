@@ -16,15 +16,16 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { DOMAINES, SOCLE, proprietaireDe } from '../src/domains/catalogue.js';
+import { DOMAINES, SOCLE, TABLES_GELEES, proprietaireDe } from '../src/domains/catalogue.js';
 import { CATALOGUE_EVENEMENTS } from '../src/ports/eventPublisherPort.js';
 
 const RACINE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(RACINE, 'src');
 const IDS = DOMAINES.map((d) => d.id);
 
-test('Domaines : les 7 domaines attendus, identifiants uniques', () => {
-  assert.deepEqual([...IDS].sort(), ['calls-audio', 'comm-profile', 'messaging', 'offline-sync', 'push', 'sms-delivery', 'status-24h']);
+test('Domaines : les 5 domaines attendus (sans statuts ni SMS), identifiants uniques', () => {
+  // Décision du 2026-12-16 : `status-24h` et `sms-delivery` ont quitté COMP-05.
+  assert.deepEqual([...IDS].sort(), ['calls-audio', 'comm-profile', 'messaging', 'offline-sync', 'push']);
   for (const d of DOMAINES) {
     assert.ok(d.cibleCoreMesh && d.lot, `${d.id} : cible CORE-MESH et lot renseignés`);
     for (const dep of d.dependances) assert.ok(IDS.includes(dep) && dep !== d.id, `${d.id} → ${dep}`);
@@ -41,15 +42,32 @@ test('Domaines : chaque module existe et exporte ses opérations', async () => {
   }
 });
 
-test('Domaines : chaque table du schéma a exactement UN propriétaire', () => {
+test('Domaines : chaque table du schéma a exactement UN propriétaire ou est GELÉE', () => {
   const schema = readFileSync(path.join(RACINE, 'prisma', 'schema.prisma'), 'utf8');
   const modeles = [...schema.matchAll(/^model (\w+) \{/gm)].map(([, n]) => n[0].toLowerCase() + n.slice(1));
   const attribues = [...DOMAINES.flatMap((d) => d.modeles), ...SOCLE.modeles];
   assert.equal(new Set(attribues).size, attribues.length, 'aucune table attribuée deux fois');
-  assert.deepEqual([...attribues].sort(), [...modeles].sort(), 'tables attribuées = tables du schéma');
-  assert.equal(proprietaireDe('commStatus'), 'status-24h');
+  for (const gelee of TABLES_GELEES) assert.ok(!attribues.includes(gelee), `${gelee} gelée : aucun propriétaire`);
+  assert.deepEqual([...attribues, ...TABLES_GELEES].sort(), [...modeles].sort(), 'tables attribuées + gelées = tables du schéma');
+  assert.equal(proprietaireDe('commStatus'), undefined, 'table gelée');
   assert.equal(proprietaireDe('commOutboxEvent'), null, 'socle');
   assert.equal(proprietaireDe('profile'), undefined, 'aucune table V1');
+});
+
+/** Lecture récursive des fichiers `.js` de `src/` (contrôle des tables gelées). */
+const sourcesJs = (dossier) => readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
+  const chemin = path.join(dossier, e.name);
+  if (e.isDirectory()) return sourcesJs(chemin);
+  return e.name.endsWith('.js') ? [chemin] : [];
+});
+
+test('Domaines : aucune table GELÉE (statuts, SMS) n\'est lue ni écrite par le code', () => {
+  for (const fichier of sourcesJs(SRC)) {
+    const contenu = readFileSync(fichier, 'utf8');
+    for (const gelee of TABLES_GELEES) {
+      assert.ok(!new RegExp(`\\.${gelee}\\.`).test(contenu), `${path.relative(SRC, fichier)} utilise ${gelee}`);
+    }
+  }
 });
 
 test('Domaines : chaque événement du catalogue a UN producteur', () => {

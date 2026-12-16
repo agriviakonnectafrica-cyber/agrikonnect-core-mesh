@@ -1,25 +1,15 @@
 /**
- * Fenêtre de silence des SMS d'alerte.
+ * Fenêtre de silence : calcul PUR de « cet instant tombe-t-il dans la fenêtre ? ».
  *
- * ## Pourquoi
- *
- * La recommandation de conformité Twilio pour la RDC impose des envois en
- * heures diurnes. Au-delà de la conformité, c'est du bon sens : une alerte
- * agronomique à 3 h du matin réveille sans informer — rien dans le cycle d'une
- * culture ne se joue à cette heure — et un canal qui réveille inutilement finit
- * par être ignoré, ou bloqué par l'opérateur.
+ * Sert aux heures de silence personnelles (`silenceUtilisateur.js`), qui
+ * coupent le réveil des notifications Push ordinaires (jamais les appels).
+ * Historiquement écrit pour les SMS d'alerte, retirés de COMP-05 le 2026-12-16.
  *
  * ## Le fuseau est celui du destinataire
  *
- * Un backend hébergé en Europe qui appliquerait son heure locale enverrait en
- * pleine nuit à Kinshasa. La conversion se fait donc **vers** le fuseau du
+ * Un backend hébergé en Europe qui appliquerait son heure locale réveillerait
+ * en pleine nuit à Kinshasa. La conversion se fait donc **vers** le fuseau du
  * destinataire, pas depuis celui du serveur.
- *
- * ## Ce qui n'est pas concerné
- *
- * Les codes OTP ne passent pas par ce contrôle. Un code demandé par
- * l'utilisateur à 23 h doit arriver : le retenir bloquerait l'accès au compte
- * au nom d'une règle pensée pour les alertes non sollicitées.
  */
 
 /** Convertit un instant en `HH:MM` dans le fuseau demandé. */

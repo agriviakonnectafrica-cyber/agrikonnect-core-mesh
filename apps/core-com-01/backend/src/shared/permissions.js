@@ -11,7 +11,7 @@
  * Les rôles cités sont ceux de V1 ; ils ne sont pas définis ici.
  */
 
-/** Acteurs de la messagerie, des statuts et des appels (décision V1 du 2026-12-01). */
+/** Acteurs de la messagerie et des appels (décision V1 du 2026-12-01). */
 const COMMUNICATION = Object.freeze([
   'FARMER', 'COOPERATIVE_ADMIN', 'COOPERATIVE_MEMBER', 'AGRICULTURAL_COMPANY',
   'SUPPORT_AGENT', 'BUYER', 'SUPPLIER', 'TRANSPORTER', 'AGRONOMIST', 'LAB_PARTNER',
@@ -19,8 +19,6 @@ const COMMUNICATION = Object.freeze([
 ]);
 const ADMINISTRATION = Object.freeze(['ADMIN', 'SUPER_ADMIN']);
 const MODERATION = Object.freeze(['MODERATOR', ...ADMINISTRATION]);
-/** Lecteurs du suivi de remise SMS (exploitants et agronomes). */
-const SUIVI_SMS = Object.freeze(['FARMER', 'COOPERATIVE_ADMIN', 'COOPERATIVE_MEMBER', 'AGRICULTURAL_COMPANY', 'AGRONOMIST', 'VERIFIER', ...ADMINISTRATION]);
 const TOUS = Object.freeze(['*']);
 
 export const PERMISSIONS = Object.freeze({
@@ -31,11 +29,8 @@ export const PERMISSIONS = Object.freeze({
   'calls.join': COMMUNICATION,
   'notifications.read': TOUS,
   'notifications.write': TOUS,
-  /** Chacun gère SON consentement SMS. */
-  'sms.consent': TOUS,
-  'sms.read': SUIVI_SMS,
-  /** Envoi SMS manuel : administrateurs seulement (coût par message). */
-  'sms.send': ADMINISTRATION,
+  // Les permissions `sms.*` ont quitté COMP-05 avec le SMS sortant (2026-12-16) :
+  // le SMS relève de COMP-06 / CORE-INT-01.
 });
 
 /** Liste exposée par `GET /me` (ordre stable). */

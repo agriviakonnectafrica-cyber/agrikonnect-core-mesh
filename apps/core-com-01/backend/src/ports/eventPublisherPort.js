@@ -83,24 +83,13 @@ export const CATALOGUE_EVENEMENTS = Object.freeze({
     ressource: 'notification',
     proprietes: {
       notificationType: ID, recipientCount: { type: 'integer', minimum: 1 },
-      channels: { type: 'array', items: { type: 'string', enum: ['IN_APP', 'PUSH', 'SMS', 'EMAIL'] } },
+      // Canaux de COMP-05 (le SMS relève de COMP-06 / CORE-INT-01 depuis le 2026-12-16).
+      channels: { type: 'array', items: { type: 'string', enum: ['IN_APP', 'PUSH', 'EMAIL'] } },
       requestedBy: ID,
     },
     requis: ['notificationType', 'recipientCount', 'channels', 'requestedBy'],
   },
-  'comm.status.published.v1': {
-    description: 'Statut éphémère publié (24 h). Ni texte, ni légende, ni média dans l’événement.',
-    ressource: 'status',
-    proprietes: {
-      statusId: ID, authorOrganizationId: ID,
-      kind: { type: 'string', enum: ['TEXT', 'IMAGE', 'AUDIO'] },
-      privacy: { type: 'string', enum: ['ALL_CONTACTS', 'SELECTED'] },
-      selectedAudienceCount: { type: 'integer', minimum: 0, maximum: 500 },
-      expiresAt: { type: 'string', format: 'date-time' },
-      viaOfflineSync: { type: 'boolean' },
-    },
-    requis: ['statusId', 'authorOrganizationId', 'kind', 'privacy', 'expiresAt'],
-  },
+  // `comm.status.published.v1` retiré avec le module statuts (2026-12-16).
   'comm.push.dispatched.v1': {
     description: 'Envoi Push traité pour un destinataire (bilan par appareil, jamais de jeton ni de texte).',
     ressource: 'push_dispatch',

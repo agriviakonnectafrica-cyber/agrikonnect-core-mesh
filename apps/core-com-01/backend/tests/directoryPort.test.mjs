@@ -11,7 +11,7 @@
  *  - la synchronisation est limitée (même empreinte ⇒ aucune écriture) et
  *    NON bloquante (une panne ne lève pas) ;
  *  - les lectures ne rendent que des comptes ACTIFS, des adhésions ACTIVES et
- *    des organisations actives (destinataires, invitables, modérateurs, SMS) ;
+ *    des organisations actives (destinataires, invitables, modérateurs) ;
  *  - l'import de fiches (`/integration/directory`) est idempotent.
  */
 import './helpers/pinTestEnv.mjs';
@@ -22,7 +22,6 @@ import assert from 'node:assert/strict';
 import { prisma } from '../src/config/prisma.js';
 import {
   adhesionsActives,
-  coordonneesSms,
   etatsUtilisateurs,
   importerFiches,
   langues,
@@ -167,12 +166,6 @@ test('Annuaire : lectures limitées aux comptes ACTIFS, adhésions ACTIVES, orga
 
     assert.equal((await langues([A, C])).get(A), 'en');
     assert.equal((await noms([A])).get(A).firstName, 'a1');
-
-    const sms = await coordonneesSms(A);
-    assert.equal(sms.phone, '+243810000001');
-    assert.equal(sms.organizationId, ORG_1);
-    assert.equal((await coordonneesSms(C)).organizationId, null, 'aucune adhésion active ⇒ pas d’organisation');
-    assert.equal(await coordonneesSms('00000000-0000-4000-8000-000000000999'), null);
 
     const etats = await etatsUtilisateurs([A, B]);
     assert.deepEqual(etats.map((e) => [e.id, e.status]).sort(), [[A, 'ACTIVE'], [B, 'SUSPENDED']]);

@@ -14,10 +14,16 @@
  * montées, imports entre domaines déclarés et graphe SANS cycle.
  *
  * Statut des cibles CORE-MESH et des numéros de lot : PROPOSÉ (charte § 14.3).
+ *
+ * Décision du fondateur (2026-12-16) : COMP-05 = messages, push, appels audio
+ * (zéro vidéo), profil de communication, session et synchronisation hors ligne.
+ * Les domaines `status-24h` (statuts éphémères) et `sms-delivery` (SMS sortant,
+ * qui relève de COMP-06 / CORE-INT-01) ont été retirés. Leurs tables restent en
+ * base (migrations additives uniquement) : voir `TABLES_GELEES`.
  */
 
 /**
- * @typedef {'push' | 'calls-audio' | 'messaging' | 'status-24h' | 'comm-profile' | 'sms-delivery' | 'offline-sync'} IdDomaine
+ * @typedef {'push' | 'calls-audio' | 'messaging' | 'comm-profile' | 'offline-sync'} IdDomaine
  *
  * @typedef {object} ModuleDomaine
  * @property {string} chemin       fichier relatif à `src/`
@@ -98,23 +104,6 @@ export const DOMAINES = Object.freeze([
     dependances: ['calls-audio', 'comm-profile'],
   },
   {
-    id: 'status-24h',
-    libelle: 'Statuts éphémères 24 h (texte, photo, note vocale ; vues ; purge)',
-    cibleCoreMesh: 'CORE-COM-01 (COMP-05) — MESSAGES (statuts)',
-    lot: 'Lot 8',
-    dossiers: ['status'],
-    modules: [
-      {
-        chemin: 'modules/status/status.service.js',
-        operations: ['publierStatut', 'listerStatuts', 'marquerVu', 'listerSpectateurs', 'supprimerStatut', 'preparerTeleversementMedia', 'purgerStatutsExpires', 'expirationDe', 'estExpire', 'peutVoir', 'validerContenu'],
-      },
-    ],
-    routes: ['/statuses'],
-    modeles: ['commStatus', 'commStatusView'],
-    evenements: ['comm.status.published.v1'],
-    dependances: [],
-  },
-  {
     id: 'comm-profile',
     libelle: 'Profil de COMMUNICATION (jamais le profil métier V1)',
     cibleCoreMesh: 'CORE-COM-01 (COMP-05) — préférences de communication',
@@ -127,26 +116,8 @@ export const DOMAINES = Object.freeze([
     routes: ['/comm-profile'],
     modeles: ['commProfile'],
     evenements: [],
-    // Agrège l'état Push et SMS ; l'audience des statuts se limite aux contacts.
-    dependances: ['status-24h', 'push', 'sms-delivery'],
-  },
-  {
-    id: 'sms-delivery',
-    libelle: 'SMS (consentement opt-in, plafond, heures silencieuses, statuts de livraison)',
-    cibleCoreMesh: 'CORE-COM-01 (COMP-05) — MESSAGES (SMS)',
-    lot: 'Lot 8',
-    dossiers: ['smsDelivery'],
-    modules: [
-      {
-        chemin: 'modules/smsDelivery/smsDelivery.service.js',
-        operations: ['getSmsConsent', 'hasSmsConsent', 'grantSmsConsent', 'withdrawSmsConsent', 'sendAlertSms', 'sendOtpSms', 'sendAlertBatch', 'recordDeliveryStatus', 'listSmsMessages', 'reglagesSilence'],
-      },
-      { chemin: 'shared/smsNotification.js', operations: ['envoyerSmsNotification'] },
-    ],
-    routes: ['/sms', '/webhooks/twilio'],
-    modeles: ['smsMessage', 'smsConsent', 'smsBatchLog'],
-    evenements: [],
-    dependances: [],
+    // Agrège l'état des appareils Push (lecture seule).
+    dependances: ['push'],
   },
   {
     id: 'offline-sync',
@@ -176,7 +147,7 @@ export const SOCLE = Object.freeze({
   modules: [
     { chemin: 'ports/identityPort.js', operations: ['creerAdaptateurLocal', 'creerAdaptateurHttp', 'definirPortIdentite', 'contexteDepuisMeV1', 'annoncerIdentitesDev', 'avecEspacesPersonnels'] },
     { chemin: 'ports/eventPublisherPort.js', operations: ['publierEvenement', 'confirmerEvenements', 'construireEnveloppe', 'CATALOGUE_EVENEMENTS'] },
-    { chemin: 'ports/directoryPort.js', operations: ['synchroniserContexte', 'importerFiches', 'lireIdentite', 'membresActifs', 'organisationsListables', 'coordonneesSms', 'personnesJoignables', 'assurerEspacePersonnel'] },
+    { chemin: 'ports/directoryPort.js', operations: ['synchroniserContexte', 'importerFiches', 'lireIdentite', 'membresActifs', 'organisationsListables', 'personnesJoignables', 'assurerEspacePersonnel'] },
     { chemin: 'shared/espacesPersonnels.js', operations: ['avecEspacePersonnel', 'espacesDe', 'espaceDansConversation', 'idEspacePersonnel', 'permissionsPersonnelles', 'sujetDirectPersonnes'] },
     { chemin: 'shared/audit.js', operations: ['audit'] },
     { chemin: 'shared/relaisAuditObs.js', operations: ['relayerAuditVersObs', 'acteDepuisEvenement', 'codeActionObs'] },
@@ -185,6 +156,13 @@ export const SOCLE = Object.freeze({
   ],
   modeles: ['commOutboxEvent', 'commAuditEvent', 'commAuditObsRelay', 'commDirectoryUser', 'commDirectoryOrganization', 'commDirectoryMembership', 'rateLimitHit'],
 });
+
+/**
+ * Tables GELÉES : encore présentes dans le schéma (et en base), mais plus
+ * possédées par aucun domaine ni lues/écrites par aucun code de COMP-05.
+ * Leur suppression exigera une migration validée par écrit par le fondateur.
+ */
+export const TABLES_GELEES = Object.freeze(['commStatus', 'commStatusView', 'smsMessage', 'smsConsent', 'smsBatchLog']);
 
 /**
  * Domaine propriétaire d'un délégué Prisma (`null` : socle).

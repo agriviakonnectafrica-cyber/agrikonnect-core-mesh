@@ -19,7 +19,8 @@ const preferencesSchema = z.object({
     .array(
       z.object({
         type: z.string().trim().min(2).max(80),
-        channel: z.enum(['IN_APP', 'EMAIL', 'PUSH', 'SMS']),
+        // Canaux de COMP-05 (le SMS relève de COMP-06 / CORE-INT-01 depuis le 2026-12-16).
+        channel: z.enum(['IN_APP', 'EMAIL', 'PUSH']),
         enabled: z.boolean(),
       }),
     )

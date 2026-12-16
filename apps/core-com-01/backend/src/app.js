@@ -32,11 +32,11 @@ const specV1 = JSON.parse(
  * chemins de ces préfixes sont publiés, pour ne jamais annoncer une route
  * d'un module retiré.
  */
-export const PREFIXES_MONTES = Object.freeze(['/health', '/comm/me', '/notifications', '/messaging', '/calls', '/sms', '/webhooks/twilio', '/webhooks/livekit', '/integration', '/statuses', '/comm-profile']);
+export const PREFIXES_MONTES = Object.freeze(['/health', '/comm/me', '/notifications', '/messaging', '/calls', '/webhooks/livekit', '/integration', '/comm-profile']);
 
 export const filtrerSpecification = (spec, prefixeApi = '/api/v1') => ({
   ...spec,
-  info: { ...(spec.info ?? {}), title: 'AGRIKONNECT — Push, Messagerie & SMS, Appels audio, Synchronisation Offline', version: '1.0.0' },
+  info: { ...(spec.info ?? {}), title: 'AGRIKONNECT — Push, Messagerie, Appels audio, Synchronisation Offline', version: '1.0.0' },
   paths: Object.fromEntries(
     Object.entries(spec.paths ?? {}).filter(([chemin]) => {
       const relatif = chemin.startsWith(prefixeApi) ? chemin.slice(prefixeApi.length) : chemin;
@@ -151,11 +151,11 @@ export const createApp = () => {
         openapi: '3.0.3',
         version: '1.0.0',
         specUrl: `${env.apiPrefix}/docs/openapi.json`,
-        scope: 'PUSH · MESSAGERIE & SMS · APPELS AUDIO · SYNCHRONISATION OFFLINE',
+        scope: 'PUSH · MESSAGERIE · APPELS AUDIO · SYNCHRONISATION OFFLINE',
         mountedPrefixes: PREFIXES_MONTES,
         // Hors contrat hérité : contexte de l'utilisateur courant (lecture seule, aucun jeton émis).
         additionalRoutes: ['GET /me', 'POST /messaging/attachments/upload-url'],
-        publicRoutes: ['/health', '/webhooks/twilio/status (signé)', '/webhooks/livekit (signé)'],
+        publicRoutes: ['/health', '/webhooks/livekit (signé)'],
         authHeader: 'Authorization: Bearer <token Supabase V1> (ou accès local de développement : DEV_OPEN_ACCESS)',
         tenantHeader: 'X-Organization-Id (optionnel : organisation active)',
         idempotencyHeader: 'Idempotency-Key (facultatif : POST /calls, /messaging/conversations, /messaging/groups) ; localTempId pour les messages',
@@ -174,7 +174,7 @@ export const createApp = () => {
       data: {
         name: 'AGRIKONNECT — Communications & Offline',
         version: '1.0.0',
-        scope: 'PUSH · MESSAGERIE & SMS · APPELS AUDIO · SYNCHRONISATION OFFLINE',
+        scope: 'PUSH · MESSAGERIE · APPELS AUDIO · SYNCHRONISATION OFFLINE',
         docs: `${env.apiPrefix}/docs`,
         health: `${env.apiPrefix}/health`,
       },

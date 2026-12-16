@@ -131,7 +131,6 @@ test('Dev : DEV_OPEN_ACCESS=true interdit en production (démarrage refusé)', (
       ...process.env,
       NODE_ENV: 'production',
       DEV_OPEN_ACCESS: 'true',
-      SMS_PROVIDER: 'console',
       EMAIL_PROVIDER: 'console',
     },
     encoding: 'utf8',

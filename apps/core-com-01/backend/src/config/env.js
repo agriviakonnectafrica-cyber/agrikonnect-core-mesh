@@ -39,7 +39,7 @@ const schema = z.object({
    * Interrupteurs d'exploitation de la communication (remplacent les
    * paramètres `settings` de l'ancienne administration V1) :
    *  - COMM_MODULES_DISABLED : liste séparée par des virgules parmi
-   *    `sms`, `appels`, `statuts` → 403 `module_disabled` ;
+   *    `appels` → 403 `module_disabled` ;
    *  - COMM_MAINTENANCE=true : écritures refusées (403 `maintenance_mode`).
    */
   COMM_MODULES_DISABLED: z.string().default(''),
@@ -126,7 +126,7 @@ const schema = z.object({
   CORE_EVT_RELAY_TOKEN: z.preprocess(emptyToUndefined, z.string().min(32, 'CORE_EVT_RELAY_TOKEN : 32 caractères minimum').optional()),
   /** Jetons des services consommateurs (V1→V10) : `nom:jeton` séparés par des virgules (≥ 32 car.). */
   INTEGRATION_SERVICE_TOKENS: z.string().default(''),
-  /** Opérations accordées par service : `nom:conversations|notifications|sms|directory,…` (refus par défaut ; `directory` = V1 seulement). */
+  /** Opérations accordées par service : `nom:conversations|notifications|directory,…` (refus par défaut ; `directory` = V1 seulement). */
   INTEGRATION_SERVICE_SCOPES: z.string().default(''),
   /**
    * Magasin du limiteur d'écritures : `postgres` (partagé entre instances,
@@ -192,118 +192,17 @@ const schema = z.object({
   SENTRY_ENVIRONMENT: z.preprocess(emptyToUndefined, z.string().trim().min(1).max(64).optional()),
   PUBLIC_WEB_URL: z.string().default('http://localhost:5173'),
 
-  // Intégrations (non bloquantes en dev : providers "console" par défaut)
-  SMS_PROVIDER: z.enum(['console', 'twilio', 'africastalking', 'webhook']).default('console'),
-  /** Fournisseur générique (passerelle locale, agrégateur multi-pays, test) */
-  /*
-     * Une variable optionnelle laissée vide n'est pas une erreur : « non
-     * configuré » et « mal configuré » sont deux états différents, seul le second
-     * doit empêcher le démarrage. Même convention que SATELLITE_API_URL plus bas —
-     * sans elle, copier `.env.example` tel quel casse le démarrage, ce qui pousse
-     * l'exploitant à inventer une URL factice.
-     */
-  SMS_WEBHOOK_URL: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.string().url().optional(),
-  ),
-  SMS_API_KEY: z.string().optional(),
-  SMS_SENDER: z.string().default('AGRIKONNECT'),
-
+  // Intégrations (non bloquantes en dev : fournisseur "console" par défaut).
+  // Le SMS sortant ne fait plus partie de COMP-05 (décision du 2026-12-16) :
+  // il relève de COMP-06 / CORE-INT-01. Aucune variable SMS_* ni TWILIO_* ici.
   /**
-   * Twilio (étape E). **Secrets uniquement ici, jamais dans le code ni les
-   * journaux** : `TWILIO_AUTH_TOKEN` est aussi la clé de signature des
-   * webhooks, sa fuite permettrait de forger des accusés de remise.
+   * Heures de silence PROPOSÉES par défaut dans le profil de communication
+   * (coupent le réveil des notifications Push ordinaires, jamais les appels).
    */
-  TWILIO_ACCOUNT_SID: z.string().optional(),
-  TWILIO_AUTH_TOKEN: z.string().optional(),
-  /**
-   * Identifiant d'expéditeur **alphanumérique**.
-   *
-   * En RDC, l'alphanumérique est pris en charge dynamiquement et l'identifiant
-   * est préservé ; l'identifiant **numérique n'est pas remis par le réseau
-   * Airtel**. 11 caractères au plus, au moins une lettre, identifiant générique
-   * déconseillé. Vérifié par `validateSenderId()`.
-   */
-  TWILIO_SENDER_ID: z.string().default('AGRIKONNECT'),
-
-  /**
-   * Numéro expéditeur de **repli**, volontairement optionnel.
-   *
-   * S'il est vide — le défaut —, un refus de l'identifiant alphanumérique reste
-   * un refus, et la raison est journalisée. Aucune bascule silencieuse :
-   * l'agriculteur reconnaît l'expéditeur, et en RDC les identifiants
-   * **numériques ne sont pas remis par Airtel**. Renseigner cette variable est
-   * donc une décision explicite, pas un réglage par défaut.
-   */
-  TWILIO_FALLBACK_FROM: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.string().optional(),
-  ),
-  /**
-   * URL de base de l'API. Séparée pour que les tests visent un faux serveur
-   * HTTP : c'est la seule façon d'exercer l'envoi sans compte réel.
-   */
-  TWILIO_API_BASE_URL: z.string().url().default('https://api.twilio.com'),
-  /** URL d'accusé de remise, déclarée dans la console Twilio. */
-  /*
-     * Une variable optionnelle laissée vide n'est pas une erreur : « non
-     * configuré » et « mal configuré » sont deux états différents, seul le second
-     * doit empêcher le démarrage. Même convention que SATELLITE_API_URL plus bas —
-     * sans elle, copier `.env.example` tel quel casse le démarrage, ce qui pousse
-     * l'exploitant à inventer une URL factice.
-     */
-  TWILIO_STATUS_CALLBACK_URL: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.string().url().optional(),
-  ),
-  /**
-   * URL publique du webhook, **telle que déclarée chez Twilio**.
-   *
-   * L'URL fait partie du matériel signé : derrière un mandataire qui termine le
-   * TLS, la reconstruire depuis la requête peut échouer. La fixer ici lève
-   * l'ambiguïté. Vide = reconstruction depuis les en-têtes `X-Forwarded-*`.
-   */
-  /*
-     * Une variable optionnelle laissée vide n'est pas une erreur : « non
-     * configuré » et « mal configuré » sont deux états différents, seul le second
-     * doit empêcher le démarrage. Même convention que SATELLITE_API_URL plus bas —
-     * sans elle, copier `.env.example` tel quel casse le démarrage, ce qui pousse
-     * l'exploitant à inventer une URL factice.
-     */
-  TWILIO_WEBHOOK_BASE_URL: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.string().url().optional(),
-  ),
-  TWILIO_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
-
-  /**
-   * Garde-fous de coût. Le SMS est payant et c'est le canal primaire : un lot
-   * d'alertes mal réglé se traduit directement en facture.
-   */
-  SMS_DAILY_LIMIT_PER_FARMER: z.coerce.number().int().min(0).default(5),
-  /** Plafond par organisation et par jour. `0` = illimité. */
-  SMS_DAILY_LIMIT_PER_ORGANIZATION: z.coerce.number().int().min(0).default(500),
-  /** Usage couvert par le consentement et le plafond. */
-  SMS_ALERT_PURPOSE: z.string().default('ALERT'),
-  /*
-   * Fenêtre de silence : pas d'alerte SMS la nuit.
-   *
-   * La recommandation de conformité Twilio pour la RDC impose des envois en
-   * heures diurnes. Une alerte agronomique à 3 h du matin réveille sans
-   * informer : rien dans le cycle d'une culture ne se joue à cette heure, et un
-   * canal qui réveille inutilement finit par être ignoré — ou bloqué.
-   *
-   * Le fuseau est celui du destinataire, pas celui du serveur : un backend
-   * hébergé en Europe qui appliquerait son heure locale enverrait en pleine
-   * nuit à Kinshasa.
-   */
-  SMS_QUIET_HOURS_ENABLED: z.enum(['true', 'false']).default('true'),
-  /** Début de la fenêtre de silence, `HH:MM` en heure locale du destinataire. */
-  SMS_QUIET_START: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'SMS_QUIET_START attend HH:MM').default('21:00'),
-  /** Fin de la fenêtre de silence. Une fin antérieure au début traverse minuit. */
-  SMS_QUIET_END: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'SMS_QUIET_END attend HH:MM').default('06:00'),
-  /** Fuseau appliqué quand le destinataire n'en déclare pas. */
-  SMS_DEFAULT_TIMEZONE: z.string().default('Africa/Kinshasa'),
+  COMM_QUIET_START: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'COMM_QUIET_START attend HH:MM').default('21:00'),
+  COMM_QUIET_END: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'COMM_QUIET_END attend HH:MM').default('06:00'),
+  /** Fuseau appliqué quand l'utilisateur n'en déclare pas. */
+  COMM_DEFAULT_TIMEZONE: z.string().default('Africa/Kinshasa'),
   EMAIL_PROVIDER: z.enum(['console', 'resend', 'sendgrid', 'webhook']).default('console'),
   /*
      * Une variable optionnelle laissée vide n'est pas une erreur : « non
@@ -328,8 +227,7 @@ const schema = z.object({
   /**
    * URL de base des API e-mail.
    *
-   * Séparées pour la même raison que `TWILIO_API_BASE_URL` : c'est le seul moyen
-   * d'exercer l'envoi contre un faux serveur HTTP, donc de le tester sans compte
+   * Séparées pour pouvoir exercer l'envoi contre un faux serveur HTTP, donc de le tester sans compte
    * réel ni envoi véritable.
    */
   RESEND_API_BASE_URL: z.string().url().default('https://api.resend.com'),
@@ -350,7 +248,7 @@ const schema = z.object({
    * en heures (CDC §8 : une alerte par paramètre et par épisode, avec rappel).
    *
    * Réglage d'exploitation, pas une caractéristique matérielle : il dépend du
-   * coût du SMS et de la tolérance de l'agriculteur, pas d'une fiche technique.
+   * coût de la relance et de la tolérance de l'agriculteur, pas d'une fiche technique.
    * `0` désactive la relance — l'alerte reste visible dans l'application.
    *
    * **Provisoire** : 24 h par défaut, à ajuster avec les coopératives pilotes.
@@ -416,9 +314,8 @@ if (erreursIdentite.length > 0) {
 
 /*
  * Configuration de messagerie : une configuration qui ne peut pas fonctionner
- * **empêche le démarrage**. Sans ce contrôle, `SMS_PROVIDER=twilio` avec un
- * secret manquant démarre sans bruit et l'échec n'apparaît qu'au premier envoi —
- * c'est-à-dire au moment où l'on voulait joindre un agriculteur.
+ * **empêche le démarrage**. Sans ce contrôle, un fournisseur e-mail sans clé
+ * démarre sans bruit et l'échec n'apparaît qu'au premier envoi.
  *
  * Les messages citent le nom des variables, jamais leur valeur.
  */
@@ -430,7 +327,7 @@ if (rapportMessagerie.erreurs.length > 0) {
   console.error('\n❌ Configuration de messagerie incomplète :\n');
   for (const erreur of rapportMessagerie.erreurs) console.error(`   • ${erreur}`);
   console.error(
-    '\n👉 Complète .env, ou reviens à SMS_PROVIDER=console / EMAIL_PROVIDER=console '
+    '\n👉 Complète .env, ou reviens à EMAIL_PROVIDER=console '
     + 'pour un démarrage local sans fournisseur.\n',
   );
   process.exit(1);

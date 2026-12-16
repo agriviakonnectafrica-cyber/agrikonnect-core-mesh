@@ -12,18 +12,16 @@ import { fileURLToPath } from 'node:url';
 const racine = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fichierSpec = path.join(racine, 'src', 'docs', 'openapi.json');
 
-/** Montages de `src/routes/index.js` : préfixe → fichier de routes (et variable du routeur). */
+/** Montages de `src/routes/index.js` : préfixe → fichier de routes (et variable du routeur).
+ *  `/sms`, `/webhooks/twilio` et `/statuses` ne sont plus montés depuis le 2026-12-16. */
 const MONTAGES = [
   ['/comm/me/push-devices', 'src/modules/push/push.routes.js', 'router', 'V1 — Push'],
   ['/comm/me', 'src/modules/session/session.routes.js', 'router', 'Identité'],
   ['/notifications', 'src/modules/notifications/notifications.routes.js', 'router', 'Notifications'],
   ['/messaging', 'src/modules/messaging/messaging.routes.js', 'router', 'Messagerie'],
   ['/calls', 'src/modules/calls/calls.routes.js', 'router', 'Appels audio'],
-  ['/sms', 'src/modules/smsDelivery/smsDelivery.routes.js', 'router', 'SMS'],
-  ['/webhooks/twilio', 'src/modules/smsDelivery/smsDelivery.routes.js', 'twilioWebhookRouter', 'Webhooks'],
   ['/webhooks/livekit', 'src/modules/calls/calls.webhook.js', 'router', 'Webhooks'],
   ['/integration', 'src/modules/integration/integration.routes.js', 'router', 'Intégration V1→V10'],
-  ['/statuses', 'src/modules/status/status.routes.js', 'router', 'Statuts'],
   ['/comm-profile', 'src/modules/commProfile/commProfile.routes.js', 'router', 'Profil de communication'],
 ];
 

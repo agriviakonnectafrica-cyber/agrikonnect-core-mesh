@@ -5,7 +5,6 @@ import { logger } from './http/logger.js';
 import { sendEmail } from '../integrations/email.js';
 import { emitToUser } from '../realtime/bus.js';
 import { envoyerAuxAppareils } from '../integrations/push.js';
-import { envoyerSmsNotification } from './smsNotification.js';
 import { DEFAULT_LOCALE, normalizeLocale, translateMessage } from './i18n/index.js';
 import { langues as languesAnnuaire } from '../ports/directoryPort.js';
 
@@ -37,8 +36,15 @@ export const typesDePreference = (type) => ALIAS_PREFERENCES[type] ?? [type];
  * avec déduplication par `dedupeKey`.
  *
  * Les préférences utilisateur (canal × type) sont respectées : un canal
- * désactivé ne reçoit rien, y compris le SMS.
+ * désactivé ne reçoit rien.
+ *
+ * Canaux de COMP-05 : IN_APP, PUSH, EMAIL. Le SMS sortant relève de COMP-06 /
+ * CORE-INT-01 (décision du 2026-12-16) : un canal `SMS` encore demandé par un
+ * appelant est ignoré, jamais écrit ni envoyé.
  */
+export const CANAUX_COMP05 = Object.freeze(['IN_APP', 'PUSH', 'EMAIL']);
+const canauxRetenus = (channels) => channels.filter((c) => CANAUX_COMP05.includes(c));
+
 export const notify = async ({
   userId,
   type,
@@ -54,11 +60,6 @@ export const notify = async ({
    * (défaut) ; `ttlSecondes`, `collapseId` facultatifs.
    */
   push = null,
-  /**
-   * Canal SMS : `organizationIds` facultatif — organisations candidates pour
-   * imputer l'envoi (ex. participants d'un fil). Jamais stocké ni transmis.
-   */
-  sms = null,
 }) => {
   const created = [];
 
@@ -71,15 +72,13 @@ export const notify = async ({
   title = translateMessage(title, locale);
   body = body ? translateMessage(body, locale) : body;
 
-  for (const channel of channels) {
+  for (const channel of canauxRetenus(channels)) {
     // Préférence explicite : si désactivée, on n'envoie pas sur ce canal.
     const prefs = await prisma.notificationPreference.findMany({
       where: { userId, type: { in: typesDePreference(type) }, channel },
     }).catch(() => []);
 
     if ((prefs ?? []).some((pref) => pref.enabled === false)) continue;
-    // SMS : OPT-IN — envoyé seulement si le destinataire a explicitement activé ce canal.
-    if (channel === 'SMS' && !(prefs ?? []).some((pref) => pref.enabled === true)) continue;
 
     let creee = false;
     try {
@@ -127,11 +126,6 @@ export const notify = async ({
         collapseId: push?.collapseId,
       }).catch((erreur) => logger.warn('Push :', erreur.message));
     }
-
-    // SMS : chemin gardé unique (consentement, numéro vérifié, silence, plafond).
-    if (channel === 'SMS' && creee) {
-      await envoyerSmsNotification({ userId, texte: body ?? title, organizationIds: sms?.organizationIds ?? null });
-    }
   }
 
   return created;
@@ -139,7 +133,7 @@ export const notify = async ({
 
 /** Audit F-04 — taille d'un lot d'insertion de notifications. */
 export const TAILLE_LOT_NOTIFICATIONS = 500;
-/** Audit F-04 — envois externes (push, e-mail, SMS) menés en parallèle, au plus. */
+/** Audit F-04 — envois externes (push, e-mail) menés en parallèle, au plus. */
 export const CONCURRENCE_ENVOIS = 10;
 
 /**
@@ -169,7 +163,7 @@ const parPaquets = async (elements, limite, fn) => {
  *   - insertion par lots de 500 (`createMany` + `skipDuplicates`), puis relecture
  *     des lignes réellement créées (identifiants générés ici) : un doublon de
  *     `dedupeKey` est ignoré comme avant (P2002), sans resonner en push ;
- *   - temps réel, e-mail, push et SMS déclenchés comme dans `notify`, avec une
+ *   - temps réel, e-mail et push déclenchés comme dans `notify`, avec une
  *     concurrence bornée.
  * Un lot en échec retombe sur la création unitaire (comportement historique).
  * Un seul destinataire : chemin `notify` inchangé.
@@ -181,8 +175,9 @@ export const notifyMany = async (userIds, event) => {
   }
 
   const {
-    type, title, body = null, channels = ['IN_APP'], payload = null, dedupeKey = null, email = null, push = null, sms = null,
+    type, title, body = null, channels: demandes = ['IN_APP'], payload = null, dedupeKey = null, email = null, push = null,
   } = event;
+  const channels = canauxRetenus(demandes);
   const uniques = [...new Set(destinataires)];
 
   // I18N-01 — langue de chaque destinataire (repli : français), en une requête.
@@ -204,22 +199,18 @@ export const notifyMany = async (userIds, event) => {
 
   // Préférences explicitement désactivées (canal × type), en une requête.
   const desactives = new Set();
-  // SMS : OPT-IN — seuls les destinataires ayant explicitement activé le canal.
-  const smsActives = new Set();
   try {
     const preferences = await prisma.notificationPreference.findMany({
       where: { userId: { in: uniques }, type: { in: typesDePreference(type) }, channel: { in: channels } },
     });
     for (const p of preferences) if (p.enabled === false) desactives.add(`${p.userId}|${p.channel}`);
-    for (const p of preferences) if (p.channel === 'SMS' && p.enabled === true) smsActives.add(p.userId);
   } catch {
-    /* préférence illisible : canal considéré actif, comme `notify` (SMS : jamais) */
+    /* préférence illisible : canal considéré actif, comme `notify` */
   }
 
   const created = [];
   for (const channel of channels) {
-    const cibles = destinataires.filter((userId) =>
-      !desactives.has(`${userId}|${channel}`) && (channel !== 'SMS' || smsActives.has(userId)));
+    const cibles = destinataires.filter((userId) => !desactives.has(`${userId}|${channel}`));
     const lignes = cibles.map((userId) => {
       const t = texteEn(userId);
       return {
@@ -280,16 +271,6 @@ export const notifyMany = async (userIds, event) => {
           ttlSecondes: push?.ttlSecondes,
           collapseId: push?.collapseId,
         }).catch((erreur) => logger.warn('Push :', erreur.message)));
-    }
-
-    // SMS : chemin gardé unique (consentement, numéro vérifié, silence, plafond).
-    if (channel === 'SMS') {
-      await parPaquets(creeesCanal, CONCURRENCE_ENVOIS, (n) =>
-        envoyerSmsNotification({
-          userId: n.userId,
-          texte: n.body ?? n.title,
-          organizationIds: sms?.organizationIds ?? null,
-        }));
     }
   }
 

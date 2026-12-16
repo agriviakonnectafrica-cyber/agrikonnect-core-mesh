@@ -4,12 +4,11 @@
  *
  * Les modules de `src/` chargent `config/env.js` à l'import, qui applique
  * `.env` et refuse de démarrer si la configuration de messagerie est
- * incomplète (process.exit(1)). Un `.env` local en cours de réglage (Twilio
- * pas encore configuré, EMAIL_FROM manquant…) tuerait alors le fichier de test
+ * incomplète (process.exit(1)). Un `.env` local en cours de réglage
+ * (EMAIL_FROM manquant…) tuerait alors le fichier de test
  * entier avant la moindre assertion. La messagerie n'a rien à voir avec ce que
  * ces tests vérifient : on la fige donc à « console ».
  */
-process.env.SMS_PROVIDER = 'console';
 process.env.EMAIL_PROVIDER = 'console';
 // Identités de développement : fichier de TEST, jamais dev/identites.local.json
 // du poste (sinon les résultats dépendraient de la machine).

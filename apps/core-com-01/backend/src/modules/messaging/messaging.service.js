@@ -1005,11 +1005,9 @@ const publierNouveauMessage = async ({ conversation, conversationId, body, attac
     body: body.slice(0, 120),
     // PUSH : canal Android `agrikonnect-messages` (son, priorité haute) ;
     // désactivable par l'utilisateur via ses préférences (type × canal).
-    // SMS : OPT-IN par destinataire (préférence SMS activée) et chemin gardé
-    // (consentement, numéro vérifié, fenêtre de silence, plafond, repli Twilio).
-    channels: ['IN_APP', 'PUSH', 'SMS'],
+    // Pas de SMS : le SMS sortant relève de COMP-06 / CORE-INT-01 (2026-12-16).
+    channels: ['IN_APP', 'PUSH'],
     payload: { conversationId },
-    sms: { organizationIds: conversation.participantOrgIds },
     dedupeKey: `msg:${message.id}`,
     push: { genre: 'NOTIFICATION', collapseId: conversationId },
   });

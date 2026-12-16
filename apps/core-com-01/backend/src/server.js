@@ -15,7 +15,8 @@ import {
 } from './shared/startup/degradedServices.js';
 
 /*
- * Périmètre : Push, Messagerie & SMS, Appels audio, Synchronisation Offline.
+ * Périmètre : Push, Messagerie, Appels audio, Synchronisation Offline
+ * (le SMS sortant relève de COMP-06 / CORE-INT-01).
  * La garde « configuration matériel » (capteurs, drones, satellite) des
  * modules V1 retirés n'a plus d'objet et a été supprimée.
  */
@@ -33,15 +34,11 @@ const app = createApp();
  * État des services externes.
  *
  * Affiché **avant** l'ouverture du port : un opérateur qui découvre l'URL dans
- * ses journaux doit savoir dans la foulée que les SMS et les e-mails ne partent
- * pas. `logger.warn` plutôt que `info` — ces lignes doivent survivre à un
+ * ses journaux doit savoir dans la foulée que les e-mails ne partent pas. `logger.warn` plutôt que `info` — ces lignes doivent survivre à un
  * `LOG_LEVEL=warn`.
  */
 const rapportServices = evaluerServicesExternes({
   NODE_ENV: env.NODE_ENV,
-  SMS_PROVIDER: env.SMS_PROVIDER,
-  TWILIO_ACCOUNT_SID: env.TWILIO_ACCOUNT_SID,
-  TWILIO_AUTH_TOKEN: env.TWILIO_AUTH_TOKEN,
   EMAIL_PROVIDER: env.EMAIL_PROVIDER,
   EMAIL_API_KEY: env.EMAIL_API_KEY,
   SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
