@@ -304,11 +304,15 @@ describe('API CORE-EVT-02 — intégration réelle', () => {
         host: '127.0.0.1', port: 55433, database: 'AGRIKONNECT_DB_01',
         user: 'core_evt_02_runtime', password: dbPassword('runtime'), max: 1
       });
+      // Depuis le durcissement Phase 1 (V1-COREMESH, infra/scripts/durcir-acces-bases.sh),
+      // le runtime d'EVT-02 n'a plus le droit de se CONNECTER à DB_01 : le refus arrive
+      // dès la connexion (« for database »), plus strict que le refus de schéma d'origine.
+      // Les deux formes prouvent qu'aucun schéma étranger n'est franchi.
       try {
         await expect(runtime.query('SELECT 1 FROM core_identifier_mapping.technical_outbox_event'))
-          .rejects.toThrow(/permission denied for schema/);
+          .rejects.toThrow(/permission denied for (schema|database)/);
         await expect(runtime.query('SELECT 1 FROM core_reference_data.technical_outbox_event'))
-          .rejects.toThrow(/permission denied for schema/);
+          .rejects.toThrow(/permission denied for (schema|database)/);
       } finally {
         await runtime.end();
       }

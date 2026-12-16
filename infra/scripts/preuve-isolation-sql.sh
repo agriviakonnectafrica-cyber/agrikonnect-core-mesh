@@ -44,7 +44,10 @@ PAY=core_pay_01_runtime; MDM=core_mdm_01_runtime; INT=core_int_01_runtime
 
 echo "== A. Contrôles positifs (chaque rôle chez lui)"
 attendu_ok "COMM lit core_communication.messages"            $COMM $DB2 "SELECT count(*) FROM core_communication.messages"
-attendu_ok "OFFLINE lit core_offline_sync.sync_entity_registry" $OFF $DB2 "SELECT count(*) FROM core_offline_sync.sync_entity_registry"
+# Le runtime hors ligne n'a AUCUN droit direct sur les tables : il passe par des fonctions
+# (SECURITY DEFINER) ; le contrôle positif porte donc sur l'usage de son schéma.
+attendu_ok "OFFLINE voit son schéma core_offline_sync (USAGE)" $OFF $DB2 "SELECT 1 WHERE has_schema_privilege('core_offline_sync','USAGE')"
+attendu_refus "OFFLINE lit directement sync_operation_receipt (fonctions seules)" $OFF $DB2 "SELECT 1 FROM core_offline_sync.sync_operation_receipt LIMIT 1"
 attendu_ok "OBS se connecte à DB_OBS et voit son schéma"      $OBSR $OBS "SELECT count(*) FROM pg_namespace WHERE nspname='core_audit_event'"
 attendu_ok "PAY-01 se connecte à DB_01"                       $PAY $DB1 "SELECT 1"
 attendu_ok "INT-01 se connecte à DB_02"                       $INT $DB2 "SELECT 1"
@@ -89,7 +92,7 @@ priv=$(admin postgres "SELECT string_agg(rolname, ',') FROM pg_roles WHERE rolna
 for db in $DB1 $DB2 $OBS; do
   pub=$(admin postgres "SELECT count(*) FROM pg_database d, aclexplode(d.datacl) a WHERE d.datname='$db' AND a.grantee=0")
   [ "$pub" = "0" ] && pass "$db : PUBLIC sans CONNECT ni TEMPORARY" || fail "$db : PUBLIC garde $pub privilège(s)"
-  reel=$(admin postgres "SELECT string_agg(a.grantee::regrole::text, ' ' ORDER BY 1) FROM pg_database d, aclexplode(d.datacl) a
+  reel=$(admin postgres "SELECT string_agg(a.grantee::regrole::text, ' ' ORDER BY a.grantee::regrole::text COLLATE "C") FROM pg_database d, aclexplode(d.datacl) a
                           WHERE d.datname='$db' AND a.privilege_type='CONNECT' AND a.grantee<>0
                             AND NOT (SELECT rolsuper FROM pg_roles WHERE oid=a.grantee)")
   attendu=$(python3 -c "import json,sys;print(' '.join(sorted(json.load(open(sys.argv[1]))['bases'][sys.argv[2]])))" "$ACCES_BASES" "$db")
