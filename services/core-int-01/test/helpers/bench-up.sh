@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Bench de test CORE-INT-01 — reconstruction complète et IDEMPOTENTE.
 #
-# Provisionne : PostgreSQL 17 (:55433, DB_01 pour OBS, DB_02 pour INT-01),
+# Provisionne : PostgreSQL 17 (:55433, AGRIKONNECT_DB_OBS pour OBS — base d'audit dédiée,
+# arbitrage fondateur 2026-12-16 —, DB_02 pour INT-01),
 # Redis (:56380), Vault (:18200, KV v2 + Transit), Keycloak (:18080) et
 # les migrations Étape D (V001→V005 pour INT-01, V001→V004 pour OBS).
 #
@@ -64,7 +65,7 @@ GRANT core_int_01_owner TO core_int_01_migrator;
 GRANT core_obs_01_owner TO core_obs_01_migrator;
 SQL
 
-for db in AGRIKONNECT_DB_01 AGRIKONNECT_DB_02; do
+for db in AGRIKONNECT_DB_02 AGRIKONNECT_DB_OBS; do
   "${PSQL[@]}" -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname='${db}'" | grep -q 1 \
     || "${PSQL[@]}" -d postgres -c "CREATE DATABASE \"${db}\"" >>"${TEST_ROOT}/logs/roles.log" 2>&1
 done
@@ -80,15 +81,15 @@ ALTER ROLE core_int_01_runtime IN DATABASE "AGRIKONNECT_DB_02" SET search_path =
 ALTER ROLE core_int_01_readonly IN DATABASE "AGRIKONNECT_DB_02" SET search_path = core_external_integration, pg_catalog;
 SQL
 
-# Schéma OBS (DB_01)
-"${PSQL[@]}" -d AGRIKONNECT_DB_01 <<'SQL' >>"${TEST_ROOT}/logs/roles.log" 2>&1
-GRANT CONNECT ON DATABASE "AGRIKONNECT_DB_01" TO core_obs_01_migrator, core_obs_01_runtime;
+# Schéma OBS : base d'audit DÉDIÉE AGRIKONNECT_DB_OBS, jamais DB_01 (isolation COMP-01).
+"${PSQL[@]}" -d AGRIKONNECT_DB_OBS <<'SQL' >>"${TEST_ROOT}/logs/roles.log" 2>&1
+GRANT CONNECT ON DATABASE "AGRIKONNECT_DB_OBS" TO core_obs_01_migrator, core_obs_01_runtime;
 CREATE SCHEMA IF NOT EXISTS core_audit_event AUTHORIZATION core_obs_01_owner;
 ALTER SCHEMA core_audit_event OWNER TO core_obs_01_owner;
 GRANT USAGE, CREATE ON SCHEMA core_audit_event TO core_obs_01_migrator;
-ALTER ROLE core_obs_01_migrator IN DATABASE "AGRIKONNECT_DB_01" SET search_path = core_audit_event, pg_catalog;
-ALTER ROLE core_obs_01_runtime IN DATABASE "AGRIKONNECT_DB_01" SET search_path = core_audit_event, pg_catalog;
-ALTER ROLE core_obs_01_readonly IN DATABASE "AGRIKONNECT_DB_01" SET search_path = core_audit_event, pg_catalog;
+ALTER ROLE core_obs_01_migrator IN DATABASE "AGRIKONNECT_DB_OBS" SET search_path = core_audit_event, pg_catalog;
+ALTER ROLE core_obs_01_runtime IN DATABASE "AGRIKONNECT_DB_OBS" SET search_path = core_audit_event, pg_catalog;
+ALTER ROLE core_obs_01_readonly IN DATABASE "AGRIKONNECT_DB_OBS" SET search_path = core_audit_event, pg_catalog;
 SQL
 
 # ─────────────────────────── migrations ───────────────────────────
@@ -100,11 +101,11 @@ if ! "${PSQL[@]}" -d AGRIKONNECT_DB_02 -Atc "SELECT to_regclass('core_external_i
       >"${TEST_ROOT}/logs/mig-int01-${m}.log" 2>&1 || { log "ÉCHEC ${m}"; exit 1; }
   done
 fi
-if ! "${PSQL[@]}" -d AGRIKONNECT_DB_01 -Atc "SELECT to_regclass('core_audit_event.audit_record') IS NOT NULL" 2>/dev/null | grep -q t; then
+if ! "${PSQL[@]}" -d AGRIKONNECT_DB_OBS -Atc "SELECT to_regclass('core_audit_event.audit_record') IS NOT NULL" 2>/dev/null | grep -q t; then
   for m in V001__expand_baseline V002__expand_addenda V003__expand_validation_and_migration_journal \
            V004__expand_replay_indexes_and_statistics; do
     log "migration OBS ${m}"
-    "${PSQL[@]}" -d AGRIKONNECT_DB_01 -f "${RACINE}/core-mesh-etape-d/migrations/obs-01/${m}.sql" \
+    "${PSQL[@]}" -d AGRIKONNECT_DB_OBS -f "${RACINE}/core-mesh-etape-d/migrations/obs-01/${m}.sql" \
       >"${TEST_ROOT}/logs/mig-obs-${m}.log" 2>&1 || { log "ÉCHEC ${m}"; exit 1; }
   done
 fi
@@ -280,7 +281,7 @@ int01 = {**commun, "serviceName":"core-int-01","httpPort":13030,
   "auditClient":{"clientId":"core-int-01-audit","scope":"core_obs_01.ingest",
                  "credentialPath":"core/int-01/audit/client-credentials"}}
 obs = {**commun, "serviceName":"core-obs-01","httpPort":13001,
-  "database":{"host":"127.0.0.1","port":55433,"database":"AGRIKONNECT_DB_01","schema":"core_audit_event",
+  "database":{"host":"127.0.0.1","port":55433,"database":"AGRIKONNECT_DB_OBS","schema":"core_audit_event",
               "user":"core_obs_01_runtime","password":"obs-runtime-test","poolMin":1,"poolMax":5,
               "connectionTimeoutMs":5000,"statementTimeoutMs":15000,"applicationName":"core-obs-01"},
   # OBS isolée (banc INT-01 seul) : audience de l OBS, client d audit INT-01 uniquement.

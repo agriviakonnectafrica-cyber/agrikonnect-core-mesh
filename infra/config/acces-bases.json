@@ -1,0 +1,23 @@
+{
+  "_comment": "Matrice EXPLICITE des connexions autorisées aux bases CORE-MESH (Phase 1, mission V1-COREMESH). PUBLIC n'a ni CONNECT ni TEMPORARY. Toute connexion d'un rôle absent de sa base est refusée par PostgreSQL (permission denied for database). Appliquée par infra/scripts/durcir-acces-bases.sh, vérifiée par infra/scripts/preuve-isolation-sql.sh.",
+  "bases": {
+    "AGRIKONNECT_DB_01": [
+      "core_mdm_01_migrator", "core_mdm_01_runtime",
+      "core_mdm_02_migrator", "core_mdm_02_runtime",
+      "core_pay_01_migrator", "core_pay_01_runtime",
+      "core_pay_02_migrator", "core_pay_02_runtime",
+      "core_evt_02_outbox_connector"
+    ],
+    "AGRIKONNECT_DB_02": [
+      "core_evt_01_migrator", "core_evt_01_runtime",
+      "core_evt_02_migrator", "core_evt_02_runtime",
+      "core_int_01_migrator", "core_int_01_runtime",
+      "core_offline_sync_migrator", "core_offline_sync_runtime",
+      "core_communication_migrator", "core_communication_runtime",
+      "core_evt_02_outbox_connector", "core_evt_02_comm_outbox_reader"
+    ],
+    "AGRIKONNECT_DB_OBS": [
+      "core_obs_01_migrator", "core_obs_01_runtime"
+    ]
+  }
+}
