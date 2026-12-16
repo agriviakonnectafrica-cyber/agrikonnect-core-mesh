@@ -10,10 +10,10 @@ import {
   texteBadge,
 } from '../src/components/navigation/barreBasse.ts';
 
-describe('Barre basse — exactement 4 onglets de communication', () => {
-  it('Discussions, Statuts, Appels, Profil — dans cet ordre, rien d’autre', () => {
-    assert.deepEqual(ONGLETS_BARRE.map((o) => o.route), ['/messages', '/status', '/calls', '/comm-profile']);
-    assert.deepEqual(ONGLETS_BARRE.map((o) => o.libelle.fr), ['Discussions', 'Statuts', 'Appels', 'Profil']);
+describe('Barre basse — exactement 3 onglets de communication (statuts retirés)', () => {
+  it('Discussions, Appels, Profil — dans cet ordre, rien d’autre (aucun onglet Statuts)', () => {
+    assert.deepEqual(ONGLETS_BARRE.map((o) => o.route), ['/messages', '/calls', '/comm-profile']);
+    assert.deepEqual(ONGLETS_BARRE.map((o) => o.libelle.fr), ['Discussions', 'Appels', 'Profil']);
   });
 
   it('Profil = profil de COMMUNICATION, jamais un profil métier V1', () => {
@@ -25,17 +25,16 @@ describe('Barre basse — exactement 4 onglets de communication', () => {
   it('onglet actif selon le chemin (sous-écrans compris)', () => {
     assert.equal(ongletActif('/messages'), 'discussions');
     assert.equal(ongletActif('/messages/abc'), 'discussions');
-    assert.equal(ongletActif('/status'), 'statuts');
-    assert.equal(ongletActif('/status/view'), 'statuts');
+    assert.equal(ongletActif('/status'), null, 'statuts retirés de COMP-05');
     assert.equal(ongletActif('/calls'), 'appels');
     assert.equal(ongletActif('/comm-profile'), 'profil');
     assert.equal(ongletActif('/notifications'), null);
-    assert.equal(ongletActif('/statusx'), null, 'préfixe strict');
+    assert.equal(ongletActif('/callsx'), null, 'préfixe strict');
   });
 
   it('masquée sur les écrans plein écran, visible sur les listes', () => {
-    for (const c of ['/messages/conv_1', '/messages/new', '/status/view', '/status/new']) assert.equal(barreEspaceMasquee(c), true, c);
-    for (const c of ['/messages', '/status', '/calls', '/comm-profile', '/notifications', '/notifications/preferences']) assert.equal(barreEspaceMasquee(c), false, c);
+    for (const c of ['/messages/conv_1', '/messages/new']) assert.equal(barreEspaceMasquee(c), true, c);
+    for (const c of ['/messages', '/calls', '/comm-profile', '/notifications', '/notifications/preferences']) assert.equal(barreEspaceMasquee(c), false, c);
   });
 
   it('pastilles et icônes', () => {

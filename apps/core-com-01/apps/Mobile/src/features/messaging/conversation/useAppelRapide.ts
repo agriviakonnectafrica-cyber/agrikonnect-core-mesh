@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { callsApi } from '@/features/calls/callsApi';
+import { messageAppelIndisponible } from '@/features/calls/indisponibilite';
 import { appelsNatifsPossibles } from '@/features/calls/native';
 import { estExpoGo } from '@/lib/nativeEnv';
 import { useCalls } from '@/features/calls/useCalls';
@@ -24,20 +25,10 @@ export function useAppelRapide(conversationId: string) {
 
   const lancer = useCallback(async () => {
     if (!disponible) {
-      // Cause précise : le bouton reste visible, il doit dire pourquoi l'appel ne part pas.
-      const raison = estExpoGo()
-        ? fr
-          ? 'Expo Go ne contient pas le module d’appel audio (WebRTC / LiveKit). Installez l’APK de l’application pour appeler.'
-          : 'Expo Go does not include the audio call module (WebRTC / LiveKit). Install the app APK to make calls.'
-        : !appelsNatifsPossibles()
-          ? fr
-            ? 'Ce build ne contient pas le module d’appel audio (EXPO_PUBLIC_NATIVE_CALLS ou modules natifs absents).'
-            : 'This build does not include the audio call module (EXPO_PUBLIC_NATIVE_CALLS or native modules missing).'
-          : config && !config.enabled
-            ? (fr ? 'Appels désactivés par le serveur' : 'Calls disabled by the server') + (config.reasons.length ? ` : ${config.reasons.join(', ')}.` : '.')
-            : fr
-              ? 'Serveur d’appels injoignable pour le moment. Vérifiez la connexion ; une nouvelle tentative est automatique.'
-              : 'Call server unreachable for now. Check your connection; it retries automatically.';
+      // Le bouton reste visible : il dit pourquoi l'appel ne part pas, en
+      // français clair, sans code technique (les raisons détaillées restent
+      // dans GET /calls/config et les journaux serveur, pour le support).
+      const raison = messageAppelIndisponible({ expoGo: estExpoGo(), modulesNatifs: appelsNatifsPossibles(), config }, locale);
       Alert.alert(fr ? 'Appel audio indisponible' : 'Audio call unavailable', raison);
       return;
     }
@@ -69,7 +60,7 @@ export function useAppelRapide(conversationId: string) {
     } finally {
       setPrepare(false);
     }
-  }, [appeler, config, conversationId, disponible, fr, occupe]);
+  }, [appeler, config, conversationId, disponible, fr, locale, occupe]);
 
   return { lancer, disponible, occupe };
 }

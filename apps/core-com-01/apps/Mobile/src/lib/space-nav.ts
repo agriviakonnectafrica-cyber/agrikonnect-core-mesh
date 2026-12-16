@@ -25,11 +25,10 @@ export const MENU_COMMUNICATION: { titre: Libelle; liens: readonly LienCommunica
   titre: l('Communication', 'Communication'),
   liens: [
     { route: '/messages', libelle: l('Discussions', 'Chats'), icone: 'chatbubbles-outline', permissions: ['messages.read'] },
-    { route: '/status', libelle: l('Statuts (24 h)', 'Status (24 h)'), icone: 'aperture-outline', permissions: ['messages.read'] },
     { route: '/calls', libelle: l('Appels audio', 'Audio calls'), icone: 'call-outline', permissions: ['calls.start', 'calls.join'] },
     { route: '/comm-profile', libelle: l('Profil de communication', 'Communication profile'), icone: 'person-circle-outline' },
     { route: '/notifications', libelle: l('Notifications', 'Notifications'), icone: 'notifications-outline', permissions: ['notifications.read'] },
-    { route: '/notifications/preferences', libelle: l('Préférences (Push, SMS)', 'Preferences (Push, SMS)'), icone: 'options-outline', permissions: ['notifications.read'] },
+    { route: '/notifications/preferences', libelle: l('Préférences (Push)', 'Preferences (Push)'), icone: 'options-outline', permissions: ['notifications.read'] },
   ],
 };
 

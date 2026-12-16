@@ -499,16 +499,9 @@ export interface Project {
   version: number;
 }
 
-export type NotificationChannel = 'IN_APP' | 'EMAIL' | 'PUSH' | 'SMS';
+/** Canaux COMP-05 (le SMS sortant relève de COMP-06 / CORE-INT-01). */
+export type NotificationChannel = 'IN_APP' | 'EMAIL' | 'PUSH';
 
-// ─── Consentement SMS (canal d'alerte primaire) ────────────────
-
-/**
- * État d'un consentement SMS.
- *
- * `WITHDRAWN` n'est pas supprimé de la base : la trace est la preuve que
- * l'envoi a cessé, et qu'il avait commencé quelque part.
- */
 export interface NotificationItem {
   id: string;
   userId: string;

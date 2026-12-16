@@ -7,8 +7,6 @@ import type { LocalMessage, MessageContentType } from '@/db/models';
 import { api } from '@/services/api/http';
 import { creerMoteurMessages } from '@/services/fileMessagesCoeur';
 import { useAuthStore } from '@/store/auth';
-import { rejouerEcritures } from '@/services/ecrituresHorsLigne';
-import { traiterFileStatuts } from '@/services/statutsHorsLigne';
 import { ROUTE_TIRAGE_MESSAGES, tirerToutesLesPages, type ReponseTirage } from '@/services/syncPull';
 
 const MAX_BACKOFF_MS = 60_000;
@@ -167,10 +165,8 @@ class OfflineSyncEngine {
     try {
       await this.processMediaUploadQueue();
       await fileMessages.envoyer();
-      // Écritures métier faites hors ligne (exploitations, parcelles, récoltes…).
-      await rejouerEcritures();
-      // Statuts 24 h publiés hors ligne : média déposé, puis POST idempotent (localTempId).
-      await traiterFileStatuts().catch((e) => console.warn('[sync] statuts :', e instanceof Error ? e.message : e));
+      // Aucune autre file : toute écriture hors ligne passe par sync_operations
+      // (moteur offline-core ci-dessus). File dormante et statuts supprimés.
       await this.pullServerDelta();
     } catch (err) {
       // Un échec de tirage (réseau, serveur) ne doit pas devenir un rejet non géré :

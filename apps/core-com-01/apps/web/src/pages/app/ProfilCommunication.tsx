@@ -5,9 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AuthGate, Button, Card, ErrorState, Input, LoadingState, Section, Text } from '@/components/ui';
 import { initiales, teinte } from '@/features/messaging/listeConversations';
 import { brouillonDepuisProfil, differencesProfil, heureValide, type BrouillonProfil, type VisibiliteVuA } from '@/features/commProfile/logiqueProfil';
-import { contactsDepuisConversations } from '@/features/status/logiqueStatuts';
 import { useI18n } from '@/i18n';
-import { commProfileApi, messagingApi, pushDevicesApi, smsApi, type ProfilCommunication as Profil } from '@/services/endpoints';
+import { commProfileApi, pushDevicesApi, type ProfilCommunication as Profil } from '@/services/endpoints';
 import { queryKeys } from '@/services/query';
 import { selectIsAuthenticated, useAuthStore } from '@/store/auth';
 import { COLORS, COMM } from '@/theme';
@@ -17,8 +16,9 @@ const TAILLE_MAX_AVATAR = 5 * 1024 * 1024;
 
 /**
  * Onglet PROFIL (Web) — profil de COMMUNICATION uniquement (≠ profil métier
- * V1) : nom affiché, avatar, humeur, visibilité (vu à / accusés de lecture /
- * audience des statuts), heures silencieuses, opt-in SMS, appareils Push.
+ * V1) : nom affiché, avatar, humeur, visibilité (vu à / accusés de lecture),
+ * heures silencieuses, appareils Push. Statuts 24 h et SMS retirés de COMP-05
+ * (décision du fondateur, 2026-12-16 ; le SMS sortant relève de COMP-06).
  */
 export default function ProfilCommunication() {
   const { locale } = useI18n();
@@ -26,12 +26,6 @@ export default function ProfilCommunication() {
   const authentifie = useAuthStore(selectIsAuthenticated);
   const qc = useQueryClient();
   const profil = useQuery({ queryKey: queryKeys.commProfile, queryFn: () => commProfileApi.get().then((r) => r.data), enabled: authentifie });
-  const conversations = useQuery({
-    queryKey: queryKeys.messaging.conversations,
-    queryFn: () => messagingApi.conversations({ limit: 80 }).then((r) => r.data),
-    enabled: authentifie,
-  });
-  const contacts = contactsDepuisConversations(((conversations.data as { items?: never[] } | undefined)?.items ?? []) as never[]);
   const [brouillon, setBrouillon] = useState<BrouillonProfil | null>(null);
   useEffect(() => {
     if (profil.data) setBrouillon(brouillonDepuisProfil(profil.data));
@@ -39,7 +33,6 @@ export default function ProfilCommunication() {
   const maj = (p: Partial<BrouillonProfil>) => setBrouillon((b) => (b ? { ...b, ...p } : b));
   const corps = useMemo(() => (profil.data && brouillon ? differencesProfil(profil.data, brouillon) : {}), [profil.data, brouillon]);
   const heuresInvalides = Boolean(brouillon?.quietEnabled && (!heureValide(brouillon.quietStart) || !heureValide(brouillon.quietEnd)));
-  const audienceVide = brouillon?.statusPrivacy === 'SELECTED' && brouillon.statusAudienceOrgIds.length === 0;
   const modifie = Object.keys(corps).length > 0;
 
   const rafraichir = (p: Profil) => qc.setQueryData(queryKeys.commProfile, p);
@@ -56,10 +49,6 @@ export default function ProfilCommunication() {
     onSuccess: rafraichir,
   });
   const retirerAvatar = useMutation({ mutationFn: () => commProfileApi.update({ avatarKey: null }).then((r) => r.data), onSuccess: rafraichir });
-  const sms = useMutation({
-    mutationFn: (activer: boolean) => (activer ? smsApi.grant(profil.data?.sms.purpose) : smsApi.withdraw(profil.data?.sms.purpose)),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.commProfile }),
-  });
   const retirerAppareil = useMutation({
     mutationFn: (id: string) => pushDevicesApi.remove(id),
     onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.commProfile }),
@@ -73,7 +62,7 @@ export default function ProfilCommunication() {
           <div>
             <Text preset="h3" color={COLORS.forestGreen}>{fr ? 'Profil de communication' : 'Communication profile'}</Text>
             <Text preset="bodySm" color={COLORS.slateGray}>
-              {fr ? 'Ce que vos contacts voient dans Discussions, Statuts et Appels. Votre compte métier n’est pas modifié ici.' : 'What your contacts see in Chats, Status and Calls. Your business account is not changed here.'}
+              {fr ? 'Ce que vos contacts voient dans Discussions et Appels. Votre compte métier n’est pas modifié ici.' : 'What your contacts see in Chats and Calls. Your business account is not changed here.'}
             </Text>
           </div>
 
@@ -115,29 +104,11 @@ export default function ProfilCommunication() {
                 </div>
                 <Bascule actif={brouillon.readReceipts} onChange={(v) => maj({ readReceipts: v })} libelle={fr ? 'Accusés de lecture' : 'Read receipts'}
                   aide={fr ? 'Désactivés : vos contacts ne voient pas vos lectures, et vous ne voyez pas les leurs.' : 'Off: contacts don’t see your reads and you don’t see theirs.'} />
-                <Text preset="bodyMd">{fr ? 'Qui voit mes statuts (par défaut)' : 'Who sees my status (default)'}</Text>
-                <div role="radiogroup" className="flex flex-wrap gap-2">
-                  <Puce role="radio" actif={brouillon.statusPrivacy === 'ALL_CONTACTS'} onClick={() => maj({ statusPrivacy: 'ALL_CONTACTS' })}>{fr ? 'Tous mes contacts' : 'All contacts'}</Puce>
-                  <Puce role="radio" actif={brouillon.statusPrivacy === 'SELECTED'} onClick={() => maj({ statusPrivacy: 'SELECTED' })}>{fr ? 'Contacts choisis' : 'Selected contacts'}</Puce>
-                </div>
-                {brouillon.statusPrivacy === 'SELECTED' ? (
-                  <div className="flex flex-wrap gap-2">
-                    {contacts.length === 0 ? <Text preset="bodySm" color={COLORS.slateGray}>{fr ? 'Aucun contact de discussion directe.' : 'No direct-chat contacts.'}</Text> : contacts.map((c) => {
-                      const pris = brouillon.statusAudienceOrgIds.includes(c.organizationId);
-                      return (
-                        <Puce key={c.organizationId} role="checkbox" actif={pris}
-                          onClick={() => maj({ statusAudienceOrgIds: pris ? brouillon.statusAudienceOrgIds.filter((x) => x !== c.organizationId) : [...brouillon.statusAudienceOrgIds, c.organizationId] })}>
-                          {pris ? '✓ ' : ''}{c.nom}
-                        </Puce>
-                      );
-                    })}
-                  </div>
-                ) : null}
               </Bloc>
 
               <Bloc titre={fr ? 'Heures silencieuses' : 'Quiet hours'}>
                 <Bascule actif={brouillon.quietEnabled} onChange={(v) => maj({ quietEnabled: v })} libelle={fr ? 'Activer' : 'Enable'}
-                  aide={fr ? 'Pas de notification Push ni SMS pendant la plage. Les appels entrants et codes OTP passent toujours.' : 'No Push/SMS notifications during the window. Incoming calls and OTP still go through.'} />
+                  aide={fr ? 'Pas de notification Push pendant la plage. Les appels entrants passent toujours.' : 'No Push notifications during the window. Incoming calls still go through.'} />
                 {brouillon.quietEnabled ? (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     <Input label={fr ? 'Début' : 'Start'} type="time" value={brouillon.quietStart} onChange={(e) => maj({ quietStart: e.target.value })} error={heureValide(brouillon.quietStart) ? undefined : 'HH:MM'} />
@@ -149,19 +120,12 @@ export default function ProfilCommunication() {
               </Bloc>
 
               <div className="flex items-center gap-3">
-                <Button label={fr ? 'Enregistrer' : 'Save'} onClick={() => enregistrer.mutate()} disabled={!modifie || heuresInvalides || audienceVide} loading={enregistrer.isPending} />
+                <Button label={fr ? 'Enregistrer' : 'Save'} onClick={() => enregistrer.mutate()} disabled={!modifie || heuresInvalides} loading={enregistrer.isPending} />
                 <span role={enregistrer.isError ? 'alert' : 'status'} className="text-[13px]" style={{ color: enregistrer.isError ? COLORS.error : COLORS.slateGray }}>
                   {enregistrer.isError ? (enregistrer.error instanceof Error ? enregistrer.error.message : 'Erreur')
-                    : audienceVide ? (fr ? 'Choisissez au moins un contact.' : 'Pick at least one contact.')
                     : enregistrer.isSuccess && !modifie ? (fr ? 'Enregistré.' : 'Saved.') : modifie ? (fr ? 'Modifications non enregistrées' : 'Unsaved changes') : ''}
                 </span>
               </div>
-
-              <Bloc titre="SMS">
-                <Bascule actif={p.sms.optedIn} onChange={(v) => sms.mutate(v)} libelle={fr ? 'Recevoir les notifications par SMS' : 'Receive SMS notifications'}
-                  aide={fr ? 'Consentement explicite, retirable à tout moment (réponse STOP).' : 'Explicit consent, withdraw any time (reply STOP).'} desactive={sms.isPending} />
-                {sms.isError ? <Text preset="bodySm" color={COLORS.error}>{sms.error instanceof Error ? sms.error.message : 'Erreur'}</Text> : null}
-              </Bloc>
 
               <Bloc titre={fr ? 'Appareils Push' : 'Push devices'}>
                 {!p.push.available ? <Text preset="bodySm" color={COLORS.slateGray}>{fr ? 'Push non configuré sur ce serveur.' : 'Push not configured on this server.'}</Text> : null}

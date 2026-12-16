@@ -1,16 +1,16 @@
 /**
  * Profil de COMMUNICATION — logique PURE du formulaire (testée sous Node).
  * Parité Web : apps/web/src/features/commProfile/logiqueProfil.ts.
+ * Statuts 24 h retirés de COMP-05 : plus de confidentialité des statuts.
  */
 
 export type VisibiliteVuA = 'EVERYONE' | 'CONTACTS' | 'NOBODY';
-export type Audience = 'ALL_CONTACTS' | 'SELECTED';
 
 /** Sous-ensemble du profil serveur lu par le formulaire. */
 export interface ProfilServeur {
   displayName: string | null;
   mood: string | null;
-  visibility: { lastSeen: VisibiliteVuA; readReceipts: boolean; statusPrivacy: Audience; statusAudienceOrgIds: string[] };
+  visibility: { lastSeen: VisibiliteVuA; readReceipts: boolean };
   quietHours: { enabled: boolean; start: string; end: string; timezone: string };
 }
 
@@ -19,8 +19,6 @@ export interface BrouillonProfil {
   mood: string;
   lastSeen: VisibiliteVuA;
   readReceipts: boolean;
-  statusPrivacy: Audience;
-  statusAudienceOrgIds: string[];
   quietEnabled: boolean;
   quietStart: string;
   quietEnd: string;
@@ -34,15 +32,11 @@ export const brouillonDepuisProfil = (p: ProfilServeur): BrouillonProfil => ({
   mood: p.mood ?? '',
   lastSeen: p.visibility.lastSeen,
   readReceipts: p.visibility.readReceipts,
-  statusPrivacy: p.visibility.statusPrivacy,
-  statusAudienceOrgIds: [...p.visibility.statusAudienceOrgIds],
   quietEnabled: p.quietHours.enabled,
   quietStart: p.quietHours.start,
   quietEnd: p.quietHours.end,
   timezone: p.quietHours.timezone,
 });
-
-const memesListes = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|');
 
 /**
  * Corps minimal de `PUT /comm-profile` : seuls les champs modifiés partent.
@@ -57,8 +51,6 @@ export function differencesProfil(p: ProfilServeur, b: BrouillonProfil): Record<
   const visibility: Record<string, unknown> = {};
   if (b.lastSeen !== p.visibility.lastSeen) visibility.lastSeen = b.lastSeen;
   if (b.readReceipts !== p.visibility.readReceipts) visibility.readReceipts = b.readReceipts;
-  if (b.statusPrivacy !== p.visibility.statusPrivacy) visibility.statusPrivacy = b.statusPrivacy;
-  if (!memesListes(b.statusAudienceOrgIds, p.visibility.statusAudienceOrgIds)) visibility.statusAudienceOrgIds = b.statusAudienceOrgIds;
   if (Object.keys(visibility).length) corps.visibility = visibility;
   const quietHours: Record<string, unknown> = {};
   if (b.quietEnabled !== p.quietHours.enabled) quietHours.enabled = b.quietEnabled;

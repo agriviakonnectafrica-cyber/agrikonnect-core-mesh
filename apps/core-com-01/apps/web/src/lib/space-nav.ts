@@ -2,7 +2,7 @@ import { tr } from '@/i18n';
 
 /**
  * Navigation de l'application — périmètre STRICT des 4 modules transversaux :
- * Messages, Appels audio, Notifications (Push/SMS) et Synchronisation.
+ * Messages, Appels audio, Notifications (Push) et Synchronisation.
  *
  * Les espaces par rôle des anciens modules métier V1 (producteur, coopérative,
  * entreprise, agronome, administration, assistance) et leurs liens sont
@@ -36,11 +36,10 @@ export const ESPACE_COMMUNICATION: EspaceDef = {
       get titre() { return tr('ui.menuPrincipal'); },
       items: [
         { to: '/app/messages', get label() { return 'Discussions'; }, icone: 'message' },
-        { to: '/status', get label() { return 'Statuts (24 h)'; }, icone: 'cible' },
         { to: '/app/calls', get label() { return 'Appels audio'; }, icone: 'appel' },
         { to: '/comm-profile', get label() { return 'Profil de communication'; }, icone: 'personne' },
         { to: '/app/notifications', get label() { return tr('ui.notifications'); }, icone: 'cloche' },
-        { to: '/notifications/preferences', get label() { return 'Préférences (Push, SMS)'; }, icone: 'reglages' },
+        { to: '/notifications/preferences', get label() { return 'Préférences (Push)'; }, icone: 'reglages' },
       ],
     },
   ],
@@ -54,7 +53,6 @@ export const ESPACE_COMMUNICATION: EspaceDef = {
 export const PERMISSIONS_COMMUNICATION: Readonly<Record<string, string>> = {
   '/app/messages': 'messages.read',
   '/app/calls': 'calls.join',
-  '/status': 'messages.read',
 };
 
 export function filtrerCommunication(groupes: GroupeEspace[], permissions: readonly string[]): GroupeEspace[] {

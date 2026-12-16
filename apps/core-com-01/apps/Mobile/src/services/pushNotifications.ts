@@ -6,7 +6,7 @@ import { APP } from '@/lib/config';
 import { MODULES_NATIFS, estExpoGo, moduleNatifPresent } from '@/lib/nativeEnv';
 import { api } from '@/services/api/http';
 
-import { canalPourDonnees, configurerCanaux } from './canauxNotifications';
+import { canalPourDonnees, configurerCanaux, SON_SYSTEME } from './canauxNotifications';
 import { cheminPourNotification, contenuPremierPlan, lienInterne, type DonneesPush, type MessagePush } from './pushRoutage';
 
 export { cheminPourNotification, contenuPremierPlan, lienInterne, type DonneesPush, type MessagePush };
@@ -193,7 +193,7 @@ async function afficherAuPremierPlan(message: MessagePush): Promise<void> {
   if (notifications) {
     try {
       await notifications.scheduleNotificationAsync({
-        content: { title: contenu.titre, body: contenu.corps, data: message.data ?? {}, sound: 'default' },
+        content: { title: contenu.titre, body: contenu.corps, data: message.data ?? {}, sound: SON_SYSTEME },
         trigger: { channelId: canalPourDonnees(message.data) },
       });
       return;

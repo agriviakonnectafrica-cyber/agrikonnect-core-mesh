@@ -34,27 +34,27 @@ export const texteBadge = (n: number | undefined) => (!n || n <= 0 ? null : n > 
 export const iconePleine = (icone: string) => icone.replace(/-outline$/, '');
 
 /**
- * Les QUATRE onglets de l'application de communication — ni plus, ni moins.
+ * Les TROIS onglets de l'application de communication — ni plus, ni moins
+ * (statuts 24 h retirés de COMP-05, décision du fondateur du 2026-12-16).
  * « Profil » est le profil de COMMUNICATION (`/comm-profile`), jamais le profil
  * métier V1. Parité Web : apps/web/src/lib/barreOnglets.ts.
  */
-export type CleOnglet = 'discussions' | 'statuts' | 'appels' | 'profil';
+export type CleOnglet = 'discussions' | 'appels' | 'profil';
 
 export interface OngletBarre {
   cle: CleOnglet;
-  route: '/messages' | '/status' | '/calls' | '/comm-profile';
+  route: '/messages' | '/calls' | '/comm-profile';
   libelle: { fr: string; en: string };
   icone: string;
 }
 
 export const ONGLETS_BARRE: readonly OngletBarre[] = [
   { cle: 'discussions', route: '/messages', libelle: { fr: 'Discussions', en: 'Chats' }, icone: 'chatbubbles-outline' },
-  { cle: 'statuts', route: '/status', libelle: { fr: 'Statuts', en: 'Status' }, icone: 'aperture-outline' },
   { cle: 'appels', route: '/calls', libelle: { fr: 'Appels', en: 'Calls' }, icone: 'call-outline' },
   { cle: 'profil', route: '/comm-profile', libelle: { fr: 'Profil', en: 'Profile' }, icone: 'person-circle-outline' },
 ];
 
-/** Onglet actif pour un chemin (`null` hors des quatre espaces, ex. /notifications). */
+/** Onglet actif pour un chemin (`null` hors des trois espaces, ex. /notifications). */
 export const ongletActif = (chemin: string): CleOnglet | null => {
   const onglet = ONGLETS_BARRE.find((o) => chemin === o.route || chemin.startsWith(`${o.route}/`));
   return onglet?.cle ?? null;
@@ -62,12 +62,8 @@ export const ongletActif = (chemin: string): CleOnglet | null => {
 
 /**
  * La barre basse est-elle masquée sur ce chemin ? Écrans plein écran où le bas
- * est occupé :
- * - `/messages/…` : fil de discussion ouvert (zone de saisie), nouvelle discussion, fiche ;
- * - `/status/view…` : visionneuse plein écran ;
- * - `/status/new…` : composition d'un statut (clavier, enregistreur).
- * Partout ailleurs (listes Discussions, Statuts, Appels, Profil, Notifications),
- * elle s'affiche.
+ * est occupé : `/messages/…` (fil de discussion ouvert avec zone de saisie,
+ * nouvelle discussion, fiche). Partout ailleurs (listes Discussions, Appels,
+ * Profil, Notifications), elle s'affiche.
  */
-export const barreEspaceMasquee = (chemin: string) =>
-  chemin.startsWith('/messages/') || chemin.startsWith('/status/view') || chemin.startsWith('/status/new');
+export const barreEspaceMasquee = (chemin: string) => chemin.startsWith('/messages/');

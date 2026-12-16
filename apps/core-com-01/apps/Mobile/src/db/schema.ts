@@ -70,27 +70,17 @@ export const CREATE_TABLES_SQL: readonly string[] = [
   );`,
   `CREATE INDEX IF NOT EXISTS idx_messages_room_created_desc ON messages (room_id, created_at DESC, local_temp_id DESC);`,
 
-  // Statuts éphémères 24 h : dernier instantané serveur (lecture hors ligne)…
-  `CREATE TABLE IF NOT EXISTS status_cache (
-    id TEXT PRIMARY KEY NOT NULL,
-    snapshot_json TEXT NOT NULL,
-    min_expires_at INTEGER NOT NULL DEFAULT 0,
-    cached_at INTEGER NOT NULL
-  );`,
-  // … et statuts publiés hors ligne, rejoués par OfflineSyncEngine (localTempId idempotent).
-  `CREATE TABLE IF NOT EXISTS status_outbox (
-    local_temp_id TEXT PRIMARY KEY NOT NULL,
-    payload_json TEXT NOT NULL,
-    local_media_uri TEXT,
-    media_mime_type TEXT,
-    media_size_bytes INTEGER NOT NULL DEFAULT 0,
-    status TEXT NOT NULL DEFAULT 'PENDING',
-    retry_count INTEGER NOT NULL DEFAULT 0,
-    next_retry_at INTEGER NOT NULL DEFAULT 0,
-    error_message TEXT,
-    created_at INTEGER NOT NULL
-  );`,
-  `CREATE INDEX IF NOT EXISTS idx_status_outbox_next ON status_outbox (status, next_retry_at ASC, created_at ASC);`,
+  /*
+   * Statuts éphémères retirés de COMP-05 (décision du fondateur, 2026-12-16) :
+   * les tables locales `status_cache` et `status_outbox` ne sont plus créées.
+   * Sur un appareil déjà installé, elles sont supprimées ci-dessous avec
+   * l'ancienne `outbox_queue` : toute écriture hors ligne passe EXCLUSIVEMENT
+   * par `sync_operations` (moteur @agrikonnect/offline-core, localTempId = clientOpId).
+   * Base LOCALE de l'appareil seulement (aucune base serveur touchée).
+   */
+  `DROP TABLE IF EXISTS status_outbox;`,
+  `DROP TABLE IF EXISTS status_cache;`,
+  `DROP TABLE IF EXISTS outbox_queue;`,
 
   `CREATE TABLE IF NOT EXISTS sync_meta (
     key TEXT PRIMARY KEY NOT NULL,

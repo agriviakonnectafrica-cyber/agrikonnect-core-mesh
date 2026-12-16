@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import type * as SQLiteTypes from 'expo-sqlite';
 import { CREATE_TABLES_SQL, DB_NAME } from './schema';
 import { newOpId, type Operation } from '@agrikonnect/offline-core';
-import type { LocalMessage, LocalRoom, MediaUploadQueueItem, MessageContentType, MessageSyncStatus, StatusOutboxItem } from './models';
+import type { LocalMessage, LocalRoom, MediaUploadQueueItem, MessageContentType, MessageSyncStatus } from './models';
 import { appliquerMessageServeur, cleLocaleExistante, type ExecuteurSql } from './deltaPlan';
 
 export function generateUuidV4(): string {
@@ -43,8 +43,6 @@ class LocalCommsDatabase {
   private memMedia = new Map<string, MediaUploadQueueItem>();
   private memMeta = new Map<string, string>();
   private memDelivered = new Map<string, number>();
-  private memStatusSnapshot: string | null = null;
-  private memStatusOutbox = new Map<string, StatusOutboxItem>();
   /** Opérations du moteur partagé (repli mémoire / web). */
   private memOperations = new Map<string, Operation>();
 
@@ -466,69 +464,6 @@ class LocalCommsDatabase {
     return new Set(rows.map((r) => r.message_id));
   }
 
-  /* ───────────── Statuts éphémères : cache et file hors ligne ───────────── */
-
-  /** Dernier instantané `GET /statuses` (JSON) — l'appelant retire les expirés. */
-  async getStatusSnapshot(): Promise<string | null> {
-    await this.ensureInitialized();
-    if (!this.sqliteDb) return this.memStatusSnapshot;
-    const row = await this.sqliteDb.getFirstAsync<{ snapshot_json: string }>("SELECT snapshot_json FROM status_cache WHERE id = 'latest'");
-    return row?.snapshot_json ?? null;
-  }
-
-  async saveStatusSnapshot(json: string, minExpiresAt: number): Promise<void> {
-    await this.ensureInitialized();
-    if (!this.sqliteDb) {
-      this.memStatusSnapshot = json;
-      this.notify();
-      return;
-    }
-    await this.sqliteDb.runAsync(
-      "INSERT OR REPLACE INTO status_cache (id, snapshot_json, min_expires_at, cached_at) VALUES ('latest', ?, ?, ?)",
-      [json, minExpiresAt, Date.now()],
-    );
-    this.notify();
-  }
-
-  async enqueueStatus(item: StatusOutboxItem): Promise<void> {
-    await this.ensureInitialized();
-    if (!this.sqliteDb) {
-      this.memStatusOutbox.set(item.local_temp_id, item);
-      this.notify();
-      return;
-    }
-    await this.sqliteDb.runAsync(
-      `INSERT OR IGNORE INTO status_outbox (local_temp_id, payload_json, local_media_uri, media_mime_type, media_size_bytes, status, retry_count, next_retry_at, error_message, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [item.local_temp_id, item.payload_json, item.local_media_uri, item.media_mime_type, item.media_size_bytes, item.status, item.retry_count, item.next_retry_at, item.error_message, item.created_at],
-    );
-    this.notify();
-  }
-
-  /** Tous les statuts en file (affichage « en attente »), du plus ancien au plus récent. */
-  async listStatusOutbox(): Promise<StatusOutboxItem[]> {
-    await this.ensureInitialized();
-    if (!this.sqliteDb) return [...this.memStatusOutbox.values()].sort((a, b) => a.created_at - b.created_at);
-    return this.sqliteDb.getAllAsync<StatusOutboxItem>('SELECT * FROM status_outbox ORDER BY created_at ASC');
-  }
-
-  async updateStatusOutbox(localTempId: string, patch: Partial<Pick<StatusOutboxItem, 'payload_json' | 'status' | 'retry_count' | 'next_retry_at' | 'error_message'>>): Promise<void> {
-    await this.ensureInitialized();
-    if (!this.sqliteDb) {
-      const avant = this.memStatusOutbox.get(localTempId);
-      if (avant) this.memStatusOutbox.set(localTempId, { ...avant, ...patch });
-      this.notify();
-      return;
-    }
-    const cles = Object.keys(patch) as (keyof typeof patch)[];
-    if (!cles.length) return;
-    await this.sqliteDb.runAsync(
-      `UPDATE status_outbox SET ${cles.map((k) => `${k} = ?`).join(', ')} WHERE local_temp_id = ?`,
-      [...cles.map((k) => patch[k] as string | number | null), localTempId],
-    );
-    this.notify();
-  }
-
   /* ───── Opérations du moteur partagé offline-core (file des messages) ───── */
 
   /** Lit une opération par son identifiant (= local_temp_id du message). */
@@ -572,17 +507,6 @@ class LocalCommsDatabase {
       return;
     }
     await this.sqliteDb.runAsync("UPDATE messages SET sync_status = 'FAILED', error_message = ? WHERE local_temp_id = ?", [motif, localTempId]);
-    this.notify();
-  }
-
-  async deleteStatusOutbox(localTempId: string): Promise<void> {
-    await this.ensureInitialized();
-    if (!this.sqliteDb) {
-      this.memStatusOutbox.delete(localTempId);
-      this.notify();
-      return;
-    }
-    await this.sqliteDb.runAsync('DELETE FROM status_outbox WHERE local_temp_id = ?', [localTempId]);
     this.notify();
   }
 }

@@ -9,11 +9,10 @@ import { AppHeader } from '@/components/app/AppHeader';
 import { EtatPush } from '@/components/settings/EtatPush';
 import { Button, Card, ErrorState, Input, LoadingState, Screen, Section, Text } from '@/components/ui';
 import { AvatarContact } from '@/features/messaging/ui/ListeUi';
-import { contactsDepuisConversations } from '@/features/status/logiqueStatuts';
 import { brouillonDepuisProfil, differencesProfil, heureValide, type BrouillonProfil } from '@/features/commProfile/logiqueProfil';
 import { formatRelative } from '@/lib/format';
 import { useI18n } from '@/i18n';
-import { commProfileApi, messagingApi, pushDevicesApi, smsApi, type VisibiliteVuA } from '@/services/api/endpoints';
+import { commProfileApi, pushDevicesApi, type VisibiliteVuA } from '@/services/api/endpoints';
 import { queryKeys } from '@/services/query';
 import { COLORS } from '@/theme/colors';
 import { RADIUS, SPACING } from '@/theme/space';
@@ -22,19 +21,15 @@ import { RADIUS, SPACING } from '@/theme/space';
  * Onglet PROFIL — profil de COMMUNICATION uniquement (`/comm-profile`).
  * Ce n'est PAS le profil métier V1 : nom, téléphone et e-mail du compte ne
  * sont ni affichés en édition ni modifiés ici. Contenu : nom affiché et avatar
- * de messagerie, humeur, visibilité (vu à, accusés de lecture, audience des
- * statuts), heures de silence, consentement SMS, appareils Push.
+ * de messagerie, humeur, visibilité (vu à, accusés de lecture), heures de
+ * silence, appareils Push. Statuts 24 h et SMS retirés de COMP-05
+ * (décision du fondateur, 2026-12-16 ; le SMS sortant relève de COMP-06).
  */
 export default function ProfilCommunicationScreen() {
   const { locale } = useI18n();
   const fr = locale !== 'en';
   const qc = useQueryClient();
   const profil = useQuery({ queryKey: queryKeys.commProfile, queryFn: () => commProfileApi.get().then((r) => r.data) });
-  const conversations = useQuery({
-    queryKey: queryKeys.messaging.conversations,
-    queryFn: () => messagingApi.conversations({ limit: 80 }).then((r) => r.data),
-  });
-  const contacts = contactsDepuisConversations(((conversations.data as { items?: never[] } | undefined)?.items ?? []) as never[]);
   const [b, setB] = useState<BrouillonProfil | null>(null);
   useEffect(() => {
     if (profil.data) setB(brouillonDepuisProfil(profil.data));
@@ -42,17 +37,10 @@ export default function ProfilCommunicationScreen() {
 
   const enregistrer = useMutation({
     mutationFn: () => commProfileApi.update(differencesProfil(profil.data!, b!)),
-    onSuccess: (r) => {
-      qc.setQueryData(queryKeys.commProfile, r.data);
-      void qc.invalidateQueries({ queryKey: queryKeys.statuses });
-    },
+    onSuccess: (r) => qc.setQueryData(queryKeys.commProfile, r.data),
     onError: (e) => Alert.alert(fr ? 'Enregistrement impossible' : 'Cannot save', e instanceof Error ? e.message : ''),
   });
 
-  const sms = useMutation({
-    mutationFn: () => (profil.data?.sms.optedIn ? smsApi.withdraw(profil.data.sms.purpose) : smsApi.grant(profil.data?.sms.purpose)),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.commProfile }),
-  });
   const retirerAppareil = useMutation({
     mutationFn: (id: string) => pushDevicesApi.remove(id),
     onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.commProfile }),
@@ -129,38 +117,12 @@ export default function ProfilCommunicationScreen() {
                 aide={fr ? 'Désactivés : vous ne voyez plus non plus ceux des autres.' : 'Off: you no longer see others’ either.'}>
                 <Switch value={b.readReceipts} onValueChange={(v) => setB({ ...b, readReceipts: v })} trackColor={{ true: COLORS.livingGreen }} />
               </Ligne>
-              <Text preset="bodyMedium" color={COLORS.textPrimary}>{fr ? 'Qui voit mes statuts (par défaut)' : 'Who sees my status (default)'}</Text>
-              <View style={styles.puces}>
-                {(['ALL_CONTACTS', 'SELECTED'] as const).map((v) => (
-                  <Pressable key={v} onPress={() => setB({ ...b, statusPrivacy: v })} accessibilityRole="radio" accessibilityState={{ checked: b.statusPrivacy === v }}
-                    style={[styles.puce, b.statusPrivacy === v && styles.puceActive]}>
-                    <Text preset="caption" color={b.statusPrivacy === v ? COLORS.pureWhite : COLORS.forestGreen}>
-                      {v === 'ALL_CONTACTS' ? (fr ? 'Tous mes contacts' : 'All contacts') : fr ? 'Contacts choisis' : 'Selected contacts'}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-              {b.statusPrivacy === 'SELECTED' ? (
-                <View style={styles.puces}>
-                  {contacts.map((c) => {
-                    const pris = b.statusAudienceOrgIds.includes(c.organizationId);
-                    return (
-                      <Pressable key={c.organizationId} accessibilityRole="checkbox" accessibilityState={{ checked: pris }}
-                        onPress={() => setB({ ...b, statusAudienceOrgIds: pris ? b.statusAudienceOrgIds.filter((x) => x !== c.organizationId) : [...b.statusAudienceOrgIds, c.organizationId] })}
-                        style={[styles.puce, pris && styles.puceActive]}>
-                        <Text preset="caption" color={pris ? COLORS.pureWhite : COLORS.forestGreen}>{pris ? '✓ ' : ''}{c.nom}</Text>
-                      </Pressable>
-                    );
-                  })}
-                  {contacts.length === 0 ? <Text preset="caption" color={COLORS.slateGray}>{fr ? 'Aucun contact de discussion directe.' : 'No direct-chat contacts.'}</Text> : null}
-                </View>
-              ) : null}
             </Card>
 
             <Text preset="overline" color={COLORS.slateGray}>{fr ? 'Heures de silence' : 'Quiet hours'}</Text>
             <Card tone="white" style={styles.carte}>
               <Ligne libelle={fr ? 'Activer les heures de silence' : 'Enable quiet hours'}
-                aide={fr ? 'Push et SMS ordinaires retenus ; les appels entrants sonnent toujours.' : 'Regular push and SMS held; incoming calls still ring.'}>
+                aide={fr ? 'Push ordinaires retenus ; les appels entrants sonnent toujours.' : 'Regular push held; incoming calls still ring.'}>
                 <Switch value={b.quietEnabled} onValueChange={(v) => setB({ ...b, quietEnabled: v })} trackColor={{ true: COLORS.livingGreen }} />
               </Ligne>
               {b.quietEnabled ? (
@@ -177,10 +139,6 @@ export default function ProfilCommunicationScreen() {
 
             <Text preset="overline" color={COLORS.slateGray}>{fr ? 'Canaux' : 'Channels'}</Text>
             <Card tone="white" style={styles.carte}>
-              <Ligne libelle={fr ? 'Alertes par SMS (consentement)' : 'SMS alerts (consent)'}
-                aide={profil.data!.sms.optedIn ? (fr ? 'Accordé — retirable à tout moment ici.' : 'Granted — withdraw any time here.') : fr ? 'Non accordé : aucun SMS ne vous sera envoyé.' : 'Not granted: no SMS will be sent.'}>
-                <Switch value={profil.data!.sms.optedIn} disabled={sms.isPending} onValueChange={() => sms.mutate()} trackColor={{ true: COLORS.livingGreen }} />
-              </Ligne>
               <Text preset="bodyMedium" color={COLORS.textPrimary}>{fr ? 'Appareils Push' : 'Push devices'}</Text>
               <EtatPush />
               {profil.data!.push.devices.map((d) => (

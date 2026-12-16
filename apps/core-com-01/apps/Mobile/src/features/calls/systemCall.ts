@@ -1,5 +1,7 @@
 import { tr } from '@/i18n';
+import { secureStorage } from '@/lib/secure-storage';
 
+import { CLE_COMPTE_APPEL_ACTIVE, peutConfigurerCompteAppel, type MomentConfiguration } from './compteAppel';
 import { chargerCallKeep } from './native';
 import { uuidDepuisAppel } from './pushPlan';
 
@@ -11,6 +13,10 @@ import { uuidDepuisAppel } from './pushPlan';
  *
  * L'appareil ne décide de rien : « Répondre » / « Refuser » ne font que
  * relayer le choix à l'API, qui vérifie l'invitation.
+ *
+ * La configuration (qui peut afficher la demande système de compte d'appel)
+ * n'est lancée qu'au PREMIER APPEL de l'utilisateur, jamais à l'ouverture :
+ * voir `compteAppel.ts`.
  */
 
 type Reponse = { callId: string; action: 'answer' | 'end' };
@@ -27,10 +33,18 @@ const diffuser = (reponse: Reponse) => {
   ecouteurs.forEach((ecouteur) => ecouteur(reponse));
 };
 
-export function configurerAppelSysteme(): Promise<boolean | null> {
+/**
+ * Configure CallKeep si la règle du moment l'autorise (`compteAppel.ts`).
+ * Résout `true` quand l'écran d'appel natif est utilisable.
+ */
+export async function configurerAppelSysteme(moment: MomentConfiguration): Promise<boolean> {
   const callKeep = chargerCallKeep();
-  if (!callKeep) return Promise.resolve(false);
-  if (configure) return configure!;
+  if (!callKeep) return false;
+  if (configure) return configure;
+  const dejaActive = (await secureStorage.get(CLE_COMPTE_APPEL_ACTIVE)) === '1';
+  if (!peutConfigurerCompteAppel(moment, dejaActive)) return false;
+  // Une autre configuration a pu démarrer pendant la lecture du drapeau.
+  if (configure) return configure;
   configure = callKeep
     .setup({
       ios: { appName: 'AgriKonnect', supportsVideo: false, maximumCallGroups: '1', maximumCallsPerCallGroup: '1', includesCallsInRecents: false },
@@ -61,19 +75,26 @@ export function configurerAppelSysteme(): Promise<boolean | null> {
         appelsAffiches.delete(callUUID);
         if (callId) diffuser({ callId, action: 'end' });
       });
+      // Compte activé : les appels entrants suivants sonnent par l'écran natif,
+      // même application fermée, sans nouvelle demande.
+      void secureStorage.set(CLE_COMPTE_APPEL_ACTIVE, '1');
       return true;
     })
     .catch(() => {
       configure = null;
       return false;
     });
-  return configure ?? Promise.resolve(false);
+  return configure;
 }
 
-/** Fait sonner l'écran d'appel natif pour une invitation reçue par push. */
+/**
+ * Fait sonner l'écran d'appel natif pour une invitation reçue par push.
+ * Résout `false` si le compte d'appel n'est pas encore activé (aucun premier
+ * appel) : l'appelant affiche alors la notification de repli.
+ */
 export async function afficherAppelEntrant(callId: string, nomAppelant: string | null): Promise<boolean> {
   const callKeep = chargerCallKeep();
-  if (!callKeep || !(await configurerAppelSysteme())) return false;
+  if (!callKeep || !(await configurerAppelSysteme('appel_entrant_arriere_plan'))) return false;
   const uuid = uuidDepuisAppel(callId);
   if (appelsAffiches.has(uuid)) return true;
   appelsAffiches.set(uuid, callId);

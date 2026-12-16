@@ -4,10 +4,18 @@
  *
  * Identifiants IDENTIQUES au backend (`backend/src/integrations/push.js`) :
  *   - `agrikonnect-messages` : messages, contact, notifications — importance
- *     HAUTE, son par défaut, vibration courte ;
- *   - `agrikonnect-calls` : appels entrants — importance MAXIMALE, son par
- *     défaut, vibration longue, visible sur l'écran verrouillé, traverse le
+ *     HAUTE, son système, vibration courte ;
+ *   - `agrikonnect-calls` : appels entrants — importance MAXIMALE, son
+ *     système, vibration longue, visible sur l'écran verrouillé, traverse le
  *     mode « Ne pas déranger ».
+ *
+ * SON : la clé `sound` est volontairement ABSENTE de la configuration des
+ * canaux. Dans expo-notifications (Android), une chaîne est lue comme le nom
+ * d'un FICHIER embarqué : `sound: 'default'` déclenchait l'erreur LogBox
+ * « Custom sound 'default' not found in native app ». Sans la clé, le module
+ * natif applique `Settings.System.DEFAULT_NOTIFICATION_URI`, le son système
+ * valide de l'appareil (AndroidXNotificationsChannelManager). Pour le contenu
+ * d'une notification locale, utiliser `SON_SYSTEME` (`true` = son par défaut).
  *
  * Android fige la configuration d'un canal à sa création (seul l'utilisateur
  * peut ensuite la modifier dans les réglages) : changer un réglage ici exige un
@@ -21,6 +29,12 @@ export const CATEGORIE_APPEL_ENTRANT = 'incoming-call';
 export const VIBRATION_MESSAGES = [0, 250, 250, 250];
 export const VIBRATION_APPELS = [0, 500, 300, 500, 300, 500];
 
+/**
+ * Son des notifications LOCALES (`content.sound`) : `true` joue le son système
+ * par défaut sur Android et iOS, sans chercher de fichier embarqué.
+ */
+export const SON_SYSTEME = true;
+
 /** Sous-ensemble des énumérations d'expo-notifications utilisé ici (injecté : testable sans module natif). */
 export interface EnumsNotifications {
   AndroidImportance: { HIGH: number; MAX: number };
@@ -33,7 +47,6 @@ export interface DefinitionCanal {
     name: string;
     description: string;
     importance: number;
-    sound: 'default';
     enableVibrate: true;
     vibrationPattern: number[];
     lockscreenVisibility: number;
@@ -51,7 +64,6 @@ export function definitionsCanaux(enums: EnumsNotifications): DefinitionCanal[] 
         name: 'Messages et notifications',
         description: 'Nouveaux messages, demandes de contact et alertes AgriKonnect.',
         importance: enums.AndroidImportance.HIGH,
-        sound: 'default',
         enableVibrate: true,
         vibrationPattern: VIBRATION_MESSAGES,
         // Contenu masqué sur l'écran verrouillé : un message peut être personnel.
@@ -66,7 +78,6 @@ export function definitionsCanaux(enums: EnumsNotifications): DefinitionCanal[] 
         name: 'Appels entrants',
         description: 'Sonnerie des appels audio AgriKonnect, même téléphone verrouillé.',
         importance: enums.AndroidImportance.MAX,
-        sound: 'default',
         enableVibrate: true,
         vibrationPattern: VIBRATION_APPELS,
         lockscreenVisibility: enums.AndroidNotificationVisibility.PUBLIC,

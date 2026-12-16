@@ -52,12 +52,6 @@ export const queryKeys = {
     list: (params: unknown) => ['notifications', 'list', params] as const,
     preferences: ['notifications', 'preferences'] as const,
   },
-  /** Statuts éphémères 24 h et profil de communication. */
-  statuses: ['statuses'] as const,
+  /** Profil de communication. */
   commProfile: ['comm-profile'] as const,
-  /** Consentement SMS (opt-in) et réglages du canal. */
-  sms: {
-    all: ['sms'] as const,
-    consent: ['sms', 'consent'] as const,
-  },
 } as const;

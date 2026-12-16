@@ -52,19 +52,3 @@ export interface MediaUploadQueueItem {
   retry_count: number;
   created_at: number;
 }
-
-/** Statut publié hors ligne (table `status_outbox`). */
-export interface StatusOutboxItem {
-  local_temp_id: string;
-  /** Corps de `POST /statuses` (sans `mediaKey` tant que le média n'est pas déposé). */
-  payload_json: string;
-  local_media_uri: string | null;
-  media_mime_type: string | null;
-  media_size_bytes: number;
-  /** PENDING → (UPLOADED) → envoyé (ligne supprimée) ; FAILED = refus définitif du serveur. */
-  status: 'PENDING' | 'UPLOADED' | 'FAILED';
-  retry_count: number;
-  next_retry_at: number;
-  error_message: string | null;
-  created_at: number;
-}

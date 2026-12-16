@@ -12,7 +12,6 @@ const AppMessages = lazy(() => import('@/pages/app/Messages'));
 const AppConversation = lazy(() => import('@/pages/app/Conversation'));
 const AppNotifications = lazy(() => import('@/pages/app/Notifications'));
 const AppNotificationPreferences = lazy(() => import('@/pages/app/NotificationPreferences'));
-const AppStatuts = lazy(() => import('@/pages/app/Statuts'));
 const AppProfilCommunication = lazy(() => import('@/pages/app/ProfilCommunication'));
 const NotFound = lazy(() => import('@/components/pages/NotFound'));
 
@@ -47,14 +46,11 @@ function App() {
               <Route path="/app/calls" element={<AppMessages initialTab="CALLS" />} />
               <Route path="/app/messages/:id" element={<AppConversation />} />
               <Route path="/app/notifications" element={<AppNotifications />} />
-              {/* Barre basse à 4 onglets : Discussions, Statuts, Appels, Profil (de communication). */}
+              {/* Barre basse à 3 onglets : Discussions, Appels, Profil (de communication). Statuts 24 h et SMS retirés de COMP-05 (2026-12-16). */}
               <Route path="/messages" element={<Navigate to="/app/messages" replace />} />
               <Route path="/calls" element={<Navigate to="/app/calls" replace />} />
-              <Route path="/status" element={<AppStatuts />} />
               <Route path="/comm-profile" element={<AppProfilCommunication />} />
-              <Route path="/app/sms-consent" element={<Navigate to="/notifications/preferences" replace />} />
               <Route path="/notifications/preferences" element={<AppNotificationPreferences />} />
-              <Route path="/notifications/sms-consent" element={<Navigate to="/notifications/preferences" replace />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

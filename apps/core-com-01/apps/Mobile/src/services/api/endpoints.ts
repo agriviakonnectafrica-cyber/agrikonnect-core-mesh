@@ -1,5 +1,4 @@
 import { api, cleanQuery } from './http';
-import type { ConfidentialiteStatut, GenreStatut, ListeStatuts, PoliceStatut, Statut } from '@/features/status/logiqueStatuts';
 import type {
   Conversation,
   ConversationListResult,
@@ -116,7 +115,7 @@ export const blocksApi = {
     api.delete<{ userId: string; blocked: false; replayed: boolean }>(`/messaging/blocks/${userId}`),
 };
 
-// ─── Notifications (in-app, Push, SMS) ────────────────────────
+// ─── Notifications (in-app, Push) ────────────────────────
 
 export const notificationApi = {
   /** GET /notifications → { items, unreadCount } (canal IN_APP uniquement). */
@@ -130,44 +129,7 @@ export const notificationApi = {
     api.put<{ preferences: NotificationPreference[] }>('/notifications/preferences', { preferences }),
 };
 
-/* ───────────── Préférences de communication : SMS (opt-in) et appareils push ───────────── */
-
-export interface FenetreSilence { enabled: boolean; start: string; end: string; timezone: string }
-
-export interface ReglagesSms {
-  provider: string;
-  twilioConfigured: boolean;
-  quietHours: FenetreSilence;
-  alertPurpose: string;
-}
-
-export interface ConsentementSms {
-  id: string;
-  purpose: string;
-  status: 'GRANTED' | 'WITHDRAWN';
-  grantedAt: string | null;
-  withdrawnAt: string | null;
-}
-
-export interface ConsentementsSms {
-  items: ConsentementSms[];
-  count: number;
-  twoWaySupported: boolean;
-  optOutNotice: string;
-}
-
-/** Version du texte de consentement affiché (preuve conservée côté serveur). */
-export const VERSION_AVIS_SMS = 'comm-sms-optin-2026-12';
-
-export const smsApi = {
-  /** GET /sms/settings — réglages du canal (jamais de secret) et heures silencieuses. */
-  settings: () => api.get<ReglagesSms>('/sms/settings'),
-  consents: () => api.get<ConsentementsSms>('/sms/consent'),
-  grant: (purpose?: string) =>
-    api.post<{ consent: ConsentementSms }>('/sms/consent', { purpose, noticeVersion: VERSION_AVIS_SMS }, { idempotent: true }),
-  withdraw: (purpose?: string) =>
-    api.delete<{ consent: ConsentementSms }>('/sms/consent', { data: { purpose } }),
-};
+/* ───────────── Appareils Push (le SMS sortant relève de COMP-06) ───────────── */
 
 export interface AppareilPush {
   id: string;
@@ -186,37 +148,6 @@ export const pushDevicesApi = {
   remove: (id: string) => api.delete<unknown>(`/comm/me/push-devices/${id}`),
 };
 
-// ─── Statuts éphémères 24 h (`/statuses`) ───────────
-
-export interface NouveauStatut {
-  kind: GenreStatut;
-  text?: string;
-  backgroundColor?: string;
-  font?: PoliceStatut;
-  mediaKey?: string;
-  mediaMimeType?: string;
-  durationMs?: number;
-  caption?: string;
-  privacy?: ConfidentialiteStatut;
-  audienceOrgIds?: string[];
-  localTempId?: string;
-}
-
-export interface Spectateur {
-  viewer: { userId: string; displayName: string; avatarUrl: string | null; organizationName?: string | null };
-  viewedAt: string;
-}
-
-export const statusApi = {
-  list: () => api.get<ListeStatuts>('/statuses'),
-  publish: (corps: NouveauStatut) => api.post<Statut & { replayed: boolean }>('/statuses', corps),
-  uploadUrl: (corps: { mimeType: string; sizeBytes: number }) =>
-    api.post<{ media: { storageKey: string; mimeType: string; sizeBytes: number }; uploadUrl: string }>('/statuses/media/upload-url', corps),
-  view: (id: string) => api.post<{ statusId: string; viewed: boolean; own?: boolean }>(`/statuses/${id}/view`, {}),
-  viewers: (id: string) => api.get<{ statusId: string; viewCount: number; items: Spectateur[] }>(`/statuses/${id}/viewers`),
-  remove: (id: string) => api.delete<{ statusId: string; deleted: boolean }>(`/statuses/${id}`),
-};
-
 // ─── Profil de COMMUNICATION (`/comm-profile`, ≠ profil métier V1) ───────────
 export type VisibiliteVuA = 'EVERYONE' | 'CONTACTS' | 'NOBODY';
 
@@ -230,9 +161,8 @@ export interface ProfilCommunication {
   avatarUrl: string | null;
   mood: string | null;
   moodSuggestions: string[];
-  visibility: { lastSeen: VisibiliteVuA; readReceipts: boolean; statusPrivacy: ConfidentialiteStatut; statusAudienceOrgIds: string[] };
+  visibility: { lastSeen: VisibiliteVuA; readReceipts: boolean };
   quietHours: { enabled: boolean; start: string; end: string; timezone: string; activeNow: boolean; appliesTo: string[]; exceptions: string[] };
-  sms: { purpose: string; optedIn: boolean; consent: { status: string; grantedAt: string; withdrawnAt: string | null } | null; manageAt: string };
   push: { devices: AppareilPush[]; available: boolean; manageAt: string };
   updatedAt: string | null;
 }

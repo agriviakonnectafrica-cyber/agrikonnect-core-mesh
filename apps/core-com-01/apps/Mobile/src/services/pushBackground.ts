@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import { canalPourDonnees, configurerCanaux } from './canauxNotifications';
+import { canalPourDonnees, configurerCanaux, SON_SYSTEME } from './canauxNotifications';
 import { chargerMessagingPush, contenuPremierPlan, type MessagePush } from './pushNotifications';
 
 declare const require: (id: string) => any;
@@ -33,7 +33,7 @@ export function enregistrerPushArrierePlan(): void {
       // reçu avant toute ouverture) — sa création est idempotente.
       await configurerCanaux(notifications, Platform.OS);
       await notifications.scheduleNotificationAsync({
-        content: { title: contenu.titre, body: contenu.corps, data: message.data ?? {}, sound: 'default' },
+        content: { title: contenu.titre, body: contenu.corps, data: message.data ?? {}, sound: SON_SYSTEME },
         trigger: { channelId: canalPourDonnees(message.data) },
       });
     } catch {

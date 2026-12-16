@@ -441,7 +441,8 @@ export interface Project {
   version: number;
 }
 
-export type NotificationChannel = 'IN_APP' | 'EMAIL' | 'PUSH' | 'SMS';
+/** Canaux COMP-05 (le SMS sortant relève de COMP-06 / CORE-INT-01). */
+export type NotificationChannel = 'IN_APP' | 'EMAIL' | 'PUSH';
 
 export interface NotificationItem {
   id: string;

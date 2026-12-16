@@ -11,7 +11,7 @@ import { enregistrerCetAppareil } from './pushDevices';
 import { lireInvitation } from './pushPlan';
 import { actionSonnerie, delaiExpiration } from './sonnerie';
 import { sonnerieAppel } from './sonnerieNative';
-import { ecouterReponsesSysteme, marquerAppelSystemeActif, retirerAppelSysteme } from './systemCall';
+import { configurerAppelSysteme, ecouterReponsesSysteme, marquerAppelSystemeActif, retirerAppelSysteme } from './systemCall';
 import { DELAI_RELECTURE_CONFIG_MS, doitRelireConfig } from './configAppels';
 import type { CallsConfig, CallView, LiveKitAccess } from './types';
 
@@ -249,6 +249,9 @@ export const useCalls = create<CallsStore>((set, get) => {
     },
 
     async appeler(conversationId, inviteeUserIds) {
+      // Premier appel de l'utilisateur : c'est ici (et seulement ici ou à
+      // l'acceptation) que la demande de compte d'appel système peut apparaître.
+      void configurerAppelSysteme('appel_utilisateur');
       try {
         await assurerMicro();
         const { data } = await callsApi.create({ conversationId, inviteeUserIds });
@@ -263,6 +266,8 @@ export const useCalls = create<CallsStore>((set, get) => {
       const id = callId ?? get().call?.id;
       if (!id) return;
       arreterSonnerie();
+      // Acceptation = geste explicite : la demande de compte d'appel peut apparaître.
+      void configurerAppelSysteme('appel_utilisateur');
       try {
         await assurerMicro();
         const { data } = await callsApi.accept(id);

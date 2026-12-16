@@ -9,6 +9,7 @@ import {
   canalPourDonnees,
   configurerCanaux,
   definitionsCanaux,
+  SON_SYSTEME,
 } from '../src/services/canauxNotifications.ts';
 import { actionSonnerie, creerSonnerie, delaiExpiration, MARGE_EXPIRATION_MS, VIBRATION_SONNERIE, type PiloteSonnerie } from '../src/features/calls/sonnerie.ts';
 
@@ -21,10 +22,10 @@ const ENUMS = {
 describe('canaux Android — configuration', () => {
   const [messages, appels] = definitionsCanaux(ENUMS);
 
-  it('agrikonnect-messages : importance HAUTE, son par défaut, vibration [0,250,250,250]', () => {
+  it('agrikonnect-messages : importance HAUTE, son système (clé sound absente), vibration [0,250,250,250]', () => {
     assert.equal(messages.id, 'agrikonnect-messages');
     assert.equal(messages.config.importance, ENUMS.AndroidImportance.HIGH);
-    assert.equal(messages.config.sound, 'default');
+    assert.equal('sound' in messages.config, false, 'son système : clé absente');
     assert.equal(messages.config.enableVibrate, true);
     assert.deepEqual(messages.config.vibrationPattern, [0, 250, 250, 250]);
     assert.equal(messages.config.bypassDnd, false);
@@ -33,7 +34,7 @@ describe('canaux Android — configuration', () => {
   it('agrikonnect-calls : importance MAX, écran verrouillé PUBLIC, Ne pas déranger traversé', () => {
     assert.equal(appels.id, 'agrikonnect-calls');
     assert.equal(appels.config.importance, ENUMS.AndroidImportance.MAX);
-    assert.equal(appels.config.sound, 'default');
+    assert.equal('sound' in appels.config, false, 'son système : clé absente');
     assert.equal(appels.config.enableVibrate, true);
     assert.deepEqual(appels.config.vibrationPattern, [0, 500, 300, 500, 300, 500]);
     assert.equal(appels.config.lockscreenVisibility, ENUMS.AndroidNotificationVisibility.PUBLIC);
@@ -162,6 +163,16 @@ describe('permissions Android du build push', () => {
       delete process.env.EXPO_PUBLIC_PUSH;
       delete process.env.GOOGLE_SERVICES_JSON;
       delete process.env.GOOGLE_SERVICE_INFO_PLIST;
+    }
+  });
+});
+
+describe('son des notifications — aucun fichier « default » cherché', () => {
+  it('notifications locales : son système (true), jamais la chaîne « default »', () => {
+    assert.equal(SON_SYSTEME, true);
+    for (const f of ['../src/services/pushBackground.ts', '../src/services/pushNotifications.ts', '../src/services/canauxNotifications.ts']) {
+      const code = readFileSync(new URL(f, import.meta.url), 'utf8');
+      assert.doesNotMatch(code, /sound:\s*'default'/, f);
     }
   });
 });

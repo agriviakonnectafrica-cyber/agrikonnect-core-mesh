@@ -8,7 +8,6 @@ import { Text } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { messagingApi } from '@/services/api/endpoints';
 import { queryKeys } from '@/services/query';
-import { chargerStatuts } from '@/services/statutsHorsLigne';
 import { useAuthStore } from '@/store/auth';
 import { COMM } from '@/theme/comm';
 import {
@@ -24,14 +23,14 @@ import {
 } from './barreBasse';
 
 /**
- * Barre de navigation basse — EXACTEMENT 4 onglets : Discussions, Statuts,
- * Appels (audio), Profil (de communication). Rendue sous la pile de
+ * Barre de navigation basse — EXACTEMENT 3 onglets : Discussions, Appels
+ * (audio), Profil (de communication). Les statuts 24 h ont été retirés de
+ * COMP-05 (décision du fondateur, 2026-12-16). Rendue sous la pile de
  * navigation (dans le flux, jamais en position absolue) : le contenu ne passe
- * jamais dessous. Masquée sur les écrans plein écran (fil ouvert, visionneuse
- * et composition de statut).
+ * jamais dessous. Masquée sur le fil de discussion ouvert.
  *
- * Pastilles : messages non lus (même requête que la liste Discussions, cache
- * partagé) et auteurs ayant des statuts non vus.
+ * Pastille : messages non lus (même requête que la liste Discussions, cache
+ * partagé).
  */
 export function TabBar() {
   const chemin = usePathname();
@@ -47,12 +46,6 @@ export function TabBar() {
     enabled: authentifie,
     refetchInterval: 15_000,
   });
-  const statuts = useQuery({
-    queryKey: queryKeys.statuses,
-    queryFn: chargerStatuts,
-    enabled: authentifie,
-    refetchInterval: 60_000,
-  });
 
   if (masquee) return null;
 
@@ -60,7 +53,6 @@ export function TabBar() {
   const nonLus = donnees?.totalUnread ?? (donnees?.items ?? []).reduce((n, c) => n + (c.unread ?? 0), 0);
   const badges: Partial<Record<CleOnglet, number>> = {
     discussions: nonLus,
-    statuts: statuts.data?.recent.length ?? 0,
   };
   const actif = ongletActif(chemin);
 
@@ -73,8 +65,6 @@ export function TabBar() {
           const badge = texteBadge(badges[onglet.cle]);
           const libelle = fr ? onglet.libelle.fr : onglet.libelle.en;
           const icone = (selectionne ? iconePleine(onglet.icone) : onglet.icone) as keyof typeof Ionicons.glyphMap;
-          // Statuts : simple point (nouveautés) ; Discussions : compteur de non-lus.
-          const point = onglet.cle === 'statuts' && Boolean(badge);
           return (
             <Pressable
               key={onglet.cle}
@@ -88,12 +78,11 @@ export function TabBar() {
             >
               <View style={styles.zoneIcone}>
                 <Ionicons name={icone} size={25} color={selectionne ? COMM.accent : COMM.texteSecondaire} />
-                {badge && !point ? (
+                {badge ? (
                   <View style={styles.compteur}>
                     <Text preset="caption" color={COMM.surAction} style={styles.texteBadge}>{badge}</Text>
                   </View>
                 ) : null}
-                {point ? <View style={styles.point} /> : null}
               </View>
               <Text
                 preset="caption"
@@ -151,6 +140,5 @@ const styles = StyleSheet.create({
     position: 'absolute', top: -6, left: 17, minWidth: 21, height: 21, borderRadius: 11, paddingHorizontal: 5,
     backgroundColor: COMM.action, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: COMM.surface,
   },
-  point: { position: 'absolute', top: 0, right: 0, width: 10, height: 10, borderRadius: 5, backgroundColor: COMM.action, borderWidth: 2, borderColor: COMM.surface },
   texteBadge: { fontSize: 11, lineHeight: 13, fontWeight: '700' },
 });

@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { appelsIndisponibles, texteAppelsIndisponibles } from '../src/features/calls/indisponibilite.ts';
+import { appelsIndisponibles, messageAppelIndisponible, texteAppelsIndisponibles } from '../src/features/calls/indisponibilite.ts';
 
 /**
  * Onglet Appels : un serveur qui coupe les appels (503 CALLS_UNAVAILABLE,
@@ -36,5 +36,35 @@ describe('Appels audio temporairement indisponibles', () => {
     assert.ok(encart > 0, 'encart des appels indisponibles absent');
     assert.ok(generique > encart, 'le bloc d’erreur générique doit rester après l’encart');
     assert.match(ecran.slice(encart, generique), /onPress: \(\) => void callsQuery\.refetch\(\)/);
+  });
+});
+
+describe('Alerte « Appel audio indisponible » : français clair, zéro code technique', () => {
+  const CODES = /CALLS_ENABLED_FALSE|LIVEKIT_NOT_CONFIGURED|MODULE_DISABLED_BY_ADMIN|EXPO_PUBLIC|LiveKit|WebRTC|CALLS_/;
+  const cas = [
+    { expoGo: true, modulesNatifs: false, config: null },
+    { expoGo: false, modulesNatifs: false, config: null },
+    { expoGo: false, modulesNatifs: true, config: { enabled: false, reasons: ['CALLS_ENABLED_FALSE', 'LIVEKIT_NOT_CONFIGURED'] } },
+    { expoGo: false, modulesNatifs: true, config: { enabled: false, reasons: ['MODULE_DISABLED_BY_ADMIN'] } },
+    { expoGo: false, modulesNatifs: true, config: null },
+  ];
+
+  it('aucun message n’affiche un code serveur ni un nom technique', () => {
+    for (const c of cas) {
+      for (const langue of ['fr', 'en']) assert.doesNotMatch(messageAppelIndisponible(c, langue), CODES, JSON.stringify(c));
+    }
+  });
+
+  it('serveur coupé : message neutre en français', () => {
+    assert.equal(
+      messageAppelIndisponible(cas[2], 'fr'),
+      'Les appels audio sont momentanément indisponibles. Vos discussions restent accessibles ; réessayez un peu plus tard.',
+    );
+  });
+
+  it('le bouton d’appel rapide n’affiche plus config.reasons', () => {
+    const code = readFileSync(new URL('../src/features/messaging/conversation/useAppelRapide.ts', import.meta.url), 'utf8');
+    assert.doesNotMatch(code, /reasons/);
+    assert.match(code, /messageAppelIndisponible\(/);
   });
 });

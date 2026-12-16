@@ -28,3 +28,38 @@ export function texteAppelsIndisponibles(locale: string): { titre: string; descr
         action: 'Réessayer',
       };
 }
+
+/** Contexte lu au moment du toucher sur « Appeler » (injecté : fonction pure). */
+export interface ContexteIndisponibilite {
+  /** Application lancée dans Expo Go (aucun module d'appel natif). */
+  expoGo: boolean;
+  /** Le build contient les modules natifs d'appel (LiveKit, CallKeep). */
+  modulesNatifs: boolean;
+  /** Configuration renvoyée par `GET /calls/config` (null : serveur non joint). */
+  config: { enabled: boolean; reasons: string[] } | null;
+}
+
+/**
+ * Message de l'alerte « Appel audio indisponible » pour l'UTILISATEUR FINAL.
+ *
+ * Jamais de code technique à l'écran (CALLS_ENABLED_FALSE,
+ * LIVEKIT_NOT_CONFIGURED, MODULE_DISABLED_BY_ADMIN, nom de variable de
+ * build…) : ces raisons restent côté serveur (`GET /calls/config`, journaux)
+ * pour le support. L'utilisateur reçoit une phrase simple et une conduite à tenir.
+ */
+export function messageAppelIndisponible(contexte: ContexteIndisponibilite, locale: string): string {
+  const fr = locale !== 'en';
+  if (contexte.expoGo || !contexte.modulesNatifs) {
+    return fr
+      ? 'Cette version de l’application ne permet pas encore les appels audio. Installez la dernière version d’AgriKonnect pour appeler.'
+      : 'This version of the app does not support audio calls yet. Install the latest AgriKonnect version to make calls.';
+  }
+  if (contexte.config && !contexte.config.enabled) {
+    return fr
+      ? 'Les appels audio sont momentanément indisponibles. Vos discussions restent accessibles ; réessayez un peu plus tard.'
+      : 'Audio calls are temporarily unavailable. Your chats keep working; please try again later.';
+  }
+  return fr
+    ? 'Le service d’appel est injoignable pour le moment. Vérifiez votre connexion ; une nouvelle tentative est automatique.'
+    : 'The call service cannot be reached right now. Check your connection; it retries automatically.';
+}

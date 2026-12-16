@@ -15,7 +15,7 @@ import { RADIUS, SPACING } from '@/theme/space';
  * Paramètres de communication (Mobile) — remplace l'ancien tiroir latéral.
  * Ouverte par l'icône ⚙ de l'en-tête, elle propose les mêmes fonctions
  * (lib/space-nav.ts, filtrées par permissions) dans une feuille basse :
- * Discussions, Statuts, Appels audio, Profil, Notifications, Préférences.
+ * Discussions, Appels audio, Profil, Notifications, Préférences.
  * Fermeture : ✕, toucher le fond, ou bouton retour Android.
  */
 export function FeuilleParametres({ visible, onFermer }: { visible: boolean; onFermer: () => void }) {

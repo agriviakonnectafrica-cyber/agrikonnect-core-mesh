@@ -3,12 +3,13 @@
  * tests/barre-onglets.test.ts). Parité Mobile :
  * apps/Mobile/src/components/navigation/barreBasse.ts.
  *
- * EXACTEMENT 4 onglets : Discussions, Statuts, Appels (audio), Profil — le
+ * EXACTEMENT 3 onglets : Discussions, Appels (audio), Profil — le
  * profil de COMMUNICATION (`/comm-profile`), jamais le profil métier V1.
+ * Statuts 24 h retirés de COMP-05 (décision du fondateur, 2026-12-16).
  * Les chemins courts `/messages` et `/calls` redirigent vers les routes
  * historiques `/app/messages` et `/app/calls` (liens existants conservés).
  */
-export type CleOnglet = 'discussions' | 'statuts' | 'appels' | 'profil';
+export type CleOnglet = 'discussions' | 'appels' | 'profil';
 
 export interface OngletBarre {
   cle: CleOnglet;
@@ -21,7 +22,6 @@ export interface OngletBarre {
 
 export const ONGLETS_BARRE: readonly OngletBarre[] = [
   { cle: 'discussions', route: '/app/messages', alias: ['/messages'], libelle: { fr: 'Discussions', en: 'Chats' }, icone: 'message' },
-  { cle: 'statuts', route: '/status', alias: [], libelle: { fr: 'Statuts', en: 'Status' }, icone: 'cible' },
   { cle: 'appels', route: '/app/calls', alias: ['/calls'], libelle: { fr: 'Appels', en: 'Calls' }, icone: 'appel' },
   { cle: 'profil', route: '/comm-profile', alias: [], libelle: { fr: 'Profil', en: 'Profile' }, icone: 'personne' },
 ];

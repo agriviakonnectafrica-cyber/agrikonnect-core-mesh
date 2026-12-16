@@ -80,7 +80,7 @@ function RootLayout() {
             <QueryClientProvider client={queryClient}>
               <StatusBar style="dark" />
               <PushNotificationsGate />
-              {/* Pile de navigation + barre basse à 4 onglets (Discussions, Statuts, Appels, Profil). */}
+              {/* Pile de navigation + barre basse à 3 onglets (Discussions, Appels, Profil). */}
               <View style={styles.root}>
                 <Stack
                   screenOptions={{
