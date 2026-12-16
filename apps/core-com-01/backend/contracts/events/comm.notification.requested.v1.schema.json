@@ -113,7 +113,6 @@
             "enum": [
               "IN_APP",
               "PUSH",
-              "SMS",
               "EMAIL"
             ]
           }
