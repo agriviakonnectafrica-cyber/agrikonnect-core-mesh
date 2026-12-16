@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
 import { ApiError } from '../errors/ApiError.js';
 import { logger } from './logger.js';
+import { estMessageTechnique, messagePublic } from './messagePublic.js';
 import { env } from '../../config/env.js';
 import { translateMessage, zodIssuesToFieldErrors } from '../i18n/index.js';
 
@@ -194,6 +195,11 @@ export const errorHandler = (err, req, res, _next) => {
   } else {
     logger.warn(`[${requestId}] ${req.method} ${req.originalUrl} — ${apiError.status} ${apiError.message}`);
   }
+  // Filet de sécurité (CORE-MESH-PREPROD-FINISH-001) : un message qui contient un nom de
+  // variable serveur ou de clé reste au journal ci-dessus, la réponse porte un texte neutre.
+  if (estMessageTechnique(apiError.message)) {
+    logger.error(`[${requestId}] message technique masqué pour l'utilisateur (code ${apiError.code ?? 'aucun'})`);
+  }
 
   const body = {
     success: false,
@@ -215,7 +221,7 @@ export const errorHandler = (err, req, res, _next) => {
     code: apiError.code ?? null,
     // Message lisible dans la langue de la requête (le texte source reste
     // français dans le code ; voir shared/i18n).
-    message: translateMessage(apiError.message, locale),
+    message: translateMessage(messagePublic(apiError.message), locale),
     requestId,
   };
 

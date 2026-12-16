@@ -203,7 +203,10 @@ export const preparerTeleversementPiece = async ({ mimeType, sizeBytes, conversa
     ]);
   }
   if (!supabaseAdmin) {
-    throw new ApiError(503, 'Stockage des pièces jointes indisponible (SUPABASE_SERVICE_ROLE_KEY absente)', {
+    // La cause (stockage non configuré) va au journal du serveur ; l'utilisateur
+    // reçoit un message neutre, sans nom de variable ni de clé (PREPROD-FINISH-001).
+    logger.error('[messagerie] stockage des pièces jointes non configuré (clé de service du stockage absente)');
+    throw new ApiError(503, 'Envoi de fichiers momentanément indisponible, réessaie plus tard', {
       code: 'ATTACHMENT_STORAGE_UNAVAILABLE',
     });
   }

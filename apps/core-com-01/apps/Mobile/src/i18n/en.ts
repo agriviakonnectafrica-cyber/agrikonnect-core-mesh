@@ -195,6 +195,7 @@ export const en: Dictionary = {
     rateLimit: 'Too many requests, try again shortly.',
     server: 'Server error. Our teams have been notified.',
     unknown: 'Unexpected error.',
+    serviceUnavailable: 'This service is temporarily unavailable. Please try again later.',
   },
   ui: uiEn,
 };

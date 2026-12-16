@@ -8,6 +8,7 @@ import axios, {
 
 import { API_BASE_URL, APP, IS_WEB, TIMEOUTS } from '@/lib/config';
 import { lireCorpsErreur } from '@/lib/corps-erreur';
+import { messagePourUtilisateur } from '@/lib/message-utilisateur';
 import { getActiveOrganizationId } from '@/lib/redirects';
 import { ulid } from '@/lib/ulid';
 import { tr, useI18nStore } from '@/i18n';
@@ -95,7 +96,8 @@ function toRequestError(error: AxiosError): RequestError {
   }
   // R8 : un corps d'erreur JSON reçu en texte (exports CSV) est relu comme objet.
   const body = lireCorpsErreur(response.data);
-  return new RequestError(response.status, String(body.message ?? error.message), {
+  // Aucun nom de variable serveur ni de clé n'est montré (CORE-MESH-PREPROD-FINISH-001).
+  return new RequestError(response.status, messagePourUtilisateur(body.message ?? error.message, tr('errors.serviceUnavailable')), {
     errors: body.errors as never,
     details: body.details as never,
     requestId: (body.requestId as string) ?? null,

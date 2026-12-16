@@ -145,7 +145,9 @@ export const preparerTeleversementAvatar = async ({ mimeType, sizeBytes }, req) 
     throw ApiError.badRequest('Avatar vide ou trop volumineux (maximum 5 Mo)', [{ field: 'sizeBytes', code: 'out_of_range' }]);
   }
   if (!supabaseAdmin) {
-    throw new ApiError(503, 'Stockage des médias indisponible (SUPABASE_SERVICE_ROLE_KEY absente)', { code: 'MEDIA_STORAGE_UNAVAILABLE' });
+    // Cause technique au journal seulement ; message neutre pour l'utilisateur (PREPROD-FINISH-001).
+    logger.error('[profil] stockage des médias non configuré (clé de service du stockage absente)');
+    throw new ApiError(503, 'Envoi de fichiers momentanément indisponible, réessaie plus tard', { code: 'MEDIA_STORAGE_UNAVAILABLE' });
   }
   const cle = nouvelleCleStockage(req.tenant.organizationId, 'media', extension);
   const { data, error } = await supabaseAdmin.storage.from(env.SUPABASE_BUCKET_MEDIA).createSignedUploadUrl(cle);

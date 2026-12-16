@@ -199,6 +199,7 @@ export const fr = {
     rateLimit: 'Trop de requêtes, réessayez dans un instant.',
     server: 'Erreur serveur. Nos équipes sont prévenues.',
     unknown: 'Erreur inattendue.',
+    serviceUnavailable: 'Ce service est momentanément indisponible. Réessayez plus tard.',
   },
   ui: uiFr,
 } as const;
