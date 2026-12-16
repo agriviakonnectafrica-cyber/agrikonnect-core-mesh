@@ -171,7 +171,8 @@ describe('son des notifications — aucun fichier « default » cherché', () =>
   it('notifications locales : son système (true), jamais la chaîne « default »', () => {
     assert.equal(SON_SYSTEME, true);
     for (const f of ['../src/services/pushBackground.ts', '../src/services/pushNotifications.ts', '../src/services/canauxNotifications.ts']) {
-      const code = readFileSync(new URL(f, import.meta.url), 'utf8');
+      // Commentaires retirés : seule l'instruction compte (le commentaire d'en-tête cite l'ancienne valeur).
+      const code = readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       assert.doesNotMatch(code, /sound:\s*'default'/, f);
     }
   });

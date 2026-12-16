@@ -94,6 +94,9 @@ describe('Appel audio — bouton TOUJOURS visible dans chaque discussion', () =>
     const rapide = lire('../src/features/messaging/conversation/useAppelRapide.ts');
     assert.match(rapide, /estExpoGo\(\)/);
     assert.match(rapide, /appelsNatifsPossibles\(\)/);
-    assert.match(rapide, /config && !config\.enabled/);
+    // La cause est formulée par messageAppelIndisponible (français clair, sans code).
+    assert.match(rapide, /messageAppelIndisponible\(/);
+    const indispo = lire('../src/features/calls/indisponibilite.ts');
+    assert.match(indispo, /contexte\.config && !contexte\.config\.enabled/);
   });
 });
