@@ -1,0 +1,11 @@
+===== S4-b — journal coupé, après envoi (503) — base agrikonnect_comms_v1.db — 2026-12-16 09:43:21
+tables : rooms, messages, media_upload_queue, message_delivery, status_cache, status_outbox, sync_meta, sync_operations
+table outbox_queue présente : 0
+sync_operations par état : SYNCED=3, SYNC_FAILED=1
+opérations (op_id | état | entité | tentatives | clientOpId=localTempId) :
+  a08e510e-9ea3-4cd7-947c-66605543d9d2 | SYNCED | comm.message | 0 | oui
+  c239d1da-2142-4988-8cfc-f714749aae61 | SYNCED | comm.message | 0 | oui
+  e5064b08-7632-47b3-8685-56452650231b | SYNCED | comm.message | 0 | oui
+  fe444ce9-af1e-4b0d-b6e8-911b605a96dc | SYNC_FAILED | comm.message | 3 | oui
+messages locaux non SENT (local_temp_id | sync_status | server_id) :
+  fe444ce9-af1e-4b0d-b6e8-911b605a96dc | FAILED | -

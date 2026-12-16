@@ -1,0 +1,10 @@
+===== S2 — reconnexion — 2026-12-16 09:39:45
+avant : airplane_mode_on=1
+> adb shell cmd connectivity airplane-mode disable
+> adb reverse tcp:4000 tcp:4000
+4000
+après : airplane_mode_on=0
+> adb reverse --list
+UsbFfs tcp:8081 tcp:8081
+UsbFfs tcp:4000 tcp:4000
+

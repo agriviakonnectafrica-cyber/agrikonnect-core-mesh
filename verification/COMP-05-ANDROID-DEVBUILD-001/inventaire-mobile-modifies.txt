@@ -1,0 +1,11 @@
+modifié  src/components/app/AppHeader.tsx
+modifié  src/db/database.ts
+modifié  src/db/models.ts
+modifié  src/db/schema.ts
+modifié  src/features/calls/pushDevices.ts
+modifié  src/i18n/ui.en.ts
+modifié  src/i18n/ui.fr.ts
+modifié  src/lib/config.ts
+modifié  src/services/api/endpoints.ts
+modifié  src/services/OfflineSyncEngine.ts
+modifié  src/services/pushNotifications.ts

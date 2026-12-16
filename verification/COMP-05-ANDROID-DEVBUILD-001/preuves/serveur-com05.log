@@ -1,0 +1,313 @@
+commit 4c6150c COMP-05 mobile : file des messages uniquement dans le moteur o
+[vault] secrets appliqués : DATABASE_URL, OFFLINE_SYNC_DATABASE_URL ; conservés : aucun ; ignorés : 0
+[2026-12-16T08:33:00.277Z] [WARN] [accès] DEV_OPEN_ACCESS=true : les requêtes LOCALES sans jeton sont rattachées au profil DEV_USER_ID. Développement uniquement.
+[2026-12-16T08:33:00.282Z] [WARN] 
+┌──────────────────────────────────────────────────────────────┐
+│  ÉTAT DES SERVICES EXTERNES AU DÉMARRAGE                     │
+└──────────────────────────────────────────────────────────────┘
+  ⚠ sms — console
+      Aucun SMS ne part. Les messages sont écrits dans les journaux du backend (préfixe `[SMS:console]`) : les alertes de seuil et les codes OTP ne sont pas délivrés aux agriculteurs.
+      → SMS_PROVIDER=twilio + TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN + TWILIO_SENDER_ID (voir docs/SMS-TWILIO.md — l’envoi réel en RDC n’a jamais été exécuté ici)
+  ⚠ email — console
+      Aucun e-mail ne part. Les liens de vérification d’adresse et de réinitialisation de mot de passe sont écrits dans les journaux (préfixe `[EMAIL:console]`) : l’inscription par e-mail ne peut pas aboutir sans lire ces journaux.
+      → EMAIL_PROVIDER=resend (ou sendgrid) + EMAIL_API_KEY + EMAIL_FROM
+  ✗ auth — clé service absente
+      L’inscription et toute opération d’administration échoueront : la création de compte passe par `supabaseAdmin.auth.admin.createUser`, qui exige la clé de service. Le script de démonstration ne pourra pas créer ses deux comptes.
+      → SUPABASE_SERVICE_ROLE_KEY
+
+  3 service(s) en mode dégradé ou incomplet. Ces fonctionnalités ne produiront aucun effet réel.
+
+[2026-12-16T08:33:00.282Z] [WARN] Démarrage local sans service externe : sms, email, auth. Voir AUDIT-COMM-OFFLINE.md.
+[2026-12-16T08:33:00.360Z] [INFO] [jobs] planificateur démarré : 5 tâche(s)
+[2026-12-16T08:33:00.365Z] [INFO] AGRIKONNECT API démarrée sur http://localhost:4000/api/v1 (development)
+[0mGET /api/v1/comm/me [32m200[0m 43.336 ms - 782[0m
+[0mPOST /api/v1/messaging/conversations [32m201[0m 44.139 ms - 524[0m
+[2026-12-16T08:33:15.371Z] [INFO] [job] calls.expireRinging terminé en 3 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:33:15.444Z] [INFO] [job] audit.relayToObs terminé en 76 ms { examines: 1, delivres: 1, echecs: 0 }
+[2026-12-16T08:33:15.452Z] [INFO] [job] idempotency.purge terminé en 84 ms { deleted: 0, scopePrefix: 'comm.' }
+[2026-12-16T08:33:15.459Z] [INFO] [job] status.purgeExpired terminé en 90 ms { deleted: 0, mediaRemoved: 0, mediaSkipped: 0, mediaFailed: 0 }
+[2026-12-16T08:33:15.463Z] [INFO] [job] notifications.purge terminé en 95 ms { deleted: 0, retentionDays: 90, unreadKept: true }
+[2026-12-16T08:33:30.372Z] [INFO] [job] audit.relayToObs terminé en 6 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:34:00.366Z] [INFO] [job] calls.expireRinging terminé en 5 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:34:00.372Z] [INFO] [job] audit.relayToObs terminé en 6 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:34:30.392Z] [INFO] [job] audit.relayToObs terminé en 7 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/comm/me [32m200[0m 8.597 ms - 802[0m
+[0mGET /api/v1/calls/config [32m200[0m 3.565 ms - 246[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [32m200[0m 55.461 ms - 1741[0m
+[0mGET /api/v1/statuses [32m200[0m 27.971 ms - 339[0m
+[0mGET /api/v1/messaging/contacts [32m200[0m 38.551 ms - 1740[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 8.651 ms - 638[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 8.714 ms - 112[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 18.673 ms - -[0m
+[0mPOST /api/v1/notifications/register-token [32m201[0m 23.623 ms - 299[0m
+[2026-12-16T08:35:00.366Z] [INFO] [job] calls.expireRinging terminé en 5 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:35:00.535Z] [INFO] [job] audit.relayToObs terminé en 150 ms { examines: 1, delivres: 1, echecs: 0 }
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 26.824 ms - -[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 14.616 ms - 112[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 21.551 ms - -[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 11.137 ms - 112[0m
+[2026-12-16T08:35:30.398Z] [INFO] [job] audit.relayToObs terminé en 11 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 14.238 ms - -[0m
+[0mGET /api/v1/statuses [32m200[0m 13.820 ms - 339[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 13.711 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 10.952 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [32m200[0m 25.133 ms - 749[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/peers [32m200[0m 9.575 ms - 301[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 8.571 ms - 112[0m
+[0mGET /api/v1/calls/history?conversationId=01M9YZQJWAG4SRC5CTPDAVKPWD [32m200[0m 25.146 ms - 26[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 12.516 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 14.572 ms - -[0m
+[2026-12-16T08:36:00.367Z] [INFO] [job] calls.expireRinging terminé en 6 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:36:00.396Z] [INFO] [job] audit.relayToObs terminé en 9 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 8.037 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 18.173 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 13.741 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 13.140 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 14.854 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 7.427 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 11.579 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 7.547 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 11.219 ms - -[0m
+[2026-12-16T08:36:30.403Z] [INFO] [job] audit.relayToObs terminé en 13 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 8.231 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 7.187 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 13.452 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 8.024 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 16.876 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 12.432 ms - -[0m
+[2026-12-16T08:37:00.365Z] [INFO] [job] calls.expireRinging terminé en 4 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:37:00.400Z] [INFO] [job] audit.relayToObs terminé en 9 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 8.415 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 14.944 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 13.326 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 13.768 ms - -[0m
+[2026-12-16T08:37:30.408Z] [INFO] [job] audit.relayToObs terminé en 8 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:38:00.373Z] [INFO] [job] status.purgeExpired terminé en 11 ms { deleted: 0, mediaRemoved: 0, mediaSkipped: 0, mediaFailed: 0 }
+[2026-12-16T08:38:00.377Z] [INFO] [job] calls.expireRinging terminé en 15 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:38:00.409Z] [INFO] [job] audit.relayToObs terminé en 9 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:38:30.457Z] [INFO] [job] audit.relayToObs terminé en 26 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:39:00.368Z] [INFO] [job] calls.expireRinging terminé en 6 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:39:00.441Z] [INFO] [job] audit.relayToObs terminé en 9 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:39:30.478Z] [INFO] [job] audit.relayToObs terminé en 16 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 45.979 ms - -[0m
+[0mGET /api/v1/statuses [32m200[0m 13.733 ms - 339[0m
+[0mGET /api/v1/messaging/contacts [36m304[0m 32.232 ms - -[0m
+[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [32m201[0m 149.334 ms - 414[0m
+[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [32m201[0m 48.593 ms - 414[0m
+[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [32m201[0m 28.149 ms - 414[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 7.985 ms - 1734[0m
+[0mGET /api/v1/calls/config [36m304[0m 3.179 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [32m200[0m 24.485 ms - 1729[0m
+[2026-12-16T08:40:00.367Z] [INFO] [job] calls.expireRinging terminé en 5 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:40:00.476Z] [INFO] [job] audit.relayToObs terminé en 13 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 12.923 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 11.122 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 9.950 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 7.309 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 11.937 ms - -[0m
+[2026-12-16T08:40:30.478Z] [INFO] [job] audit.relayToObs terminé en 11 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 9.431 ms - -[0m
+[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [32m201[0m 523.394 ms - 411[0m
+[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [32m201[0m 13.119 ms - 394[0m
+[2026-12-16T08:41:00.260Z] [WARN] [0eb34350-7d5a-4347-b6af-e3cc6217ce7e] POST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages — 409 Identifiant de message déjà utilisé
+[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [33m409[0m 16.704 ms - 137[0m
+[2026-12-16T08:41:00.365Z] [INFO] [job] calls.expireRinging terminé en 3 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:41:00.473Z] [INFO] [job] audit.relayToObs terminé en 6 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:41:30.502Z] [INFO] [job] audit.relayToObs terminé en 9 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:42:00.369Z] [INFO] [job] calls.expireRinging terminé en 6 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:42:00.501Z] [INFO] [job] audit.relayToObs terminé en 8 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mPOST /api/v1/messaging/sync [32m200[0m 6.454 ms - 649[0m
+[0mPOST /api/v1/notifications/register-token [32m201[0m 35.189 ms - 299[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [32m200[0m 10.637 ms - 1723[0m
+[0mGET /api/v1/statuses [32m200[0m 10.693 ms - 339[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 6.638 ms - 112[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [32m200[0m 30.463 ms - 2237[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/peers [36m304[0m 5.795 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [32m200[0m 12.877 ms - 1801[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 10.635 ms - 112[0m
+[0mGET /api/v1/calls/history?conversationId=01M9YZQJWAG4SRC5CTPDAVKPWD [36m304[0m 9.699 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 16.552 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 14.078 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 10.805 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 11.646 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 15.111 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 11.663 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 12.989 ms - -[0m
+[2026-12-16T08:42:30.841Z] [INFO] [job] audit.relayToObs terminé en 348 ms { examines: 1, delivres: 1, echecs: 0 }
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 9.970 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 8.752 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 13.534 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 11.723 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 10.866 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 15.929 ms - -[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 4.954 ms - 112[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 12.715 ms - -[0m
+[0mGET /api/v1/calls/history?conversationId=01M9YZQJWAG4SRC5CTPDAVKPWD [36m304[0m 5.232 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 11.186 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 15.893 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 11.654 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 11.441 ms - -[0m
+[2026-12-16T08:43:00.370Z] [INFO] [job] status.purgeExpired terminé en 8 ms { deleted: 0, mediaRemoved: 0, mediaSkipped: 0, mediaFailed: 0 }
+[2026-12-16T08:43:00.372Z] [INFO] [job] calls.expireRinging terminé en 7 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:43:00.503Z] [INFO] [job] audit.relayToObs terminé en 9 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 9.125 ms - -[0m
+[2026-12-16T08:43:03.417Z] [WARN] [synchro hors-ligne] enregistrement impossible : PrismaClientKnownRequestError
+[2026-12-16T08:43:03.418Z] [ERROR] [2c114a96-b44f-4154-b7cf-a9361c7087cf] POST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages — {
+  name: 'ApiError',
+  message: 'Synchronisation momentanément indisponible, le message reste en file',
+  code: 'OFFLINE_SYNC_UNAVAILABLE',
+  stack: 'ApiError: Synchronisation momentanément indisponible, le message reste en file\n' +
+    '    at indisponible (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/ports/offlineSyncPort.js:99:12)\n' +
+    '    at Object.enregistrer (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/ports/offlineSyncPort.js:113:15)\n' +
+    '    at async ouvrirJournalSynchro (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.service.js:896:19)\n' +
+    '    at async Module.postMessage (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.service.js:867:19)\n' +
+    '    at async file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.routes.js:198:18'
+}
+[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [31m503[0m 25.125 ms - 922[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 6.531 ms - 112[0m
+[0mGET /api/v1/statuses [32m200[0m 10.905 ms - 339[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 14.376 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 14.634 ms - -[0m
+[2026-12-16T08:43:08.028Z] [WARN] [synchro hors-ligne] enregistrement impossible : PrismaClientKnownRequestError
+[2026-12-16T08:43:08.028Z] [ERROR] [0052a241-0bab-467a-96aa-57fb1197aa09] POST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages — {
+  name: 'ApiError',
+  message: 'Synchronisation momentanément indisponible, le message reste en file',
+  code: 'OFFLINE_SYNC_UNAVAILABLE',
+  stack: 'ApiError: Synchronisation momentanément indisponible, le message reste en file\n' +
+    '    at indisponible (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/ports/offlineSyncPort.js:99:12)\n' +
+    '    at Object.enregistrer (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/ports/offlineSyncPort.js:113:15)\n' +
+    '    at async ouvrirJournalSynchro (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.service.js:896:19)\n' +
+    '    at async Module.postMessage (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.service.js:867:19)\n' +
+    '    at async file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.routes.js:198:18'
+}
+[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [31m503[0m 11.090 ms - 922[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 6.058 ms - 112[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 7.783 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 8.152 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 23.226 ms - -[0m
+[2026-12-16T08:43:16.681Z] [WARN] [synchro hors-ligne] enregistrement impossible : PrismaClientKnownRequestError
+[2026-12-16T08:43:16.681Z] [ERROR] [74d7eca4-c048-45ab-84c9-71ffe1c42fe8] POST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages — {
+  name: 'ApiError',
+  message: 'Synchronisation momentanément indisponible, le message reste en file',
+  code: 'OFFLINE_SYNC_UNAVAILABLE',
+  stack: 'ApiError: Synchronisation momentanément indisponible, le message reste en file\n' +
+    '    at indisponible (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/ports/offlineSyncPort.js:99:12)\n' +
+    '    at Object.enregistrer (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/ports/offlineSyncPort.js:113:15)\n' +
+    '    at async ouvrirJournalSynchro (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.service.js:896:19)\n' +
+    '    at async Module.postMessage (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.service.js:867:19)\n' +
+    '    at async file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.routes.js:198:18'
+}
+[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [31m503[0m 11.993 ms - 922[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 10.475 ms - 112[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 11.158 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 10.069 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 9.135 ms - -[0m
+[2026-12-16T08:43:22.415Z] [WARN] [synchro hors-ligne] enregistrement impossible : PrismaClientKnownRequestError
+[2026-12-16T08:43:22.416Z] [ERROR] [0be63062-a278-4b9d-87ab-3084eb6c88a1] POST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages — {
+  name: 'ApiError',
+  message: 'Synchronisation momentanément indisponible, le message reste en file',
+  code: 'OFFLINE_SYNC_UNAVAILABLE',
+  stack: 'ApiError: Synchronisation momentanément indisponible, le message reste en file\n' +
+    '    at indisponible (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/ports/offlineSyncPort.js:99:12)\n' +
+    '    at Object.enregistrer (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/ports/offlineSyncPort.js:113:15)\n' +
+    '    at async ouvrirJournalSynchro (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.service.js:896:19)\n' +
+    '    at async Module.postMessage (file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.service.js:867:19)\n' +
+    '    at async file:///home/omedev/coremesh-run/apps/core-com-01/backend/src/modules/messaging/messaging.routes.js:198:18'
+}
+[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [31m503[0m 11.247 ms - 922[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 11.643 ms - 112[0m
+[0mGET /api/v1/calls/history?conversationId=01M9YZQJWAG4SRC5CTPDAVKPWD [36m304[0m 9.179 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 16.513 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 15.595 ms - -[0m
+[2026-12-16T08:43:30.509Z] [INFO] [job] audit.relayToObs terminé en 13 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 25.345 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 15.876 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 17.544 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 12.651 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 14.867 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 12.813 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 17.898 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 9.108 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 9.132 ms - -[0m
+[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [32m201[0m 69.857 ms - 418[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 8.895 ms - 656[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [32m200[0m 17.847 ms - 2604[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [32m200[0m 19.540 ms - 1737[0m
+[2026-12-16T08:44:00.368Z] [INFO] [job] calls.expireRinging terminé en 3 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:44:00.501Z] [INFO] [job] audit.relayToObs terminé en 5 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 11.265 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 9.472 ms - -[0m
+[0mGET /api/v1/statuses [32m200[0m 17.001 ms - 339[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 14.580 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 9.425 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 15.994 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 9.116 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 17.189 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 13.248 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 8.577 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 10.318 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 13.723 ms - -[0m
+[2026-12-16T08:44:30.502Z] [INFO] [job] audit.relayToObs terminé en 6 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 13.704 ms - -[0m
+[2026-12-16T08:45:00.370Z] [INFO] [job] calls.expireRinging terminé en 5 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:45:00.501Z] [INFO] [job] audit.relayToObs terminé en 5 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:45:30.534Z] [INFO] [job] audit.relayToObs terminé en 7 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:46:00.373Z] [INFO] [job] calls.expireRinging terminé en 8 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:46:00.538Z] [INFO] [job] audit.relayToObs terminé en 10 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:46:30.565Z] [INFO] [job] audit.relayToObs terminé en 7 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:47:00.368Z] [INFO] [job] calls.expireRinging terminé en 4 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:47:00.567Z] [INFO] [job] audit.relayToObs terminé en 8 ms { examines: 0, delivres: 0, echecs: 0 }
+[2026-12-16T08:47:30.598Z] [INFO] [job] audit.relayToObs terminé en 8 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 88.292 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 84.908 ms - -[0m
+[0mGET /api/v1/statuses [32m200[0m 85.033 ms - 339[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 100.810 ms - -[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 6.473 ms - 112[0m
+[0mGET /api/v1/calls/history?conversationId=01M9YZQJWAG4SRC5CTPDAVKPWD [36m304[0m 31.750 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 14.227 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 14.490 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 15.703 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 10.782 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 9.250 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 9.069 ms - -[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 8.597 ms - 112[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 14.860 ms - -[0m
+[0mGET /api/v1/calls/history?conversationId=01M9YZQJWAG4SRC5CTPDAVKPWD [36m304[0m 8.359 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 8.028 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 8.682 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 8.037 ms - -[0m
+[2026-12-16T08:48:00.371Z] [INFO] [job] status.purgeExpired terminé en 8 ms { deleted: 0, mediaRemoved: 0, mediaSkipped: 0, mediaFailed: 0 }
+[2026-12-16T08:48:00.374Z] [INFO] [job] calls.expireRinging terminé en 9 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:48:00.597Z] [INFO] [job] audit.relayToObs terminé en 7 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 14.028 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 7.501 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 12.839 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 8.806 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 9.050 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 12.968 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 13.071 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 70.772 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 6.320 ms - -[0m
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 9.606 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 9.942 ms - -[0m
+[2026-12-16T08:48:30.635Z] [INFO] [job] audit.relayToObs terminé en 41 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages?limit=50 [36m304[0m 10.000 ms - -[0m
+[0mGET /api/v1/statuses [32m200[0m 12.672 ms - 339[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 13.759 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 6.903 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 8.781 ms - -[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 6.907 ms - 112[0m
+[0mPOST /api/v1/messaging/sync [32m200[0m 7.422 ms - 112[0m
+[2026-12-16T08:49:00.370Z] [INFO] [job] calls.expireRinging terminé en 5 ms { skipped: 'CALLS_ENABLED=false' }
+[2026-12-16T08:49:00.600Z] [INFO] [job] audit.relayToObs terminé en 6 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 10.270 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 11.162 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 10.930 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 7.019 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 17.423 ms - -[0m
+[2026-12-16T08:49:30.603Z] [INFO] [job] audit.relayToObs terminé en 5 ms { examines: 0, delivres: 0, echecs: 0 }
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 14.980 ms - -[0m
+[0mGET /api/v1/statuses [32m200[0m 20.546 ms - 339[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 18.829 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 12.164 ms - -[0m
+[0mGET /api/v1/messaging/conversations?limit=80 [36m304[0m 6.811 ms - -[0m

@@ -1,0 +1,11 @@
+$ adb shell cmd connectivity airplane-mode enable
+$ adb reverse --remove tcp:4000
+$ adb shell settings get global airplane_mode_on
+1
+$ adb reverse --list
+UsbFfs tcp:8081 tcp:8081
+
+$ adb shell curl (depuis le téléphone) http://localhost:4000/api/v1/health
+ injoignable
+/system/bin/sh: curl: inaccessible or not found
+

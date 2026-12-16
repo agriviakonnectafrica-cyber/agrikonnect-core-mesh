@@ -1,0 +1,5 @@
+$ adb shell am force-stop com.agrikonnect.africa
+$ adb shell pidof com.agrikonnect.africa  (vide = processus tué)
+$ adb shell monkey -p com.agrikonnect.africa -c android.intent.category.LAUNCHER 1
+## Network stats: elapsed time=55ms (0ms mobile, 0ms wifi, 55ms not connected)
+nouveau pid : 17542

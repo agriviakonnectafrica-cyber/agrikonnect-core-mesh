@@ -1,0 +1,12 @@
+===== S1-b — après fermeture forcée et réouverture (mode avion) — base agrikonnect_comms_v1.db — 2026-12-16 09:37:47
+tables : rooms, messages, media_upload_queue, message_delivery, status_cache, status_outbox, sync_meta, sync_operations
+table outbox_queue présente : 0
+sync_operations par état : PENDING_SYNC=3
+opérations (op_id | état | entité | tentatives | clientOpId=localTempId) :
+  a08e510e-9ea3-4cd7-947c-66605543d9d2 | PENDING_SYNC | comm.message | 0 | oui
+  c239d1da-2142-4988-8cfc-f714749aae61 | PENDING_SYNC | comm.message | 0 | oui
+  e5064b08-7632-47b3-8685-56452650231b | PENDING_SYNC | comm.message | 0 | oui
+messages locaux non SENT (local_temp_id | sync_status | server_id) :
+  a08e510e-9ea3-4cd7-947c-66605543d9d2 | PENDING | -
+  c239d1da-2142-4988-8cfc-f714749aae61 | PENDING | -
+  e5064b08-7632-47b3-8685-56452650231b | PENDING | -

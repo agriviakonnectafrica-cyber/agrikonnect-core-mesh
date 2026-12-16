@@ -1,0 +1,6 @@
+189:[2026-12-16T08:43:16.681Z] [ERROR] [74d7eca4-c048-45ab-84c9-71ffe1c42fe8] POST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages — {
+200:[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [31m503[0m 11.993 ms - 922[0m
+205:[2026-12-16T08:43:22.415Z] [WARN] [synchro hors-ligne] enregistrement impossible : PrismaClientKnownRequestError
+206:[2026-12-16T08:43:22.416Z] [ERROR] [0be63062-a278-4b9d-87ab-3084eb6c88a1] POST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages — {
+217:[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [31m503[0m 11.247 ms - 922[0m
+232:[0mPOST /api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages [32m201[0m 69.857 ms - 418[0m

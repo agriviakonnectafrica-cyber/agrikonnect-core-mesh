@@ -1,0 +1,7 @@
+===== S2 — rejeu clientOpId a08e510e-9ea3-4cd7-947c-66605543d9d2 — 2026-12-16 09:41:00
+> rejeu 1 : même contenu ("Hors-ligne 1 verif COMP-05")
+{"success":true,"message":"Message envoyé","data":{"id":"a08e510e-9ea3-4cd7-947c-66605543d9d2","conversationId":"01M9YZQJWAG4SRC5CTPDAVKPWD","senderId":"00000000-0000-4000-8000-00000000000a","senderOrgId":"perso-00000000-0000-4000-8000-00000000000a","body":"<masqué>","attachments":[],"readBy":["00000000-0000-4000-8000-00000000000a"],"createdAt":"2026-12-16T08:39:50.365Z"}}
+HTTP 201
+> rejeu 2 : contenu différent ("Contenu modifie")
+{"success":false,"code":"CONFLICT","message":"Identifiant de message déjà utilisé","requestId":"0eb34350-7d5a-4347-b6af-e3cc6217ce7e"}
+HTTP 409

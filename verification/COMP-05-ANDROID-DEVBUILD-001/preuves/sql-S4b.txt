@@ -1,0 +1,21 @@
+===== S4-b — journal coupé, après tentative — 2026-12-16 09:43:16 WAT
+core_communication.messages (fil)        : 5
+core_communication.messages (total)      : 5
+core_offline_sync.sync_operation_receipt : 16
+  par statut : APPLIED=11, CONFLICT=1, RECEIVED=2, REJECTED=2
+  5 derniers reçus (client_op_id | entité | statut | raison | empreinte[0..12] | server_version) :
+    5d94c01f-294f-4a81-a58f-d53b1455442e|comm.message|APPLIED|-|65f70c964766|1
+    e5064b08-7632-47b3-8685-56452650231b|comm.message|APPLIED|-|cb559ce9a05f|1
+    c239d1da-2142-4988-8cfc-f714749aae61|comm.message|APPLIED|-|5a94d0610bb3|1
+    a08e510e-9ea3-4cd7-947c-66605543d9d2|comm.message|APPLIED|-|ac8e07c10d7a|1
+    46430029-ad8a-4cea-83d9-65c74a3eb9ca|comm.message|REJECTED|CONFLICT_STATE|0615ae475584|-
+core_communication.notifications (Jean)  : 6
+core_communication.notifications (Awa)   : 2
+core_communication.push_devices actifs   : 00000000-0000-4000-8000-00000000000a/FCM
+core_communication.comm_audit_events     : 4
+comm_audit_obs_relay livrés / total      : 4 / 4
+COMP-01 audit_record (CORE-COM-01)       : 8
+  3 derniers (action | sourceBloc | sourceVersion | clé d'intégrité | signature HMAC présente) :
+    push.device.register|BLOC1|V1|vault-transit:com01-audit-integrity:v1|true
+    push.device.register|BLOC1|V1|vault-transit:com01-audit-integrity:v1|true
+    conversation.create|BLOC1|V1|vault-transit:com01-audit-integrity:v1|true

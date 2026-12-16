@@ -1,0 +1,6 @@
+commit 4c6150c COMP-05 mobile : file des messages uniquement dans l
+offline-core unit exit=0 # pass 60 # fail 0 
+lrwxrwxrwx   1 omedev omedev    39 Dec 15 20:43 offline-core -> ../../../../../../packages/offline-core
+typecheck exit=0
+test exit=0 # pass 133 # fail 0 
+exit=0

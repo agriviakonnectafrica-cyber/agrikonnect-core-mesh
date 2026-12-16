@@ -1,0 +1,2 @@
+    NotificationRecord(0x0e4311c0: pkg=com.agrikonnect.africa user=UserHandle{0} id=0 tag=FCM-Notification:44707004 importance=4 key=0|com.agrikonnect.africa|0|FCM-Notification:44707004|10139 bbbc=0: Notification(channel=agrikonnect-messages shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0xffffffff vis=PRIVATE))
+      icon=Icon(typ=RESOURCE pkg=com.agrikonnect.africa id=0x7f080161)

@@ -1,0 +1,3 @@
+ALTER ROLE
+09:43:28 rôle core_offline_sync_runtime peut se connecter : t
+sessions du rôle : 0

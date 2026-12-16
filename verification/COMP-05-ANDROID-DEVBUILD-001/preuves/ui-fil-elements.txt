@@ -1,0 +1,10 @@
+content-desc="Tools"	bounds="[610,126][662,178]"
+content-desc="Retour aux discussions"	bounds="[16,83][80,149]"
+content-desc="Jean Exemple. Discussion. Ouvrir la fiche"	bounds="[96,76][608,156]"
+content-desc="Appel audio"	bounds="[624,76][704,156]"
+content-desc="Joindre"	bounds="[26,1479][110,1566]"
+content-desc="Écrire un message"	bounds="[110,1486][494,1566]"
+content-desc="Prendre une photo"	bounds="[494,1484][574,1566]"
+content-desc="Note vocale : maintenir pour enregistrer, ou toucher pour enregistrer puis envoyer"	bounds="[600,1464][704,1568]"
+content-desc="!, expo-notifications: Custom sound 'default' not found in native app. Make sure the sound file (e.g. 'custom_sound.wav') is included in the expo-notifications config plugin sounds array in app config."	bounds="[20,1423][700,1518]"
+boutons contenant vidéo/caméra dans le fil : 0

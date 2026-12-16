@@ -1,0 +1,16 @@
+COMP-01 core_audit_event.audit_record (CORE-COM-01) : action | sourceBloc | sourceVersion | clé | signature présente | reçu à | algo chaîne | séquence
+message.created|BLOC1|V1|vault-transit:com01-audit-integrity:v1|t|2026-12-16 09:32:27|HMAC-SHA256|1
+message.created|BLOC2|V4|vault-transit:com01-audit-integrity:v1|t|2026-12-16 09:32:27|HMAC-SHA256|2
+message.created|BLOC3|V10|vault-transit:com01-audit-integrity:v1|t|2026-12-16 09:32:27|HMAC-SHA256|3
+conversation.create|BLOC2|V4|vault-transit:com01-audit-integrity:v1|t|2026-12-16 09:32:46|HMAC-SHA256|4
+conversation.create|BLOC2|V4|vault-transit:com01-audit-integrity:v1|t|2026-12-16 09:32:50|HMAC-SHA256|5
+conversation.create|BLOC1|V1|vault-transit:com01-audit-integrity:v1|t|2026-12-16 09:33:15|HMAC-SHA256|6
+push.device.register|BLOC1|V1|vault-transit:com01-audit-integrity:v1|t|2026-12-16 09:35:00|HMAC-SHA256|7
+push.device.register|BLOC1|V1|vault-transit:com01-audit-integrity:v1|t|2026-12-16 09:42:30|HMAC-SHA256|8
+core_communication.comm_outbox_events par type (type | total | relayés) :
+comm.message.sent.v1|5|0
+comm.push.dispatched.v1|1|0
+clés étrangères entre schémas core_communication <-> core_offline_sync :
+0
+droits croisés (runtime messagerie sur core_offline_sync / runtime journal sur core_communication) :
+f|f

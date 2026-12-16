@@ -1,0 +1,5 @@
+===== S2 — push réel Jean -> Awa — 2026-12-16 09:40:35
+> curl -X POST http://localhost:4000/api/v1/messaging/conversations/01M9YZQJWAG4SRC5CTPDAVKPWD/messages -H "X-Dev-User-Id: ...0b" -d {"body":"Push test Jean vers Awa","localTempId":"<uuid>"}
+localTempId=5d94c01f-294f-4a81-a58f-d53b1455442e
+{"success":true,"message":"Message envoyé","data":{"id":"5d94c01f-294f-4a81-a58f-d53b1455442e","conversationId":"01M9YZQJWAG4SRC5CTPDAVKPWD","senderId":"00000000-0000-4000-8000-00000000000b","senderOrgId":"perso-00000000-0000-4000-8000-00000000000b","body":"<masqué>","attachments":[],"readBy":["00000000-0000-4000-8000-00000000000b"],"createdAt":"2026-12-16T08:40:36.610Z","attachmentUrls":[]}}
+HTTP 201
