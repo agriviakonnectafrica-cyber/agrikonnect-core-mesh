@@ -1,0 +1,94 @@
+{
+  "$schema": "./schemas/revision-add-com-02.schema.json",
+  "reference": "CORE-COM-ADD-02",
+  "revise": "CORE-COM-ADD-01",
+  "nature": "ADDITIVE",
+  "statut": "PROPOSED",
+  "date": "2026-12-16",
+  "composant": "COMP-05",
+  "service": "CORE-COM-01",
+  "decisions": [
+    {
+      "id": "D-ADD02-01",
+      "objet": "Retrait des modules statuts et SMS de COMP-05",
+      "effet": "CORE-COM-01 est recentré sur la messagerie, les appels audio seuls (aucune vidéo) et le push. Aucune route /statuses ni /sms n'est montée ; l'événement comm.status.published.v1 n'est plus émis."
+    },
+    {
+      "id": "D-ADD02-02",
+      "objet": "Transfert des SMS sortants vers COMP-06 (CORE-INT-01)",
+      "effet": "Un SMS sortant devient une exécution d'intégration de CORE-INT-01 (integrationType SMS_OUTBOUND). COMP-05 ne détient plus ni fournisseur SMS ni consentement SMS actif."
+    },
+    {
+      "id": "D-ADD02-03",
+      "objet": "Gel additif des tables statuts et SMS",
+      "effet": "Les 5 tables restent en base (aucune suppression, aucune migration destructive) mais ne reçoivent plus d'écriture applicative. Toute évolution passe par une migration additive."
+    },
+    {
+      "id": "D-ADD02-04",
+      "objet": "File unique sync_operations",
+      "effet": "Le hors-ligne de COMP-05 passe par la seule file sync_operations du moteur @agrikonnect/offline-core. L'identifiant local d'un message (localTempId) est l'identifiant d'opération (clientOpId) : le serveur dédoublonne par lui."
+    },
+    {
+      "id": "D-ADD02-05",
+      "objet": "Isolation core_communication / core_offline_sync dans AGRIKONNECT_DB_02",
+      "effet": "Deux schémas, deux jeux de rôles, aucune clé étrangère ni jointure entre eux."
+    },
+    {
+      "id": "D-ADD02-06",
+      "objet": "Source d'outbox COMP-05 déclarée, non collectée",
+      "effet": "core_communication.comm_outbox_events est déclarée pour CORE-EVT-02 (declaredSources) avec un rôle en lecture seule ; aucun flux n'est activé, rien ne part vers V1."
+    }
+  ],
+  "perimetre": {
+    "modulesConserves": ["messaging", "calls-audio", "push", "comm-profile", "offline-sync"],
+    "modulesRetires": ["statuses", "sms"],
+    "appels": { "audio": true, "video": false }
+  },
+  "tablesGelees": [
+    { "modelePrisma": "commStatus", "table": "comm_statuses", "module": "statuses" },
+    { "modelePrisma": "commStatusView", "table": "comm_status_views", "module": "statuses" },
+    { "modelePrisma": "smsMessage", "table": "sms_messages", "module": "sms" },
+    { "modelePrisma": "smsConsent", "table": "sms_consents", "module": "sms" },
+    { "modelePrisma": "smsBatchLog", "table": "sms_batch_logs", "module": "sms" }
+  ],
+  "evenementsRetires": ["comm.status.published.v1"],
+  "transfertSms": {
+    "de": "CORE-COM-01",
+    "vers": "CORE-INT-01",
+    "composantCible": "COMP-06",
+    "operation": "POST /api/v1/integration-executions",
+    "integrationType": "SMS_OUTBOUND",
+    "schemaDemande": "schemas/outbound-sms-request.v1.schema.json"
+  },
+  "fileHorsLigne": {
+    "paquet": "@agrikonnect/offline-core",
+    "file": "sync_operations",
+    "entite": "comm.message",
+    "identifiant": "localTempId = clientOpId",
+    "schemaOperation": "schemas/sync-operation.v1.schema.json",
+    "recuServeur": "core_offline_sync.sync_operation_receipt (clé client_op_id)"
+  },
+  "isolation": {
+    "base": "AGRIKONNECT_DB_02",
+    "schemas": [
+      {
+        "schema": "core_communication",
+        "roles": ["core_communication_owner", "core_communication_migrator", "core_communication_runtime", "core_communication_readonly"],
+        "migrations": "apps/core-com-01/backend/prisma/migrations"
+      },
+      {
+        "schema": "core_offline_sync",
+        "roles": ["core_offline_sync_owner", "core_offline_sync_migrator", "core_offline_sync_runtime", "core_offline_sync_readonly"],
+        "migrations": "core-mesh-etape-d/migrations/offline-sync"
+      }
+    ],
+    "clesEtrangeresEntreSchemas": 0
+  },
+  "outbox": {
+    "table": "core_communication.comm_outbox_events",
+    "configuration": "infra/config/outbox-sources.json#declaredSources",
+    "roleLecteur": "core_evt_02_comm_outbox_reader",
+    "acces": "SELECT",
+    "collecte": "disabled"
+  }
+}

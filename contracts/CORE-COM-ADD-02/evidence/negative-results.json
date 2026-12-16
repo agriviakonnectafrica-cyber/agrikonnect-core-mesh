@@ -1,0 +1,100 @@
+{
+  "reference": "CORE-COM-ADD-02",
+  "cas": [
+    {
+      "id": "NEG-SYNC-01",
+      "description": "op_id absent",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SYNC-02",
+      "description": "op_id non UUID",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SYNC-03",
+      "description": "entité statut retirée",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SYNC-04",
+      "description": "mise à jour d'un message (append seul)",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SYNC-05",
+      "description": "suppression interdite",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SYNC-06",
+      "description": "base_version renseignée sur un create",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SYNC-07",
+      "description": "conversation absente",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SYNC-08",
+      "description": "champ local superflu (state)",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SYNC-09",
+      "description": "plus de 10 pièces jointes",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SYNC-10",
+      "description": "champ inconnu dans le payload",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SMS-01",
+      "description": "numéro de téléphone en clair",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SMS-02",
+      "description": "texte libre au lieu d'un modèle",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SMS-03",
+      "description": "destinataire non opaque",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SMS-04",
+      "description": "type d'intégration erroné",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SMS-05",
+      "description": "service source autre que CORE-COM-01",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SMS-06",
+      "description": "requestId absent (pas d'idempotence)",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SMS-07",
+      "description": "langue non prise en charge",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SMS-08",
+      "description": "paramètre trop long",
+      "resultat": "REJETÉ"
+    },
+    {
+      "id": "NEG-SMS-09",
+      "description": "version de modèle nulle",
+      "resultat": "REJETÉ"
+    }
+  ]
+}

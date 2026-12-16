@@ -1,0 +1,13 @@
+{
+  "op_id": "0b7c4a52-8d1e-4f3a-9c2b-5e6f7a8b9c0d",
+  "entity": "comm.message",
+  "entity_id": "0b7c4a52-8d1e-4f3a-9c2b-5e6f7a8b9c0d",
+  "kind": "create",
+  "base_version": null,
+  "device_id": "android-banc-01",
+  "payload": {
+    "conversation_id": "3f2e1d0c-4b5a-4987-a6b5-c4d3e2f1a0b9",
+    "body": "",
+    "attachments": []
+  }
+}

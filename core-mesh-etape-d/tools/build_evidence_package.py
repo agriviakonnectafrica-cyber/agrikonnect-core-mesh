@@ -6,7 +6,8 @@ import csv, hashlib, json, os, shutil, subprocess, sys
 import psycopg
 from common import *
 
-DEST = Path("/home/user/CORE-ETAPE-D-EVIDENCE-001")
+# Destination du paquet de preuves : réglable par ETAPE_D_EVIDENCE_DEST (défaut historique conservé).
+DEST = Path(os.environ.get("ETAPE_D_EVIDENCE_DEST", "/home/user/CORE-ETAPE-D-EVIDENCE-001"))
 TOOLS = ROOT / "tools"
 
 

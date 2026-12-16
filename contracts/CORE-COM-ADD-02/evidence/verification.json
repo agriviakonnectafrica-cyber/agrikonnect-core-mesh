@@ -1,0 +1,160 @@
+{
+  "reference": "CORE-COM-ADD-02",
+  "statut": "PROPOSED",
+  "genereLe": "2026-12-16T20:10:37Z",
+  "api": {
+    "paths": 40,
+    "operations": 47
+  },
+  "schemas": 3,
+  "negativeCases": 19,
+  "total": 24,
+  "pass": 24,
+  "fail": 0,
+  "controles": [
+    {
+      "id": "API-001",
+      "controle": "Document OpenAPI 3.1 valide (openapi-spec-validator)",
+      "resultat": "PASS",
+      "details": "OK"
+    },
+    {
+      "id": "API-002",
+      "controle": "Version OpenAPI 3.1.0",
+      "resultat": "PASS",
+      "details": "3.1.0"
+    },
+    {
+      "id": "API-003",
+      "controle": "Aucune syntaxe Express :param",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-004",
+      "controle": "operationId présents et uniques",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-005",
+      "controle": "Statut PROPOSED (document et opérations)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-006",
+      "controle": "Aucune route statuts, SMS ou vidéo",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-007",
+      "controle": "Parité exacte avec le contrat servi par COMP-05",
+      "resultat": "PASS",
+      "details": "{'manquantes': [], 'en_trop': [], 'operations': 47}"
+    },
+    {
+      "id": "API-008",
+      "controle": "Chaque paramètre de chemin est déclaré",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "API-009",
+      "controle": "Sécurité déclarée sur chaque opération (hors /health)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "SCH-outbound-sms-request.v1.schema.json",
+      "controle": "Schéma 2020-12 valide : outbound-sms-request.v1.schema.json",
+      "resultat": "PASS",
+      "details": "https://json-schema.org/draft/2020-12/schema"
+    },
+    {
+      "id": "SCH-revision-add-com-02.schema.json",
+      "controle": "Schéma 2020-12 valide : revision-add-com-02.schema.json",
+      "resultat": "PASS",
+      "details": "https://json-schema.org/draft/2020-12/schema"
+    },
+    {
+      "id": "SCH-sync-operation.v1.schema.json",
+      "controle": "Schéma 2020-12 valide : sync-operation.v1.schema.json",
+      "resultat": "PASS",
+      "details": "https://json-schema.org/draft/2020-12/schema"
+    },
+    {
+      "id": "EX-sync-operation.comm-message",
+      "controle": "Exemple valide : examples/sync-operation.comm-message.json",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EX-outbound-sms-request",
+      "controle": "Exemple valide : examples/outbound-sms-request.json",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "EX-revision",
+      "controle": "Exemple valide : revision.json",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "NEG-ALL",
+      "controle": "19 cas négatifs, tous rejetés",
+      "resultat": "PASS",
+      "details": "{'acceptes_a_tort': [], 'total': 19}"
+    },
+    {
+      "id": "DEC-01",
+      "controle": "Tables gelées = TABLES_GELEES du catalogue COMP-05",
+      "resultat": "PASS",
+      "details": "{'code': ['commStatus', 'commStatusView', 'smsBatchLog', 'smsConsent', 'smsMessage'], 'revision': ['commStatus', 'commStatusView', 'smsBatchLog', 'smsConsent', 'smsMessage']}"
+    },
+    {
+      "id": "DEC-02",
+      "controle": "Événement statut retiré : absent des schémas servis",
+      "resultat": "PASS",
+      "details": "['comm.call.ended.v1', 'comm.call.started.v1', 'comm.conversation.opened.v1', 'comm.message.sent.v1', 'comm.notification.requested.v1', 'comm.push.dispatched.v1']"
+    },
+    {
+      "id": "DEC-03",
+      "controle": "Entité hors ligne comm.message déclarée dans @agrikonnect/offline-core",
+      "resultat": "PASS",
+      "details": "contracts.js"
+    },
+    {
+      "id": "DEC-04",
+      "controle": "localTempId = clientOpId : entity_id reprend op_id",
+      "resultat": "PASS",
+      "details": "0b7c4a52-8d1e-4f3a-9c2b-5e6f7a8b9c0d"
+    },
+    {
+      "id": "DEC-05",
+      "controle": "Isolation core_communication / core_offline_sync (aucun lien SQL)",
+      "resultat": "PASS",
+      "details": "[]"
+    },
+    {
+      "id": "DEC-06",
+      "controle": "Outbox COMP-05 déclarée, non collectée, SELECT seul",
+      "resultat": "PASS",
+      "details": "{'collectees': [], 'declaree': {'sourceName': 'core-com-01', 'sourceService': 'CORE-COM-01', 'component': 'COMP-05', 'database': 'AGRIKONNECT_DB_02', 'schema': 'core_communication', 'table': 'comm_outbox_events', 'destinationService': 'CORE-COM-01', 'connectorRole': 'core_evt_02_comm_outbox_reader', 'access': 'SELECT', 'writeAccess': 'none', 'collection': 'disabled', 'provisioning': 'infra/scripts/provision-outbox-reader-comm-05.sh', 'reference': 'contracts/CORE-COM-ADD-02 (D-ADD02-06)', 'note': \"Pas de colonne publication_status : le marquage ne se fait jamais dans la table productrice ; il restera dans core_event_relay lors de l'activation.\"}}"
+    },
+    {
+      "id": "DEC-07",
+      "controle": "6 décisions D-ADD02-01 à 06, identifiants uniques",
+      "resultat": "PASS",
+      "details": "['D-ADD02-01', 'D-ADD02-02', 'D-ADD02-03', 'D-ADD02-04', 'D-ADD02-05', 'D-ADD02-06']"
+    },
+    {
+      "id": "ADD-01",
+      "controle": "ADD-01 et contrats scellés non modifiés (git)",
+      "resultat": "PASS",
+      "details": ""
+    }
+  ]
+}

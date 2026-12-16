@@ -637,7 +637,7 @@ def main():
                 "rejected": len(cases), "motifs": {k: v[1] for k, v in cases.items()}})
 
     # D-SEC-02 — 27 scopes et SoD Editor/Validator/Publisher.
-    rbac = list(__import__("csv").DictReader(Path("/home/user/core-mesh-phase5-6/CORE-SECURITY-DESIGN-001/matrices/rbac-scope-matrix.csv").open(encoding="utf-8-sig", newline="")))
+    rbac = list(__import__("csv").DictReader((Path(os.environ.get("COREMESH_PHASES_ROOT", "/home/user")) / "core-mesh-phase5-6/CORE-SECURITY-DESIGN-001/matrices/rbac-scope-matrix.csv").open(encoding="utf-8-sig", newline="")))
     assert len(rbac) == 27
     allowed = {(r["service"], r["scope"]) for r in rbac}
     positive = sum(1 for r in rbac if (r["service"], r["scope"]) in allowed)

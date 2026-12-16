@@ -10,7 +10,9 @@
 set -uo pipefail
 
 TEST_ROOT="${TEST_ROOT:-/tmp/agrikonnect-core-mesh-test}"
-RACINE="${RACINE:-/home/user/AGRIKONNECT/CORE-MESH}"
+# Racine du dépôt : RACINE, sinon COREMESH_ROOT, sinon déduite de l'emplacement du
+# script (services/core-int-01/test/helpers/ → quatre niveaux au-dessus).
+RACINE="${RACINE:-${COREMESH_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)}}"
 PGBIN="${PGBIN:-/usr/lib/postgresql/17/bin}"
 PGDATA="${PGDATA:-/home/user/bench/pgdata}"
 VAULT_BIN="${VAULT_BIN:-/tmp/vault}"

@@ -8,8 +8,11 @@ RUNTIME = ROOT / "runtime"
 SECRETS = RUNTIME / "secrets"
 VAULT_ADDR = "http://127.0.0.1:8200"
 VAULT_TOKEN = os.environ.get("VAULT_TOKEN") or (SECRETS / "vault-root-token").read_text().strip()
-CATALOG = Path("/home/user/core-mesh-phase7/CORE-PHASE7-CLOSURE-001/03-ARBITRAGES/matrices/config-parameter-catalog.csv")
-PHASE2 = Path("/home/user/core-mesh-phase2/CORE-PHYSICAL-DESIGN-001")
+# Dossiers des phases de conception (sources d'entrée, HORS dépôt) : racine réglable par
+# COREMESH_PHASES_ROOT ; défaut historique /home/user conservé pour rejouer les preuves à l'identique.
+PHASES_ROOT = Path(os.environ.get("COREMESH_PHASES_ROOT", "/home/user"))
+CATALOG = PHASES_ROOT / "core-mesh-phase7/CORE-PHASE7-CLOSURE-001/03-ARBITRAGES/matrices/config-parameter-catalog.csv"
+PHASE2 = PHASES_ROOT / "core-mesh-phase2/CORE-PHYSICAL-DESIGN-001"
 SERVICES = [
     # ordre D3/D4 imposé
     ("obs-01", "CORE-OBS-01", "08-core-audit-event", "AGRIKONNECT_DB_01", "core_audit_event", "core_obs_01"),
@@ -88,7 +91,7 @@ def provision_vault(entries):
     except urllib.error.HTTPError:
         pass
     # Les 33 usages de clés sont matérialisés comme références de test, sans matière secrète dans les preuves.
-    key_rows = list(csv.DictReader(Path("/home/user/core-mesh-phase5-6/CORE-SECURITY-DESIGN-001/matrices/key-classification.csv").open(encoding='utf-8-sig', newline='')))
+    key_rows = list(csv.DictReader((PHASES_ROOT / "core-mesh-phase5-6/CORE-SECURITY-DESIGN-001/matrices/key-classification.csv").open(encoding='utf-8-sig', newline='')))
     assert len(key_rows) == 33, len(key_rows)
     key_usages = []
     for r in key_rows:

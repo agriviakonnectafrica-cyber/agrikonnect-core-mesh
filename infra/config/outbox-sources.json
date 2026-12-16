@@ -1,5 +1,5 @@
 {
-  "_comment": "Contrat d acc\u00e8s Outbox CORE-EVT-02 \u2014 sources autoris\u00e9es (aucune valeur implicite en code).",
+  "_comment": "Contrat d accès Outbox CORE-EVT-02 — sources autorisées (aucune valeur implicite en code).",
   "collectIntervalParameter": "core.relay.collect_interval",
   "sources": [
     {
@@ -33,6 +33,25 @@
       "schema": "core_event_relay",
       "table": "technical_outbox_event",
       "destinationService": "CORE-EVT-02"
+    }
+  ],
+  "_commentDeclaredSources": "Sources DÉCLARÉES mais NON collectées : le chargeur de CORE-EVT-02 ne lit que `sources`. Une source passe dans `sources` uniquement après validation écrite du fondateur (aucun flux vers V1 avant).",
+  "declaredSources": [
+    {
+      "sourceName": "core-com-01",
+      "sourceService": "CORE-COM-01",
+      "component": "COMP-05",
+      "database": "AGRIKONNECT_DB_02",
+      "schema": "core_communication",
+      "table": "comm_outbox_events",
+      "destinationService": "CORE-COM-01",
+      "connectorRole": "core_evt_02_comm_outbox_reader",
+      "access": "SELECT",
+      "writeAccess": "none",
+      "collection": "disabled",
+      "provisioning": "infra/scripts/provision-outbox-reader-comm-05.sh",
+      "reference": "contracts/CORE-COM-ADD-02 (D-ADD02-06)",
+      "note": "Pas de colonne publication_status : le marquage ne se fait jamais dans la table productrice ; il restera dans core_event_relay lors de l'activation."
     }
   ]
 }

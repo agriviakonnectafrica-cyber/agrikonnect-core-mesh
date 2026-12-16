@@ -14,15 +14,21 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const require = createRequire('/home/user/AGRIKONNECT/CORE-MESH/');
+// Racine du dépôt : COREMESH_ROOT si fournie, sinon déduite de l'emplacement
+// de ce script (infra/scripts/ → deux niveaux au-dessus). Aucun chemin machine en dur.
+const ROOT = process.env.COREMESH_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const require = createRequire(`${ROOT}/`);
 const { Client } = require('pg');
 const Ajv2020 = require('ajv/dist/2020').default;
 const addFormats = require('ajv-formats').default;
 
 const TEST_ROOT = process.env.TEST_ROOT ?? '/tmp/agrikonnect-core-mesh-test';
-const CONTRACTS = '/home/user/core-mesh-contracts/CORE-EVENT-CONTRACTS-001';
-const OUTPUT = process.env.OUTPUT ?? '/home/user/AGRIKONNECT/CORE-MESH/evidence/tests/mdm02-db-final.txt';
+// Contrats d'événements scellés : ceux du dépôt par défaut, réglables par CORE_EVENT_CONTRACTS.
+const CONTRACTS = process.env.CORE_EVENT_CONTRACTS ?? `${ROOT}/contracts/CORE-EVENT-CONTRACTS-001`;
+const OUTPUT = process.env.OUTPUT ?? `${ROOT}/evidence/tests/mdm02-db-final.txt`;
 
 const passwords = JSON.parse(readFileSync(`${TEST_ROOT}/secrets/mdm-02-db-passwords.json`, 'utf8'));
 const schema = 'core_identifier_mapping';

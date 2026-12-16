@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.agrikonnect.africa/core-com-add-02/sync-operation.v1.schema.json",
+  "title": "Opération hors ligne COMP-05 (file unique sync_operations)",
+  "description": "Forme envoyée par @agrikonnect/offline-core (toWire). Pour un message, l'identifiant local localTempId EST op_id (clientOpId) : le serveur dédoublonne par lui (core_offline_sync.sync_operation_receipt). Ajout seul : un message ne se modifie pas hors ligne.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "op_id",
+    "entity",
+    "entity_id",
+    "kind",
+    "base_version",
+    "device_id",
+    "payload"
+  ],
+  "properties": {
+    "op_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "clientOpId = localTempId du message local."
+    },
+    "entity": {
+      "const": "comm.message"
+    },
+    "entity_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Identifiant du message ; égal à op_id pour un envoi."
+    },
+    "kind": {
+      "const": "create",
+      "description": "Stratégie APPEND : seul create est admis."
+    },
+    "base_version": {
+      "type": "null"
+    },
+    "device_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conversation_id",
+        "body",
+        "attachments"
+      ],
+      "properties": {
+        "conversation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "attachments": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "description": "localTempId = clientOpId : entity_id reprend op_id.",
+      "$comment": "Égalité vérifiée par le vérificateur (contrôle SYNC-*), JSON Schema ne compare pas deux champs."
+    }
+  ]
+}

@@ -11,7 +11,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-ROOT = Path('/home/user/AGRIKONNECT/CORE-MESH')
+# Racine du dépôt CORE-MESH : variable COREMESH_ROOT si fournie, sinon déduite
+# de l'emplacement de ce script (infra/scripts/ → deux niveaux au-dessus).
+# Plus aucun chemin machine écrit en dur (ancien : /home/user/AGRIKONNECT/CORE-MESH).
+ROOT = Path(os.environ.get('COREMESH_ROOT') or Path(__file__).resolve().parents[2])
 TEST_ROOT = Path(os.environ.get('TEST_ROOT', '/tmp/agrikonnect-core-mesh-test'))
 VAULT = os.environ.get('VAULT_ADDR', 'http://127.0.0.1:18200')
 ROOT_TOKEN = os.environ.get('VAULT_ROOT_TOKEN', 'test-root-token-not-production')

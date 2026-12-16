@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.agrikonnect.africa/core-com-add-02/outbound-sms-request.v1.schema.json",
+  "title": "Demande de SMS sortant transférée à COMP-06 (CORE-INT-01)",
+  "description": "Corps métier d'une exécution d'intégration SMS_OUTBOUND. Aucun numéro de téléphone ni texte libre : le destinataire est une référence opaque résolue par CORE-INT-01, le contenu est un modèle versionné avec des paramètres bornés.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "integrationType",
+    "requestId",
+    "sourceService",
+    "organizationId",
+    "recipientRef",
+    "templateCode",
+    "templateVersion",
+    "locale"
+  ],
+  "properties": {
+    "integrationType": {
+      "const": "SMS_OUTBOUND"
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Clé d'idempotence de la demande."
+    },
+    "sourceService": {
+      "enum": [
+        "CORE-COM-01"
+      ]
+    },
+    "organizationId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "recipientRef": {
+      "type": "string",
+      "pattern": "^usr_[A-Za-z0-9]{8,64}$",
+      "description": "Référence opaque, jamais un numéro."
+    },
+    "templateCode": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+    },
+    "templateVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "locale": {
+      "enum": [
+        "fr",
+        "en"
+      ]
+    },
+    "parameters": {
+      "type": "object",
+      "maxProperties": 10,
+      "propertyNames": {
+        "pattern": "^[a-z][a-zA-Z0-9]{0,31}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 64
+      }
+    },
+    "notBefore": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

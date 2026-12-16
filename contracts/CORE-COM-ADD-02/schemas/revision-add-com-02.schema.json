@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.agrikonnect.africa/core-com-add-02/revision-add-com-02.schema.json",
+  "title": "Révision contractuelle additive CORE-COM-ADD-02",
+  "type": "object",
+  "required": [
+    "reference",
+    "revise",
+    "nature",
+    "statut",
+    "composant",
+    "service",
+    "decisions",
+    "perimetre",
+    "tablesGelees",
+    "evenementsRetires",
+    "transfertSms",
+    "fileHorsLigne",
+    "isolation",
+    "outbox"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "reference": {
+      "const": "CORE-COM-ADD-02"
+    },
+    "revise": {
+      "const": "CORE-COM-ADD-01"
+    },
+    "nature": {
+      "const": "ADDITIVE"
+    },
+    "statut": {
+      "enum": [
+        "PROPOSED",
+        "APPROVED"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "composant": {
+      "const": "COMP-05"
+    },
+    "service": {
+      "const": "CORE-COM-01"
+    },
+    "decisions": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "objet",
+          "effet"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^D-ADD02-[0-9]{2}$"
+          },
+          "objet": {
+            "type": "string",
+            "minLength": 5
+          },
+          "effet": {
+            "type": "string",
+            "minLength": 10
+          }
+        }
+      }
+    },
+    "perimetre": {
+      "type": "object",
+      "required": [
+        "modulesConserves",
+        "modulesRetires",
+        "appels"
+      ],
+      "properties": {
+        "modulesConserves": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "messaging",
+              "calls-audio",
+              "push",
+              "comm-profile",
+              "offline-sync"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "modulesRetires": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "statuses",
+              "sms"
+            ]
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "appels": {
+          "type": "object",
+          "required": [
+            "audio",
+            "video"
+          ],
+          "properties": {
+            "audio": {
+              "const": true
+            },
+            "video": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "tablesGelees": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "modelePrisma",
+          "table",
+          "module"
+        ],
+        "properties": {
+          "modelePrisma": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string",
+            "pattern": "^(comm_status|sms_)[a-z_]+$"
+          },
+          "module": {
+            "enum": [
+              "statuses",
+              "sms"
+            ]
+          }
+        }
+      }
+    },
+    "evenementsRetires": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^comm\\.[a-z]+\\.[a-z_]+\\.v[0-9]+$"
+      }
+    },
+    "transfertSms": {
+      "type": "object",
+      "required": [
+        "de",
+        "vers",
+        "composantCible",
+        "integrationType"
+      ],
+      "properties": {
+        "de": {
+          "const": "CORE-COM-01"
+        },
+        "vers": {
+          "const": "CORE-INT-01"
+        },
+        "composantCible": {
+          "const": "COMP-06"
+        },
+        "integrationType": {
+          "const": "SMS_OUTBOUND"
+        }
+      }
+    },
+    "fileHorsLigne": {
+      "type": "object",
+      "required": [
+        "paquet",
+        "file",
+        "entite",
+        "identifiant"
+      ],
+      "properties": {
+        "paquet": {
+          "const": "@agrikonnect/offline-core"
+        },
+        "file": {
+          "const": "sync_operations"
+        },
+        "entite": {
+          "const": "comm.message"
+        },
+        "identifiant": {
+          "const": "localTempId = clientOpId"
+        }
+      }
+    },
+    "isolation": {
+      "type": "object",
+      "required": [
+        "base",
+        "schemas",
+        "clesEtrangeresEntreSchemas"
+      ],
+      "properties": {
+        "base": {
+          "const": "AGRIKONNECT_DB_02"
+        },
+        "schemas": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "schema",
+              "roles"
+            ],
+            "properties": {
+              "schema": {
+                "enum": [
+                  "core_communication",
+                  "core_offline_sync"
+                ]
+              },
+              "roles": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "clesEtrangeresEntreSchemas": {
+          "const": 0
+        }
+      }
+    },
+    "outbox": {
+      "type": "object",
+      "required": [
+        "table",
+        "roleLecteur",
+        "acces",
+        "collecte"
+      ],
+      "properties": {
+        "table": {
+          "const": "core_communication.comm_outbox_events"
+        },
+        "acces": {
+          "const": "SELECT"
+        },
+        "collecte": {
+          "const": "disabled"
+        },
+        "roleLecteur": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

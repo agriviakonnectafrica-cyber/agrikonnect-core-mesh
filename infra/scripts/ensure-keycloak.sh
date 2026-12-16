@@ -6,7 +6,8 @@ set -u
 
 PORT="${KC_PORT:-18080}"
 REALM_URL="http://127.0.0.1:${PORT}/realms/master"
-KC_HOME="/home/user/AGRIKONNECT/.runtime/keycloak-26.0.7"
+# Installation de Keycloak (outil du banc, hors dépôt) : réglable par KC_HOME.
+KC_HOME="${KC_HOME:-/home/user/AGRIKONNECT/.runtime/keycloak-26.0.7}"
 LOG="/tmp/keycloak-run.log"
 
 if curl -s -o /dev/null --max-time 3 "${REALM_URL}"; then
