@@ -41,14 +41,13 @@ FACTORY_VALUES = {'FAKE-PW-VALUE-123', 'FAKE-KEY-SUPERSECRETVALUE0123456789',
                   # documentée par HashiCorp. Il n'ouvre qu'un Vault éphémère de
                   # banc de test et n'est jamais un secret d'environnement.
                   'test-root-token-not-production',
-                  # Valeurs de BANC du service INT-01 : elles n'existent que dans
-                  # le script de provisioning du banc (roles PostgreSQL, clients
-                  # Keycloak M2M) et dans le test qui vérifie le refus de DELETE
-                  # par le rôle runtime. Elles sont recréées à chaque banc par
-                  # `test/helpers/bench-up.sh` et n'ont aucun usage hors de lui.
-                  'int01-runtime-test', 'int01-migrator-test',
+                  # Valeurs de BANC du service INT-01 (clients Keycloak M2M et
+                  # identifiants du connecteur simulé), recréées à chaque banc par
+                  # `test/helpers/bench-up.sh`. Porte Q20-C : les 4 mots de passe
+                  # de rôles PostgreSQL (int01-*/obs-*) ne sont PLUS exemptés, ils
+                  # sont générés par infra/scripts/secrets-banc-pg.sh.
                   'int01-bench-client-secret', 'int01-bench-audit-secret',
-                  'bench-only-not-production', 'obs-runtime-test', 'obs-migrator-test',
+                  'bench-only-not-production',
                   # Valeurs FACTICES des tests de masquage du socle, de l'OBS, du SDK
                   # et des tests e2e de CORE-COM : chacune existe pour prouver
                   # qu'elle n'apparaît JAMAIS dans une réponse ou un journal.
@@ -100,6 +99,11 @@ def main() -> int:
 
     print(f'SCAN-SECRETS-001 — racines : {", ".join(SCAN_ROOTS)}')
     print(f'Fichiers analysés : {scanned}')
+    # Garde anti faux vert : lancé hors de la racine du dépôt, le scan ne trouve
+    # aucun fichier et se déclarerait « VIERGE ». Zéro fichier = échec.
+    if scanned == 0:
+        print('RÉSULTAT : ÉCHEC — aucun fichier analysé (lancer depuis la racine 02-core-mesh)')
+        return 2
     if findings:
         print(f'RÉSULTAT : ÉCHEC ({len(findings)} correspondance(s) non exemptée(s))')
         for path, pattern_name, snippet in findings[:30]:

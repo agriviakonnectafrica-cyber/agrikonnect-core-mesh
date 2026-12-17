@@ -18,6 +18,22 @@ export const TEST_ROOT = process.env.TEST_ROOT ?? '/tmp/agrikonnect-core-mesh-te
 export const RUNTIME_FILE = join(TEST_ROOT, 'runtime-core-int-01.json');
 export const SECRETS_DIR = join(TEST_ROOT, 'secrets');
 
+/*
+ * Porte Q20-C : le banc est en scram-sha-256. psql s'authentifie par le fichier
+ * libpq dérivé de la source unique (`infra/scripts/secrets-banc-pg.sh`), jamais
+ * par un mot de passe écrit dans le test.
+ */
+if (!process.env.PGPASSFILE && existsSync(join(SECRETS_DIR, 'pgpass'))) {
+  process.env.PGPASSFILE = join(SECRETS_DIR, 'pgpass');
+}
+
+/** Mot de passe d'un rôle du banc, lu à la source unique (`<fichier>.json` : runtime / migrator). */
+export function motDePasseRole(fichier: string, cle: 'runtime' | 'migrator'): string {
+  const valeur = JSON.parse(readFileSync(join(SECRETS_DIR, fichier), 'utf8'))[cle];
+  if (typeof valeur !== 'string' || valeur.length < 16) throw new Error(`mot de passe de banc absent : ${fichier}/${cle}`);
+  return valeur;
+}
+
 export const DB_MAIN = 'AGRIKONNECT_DB_02';
 // Unification CORE-MESH (2026-12-15) : une SEULE instance CORE-OBS-01 sur le banc,
 // dont le schéma core_audit_event vit dans AGRIKONNECT_DB_OBS, comme pour les sept

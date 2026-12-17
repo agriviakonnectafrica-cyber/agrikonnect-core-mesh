@@ -21,6 +21,7 @@ import { execFileSync, spawn, ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  motDePasseRole,
   DB_MAIN,
   DB_OBS,
   RUNTIME_FILE,
@@ -609,7 +610,8 @@ describe('Isolation SQL stricte et absence de secret', () => {
           '-h', '127.0.0.1', '-p', '55433', '-U', 'core_int_01_runtime', '-d', DB_MAIN,
           '-v', 'ON_ERROR_STOP=1', '-c', `delete from ${SCHEMA}.integration_definition where id='${id}'`
         ],
-        { encoding: 'utf8', env: { ...process.env, PGPASSWORD: 'int01-runtime-test' } }
+        // Mot de passe du rôle runtime lu à la source unique du banc (Q20-C), jamais en dur.
+        { encoding: 'utf8', env: { ...process.env, PGPASSWORD: motDePasseRole('int-01-db-passwords.json', 'runtime') } }
       );
     } catch {
       refusé = true;

@@ -23,12 +23,60 @@ mkdir -p "${TEST_ROOT}"/{logs,secrets,data,config,evidence/audit,evidence/audit-
 
 log() { echo "[bench] $*"; }
 
+# Porte Q20-C : source UNIQUE des mots de passe PostgreSQL du banc (générés, mode 600,
+# jamais dans le dépôt) et PGPASSFILE exporté pour psql. Voir infra/scripts/secrets-banc-pg.sh.
+# shellcheck source=../../../../infra/scripts/secrets-banc-pg.sh
+. "${RACINE}/infra/scripts/secrets-banc-pg.sh"
+
+# Pose un mot de passe de rôle (empreinte SCRAM) sans qu'il apparaisse dans la ligne de
+# commande ni dans un journal : l'ordre SQL passe par l'entrée standard de psql.
+# Usage : poser_mdp_role <role> <fichier-json> <cle>
+poser_mdp_role() {
+  local mdp; mdp="$(lire_mdp "$2" "$3")"
+  # Alphanumérique seulement (hex de secrets-banc-pg.sh ou provisionnement OBS) :
+  # aucun caractère ne peut sortir du littéral SQL. Au moins 24 caractères.
+  case "${mdp}" in *[!0-9A-Za-z]*|'') log "mot de passe illisible pour $1"; return 1;; esac
+  [ "${#mdp}" -ge 24 ] || { log "mot de passe trop court pour $1"; return 1; }
+  printf "SET password_encryption = 'scram-sha-256';\nALTER ROLE %s LOGIN PASSWORD '%s';\n" "$1" "${mdp}" \
+    | "${PSQL[@]}" -d postgres >/dev/null
+}
+
+# Authentification SCRAM-SHA-256 partout (porte Q20-C). Un cluster hérité en `trust`
+# reçoit d'abord le mot de passe du superutilisateur (encore en trust), puis ses
+# règles sont réécrites et rechargées. Idempotent ; aucune donnée touchée.
+exiger_scram() {
+  local hba="${PGDATA}/pg_hba.conf"
+  [ -f "${hba}" ] || { log "pg_hba.conf introuvable (${hba}) : SCRAM non vérifiable"; return 1; }
+  if grep -Eq '^[^#]*[[:space:]](trust|md5|password)[[:space:]]*$' "${hba}"; then
+    log "cluster en trust/md5 : bascule en scram-sha-256"
+    printf "SET password_encryption = 'scram-sha-256';\nALTER ROLE postgres PASSWORD '%s';\nALTER SYSTEM SET password_encryption = 'scram-sha-256';\n" \
+      "$(cat "${BANC_PG_SUPERUTILISATEUR_FICHIER}")" | "${PSQL[@]}" -d postgres >/dev/null || return 1
+    cp "${hba}" "${hba}.avant-scram"
+    cat > "${hba}" <<'HBA'
+# Banc CORE-MESH — porte Q20-C : authentification SCRAM-SHA-256 uniquement.
+# TYPE  DATABASE  USER  ADDRESS         METHOD
+local   all       all                   scram-sha-256
+host    all       all   127.0.0.1/32    scram-sha-256
+host    all       all   ::1/128         scram-sha-256
+HBA
+    "${PGBIN}/pg_ctl" -D "${PGDATA}" reload >/dev/null 2>&1
+    sleep 1
+  fi
+  # Preuve : sans mot de passe, la connexion est REFUSÉE ; avec PGPASSFILE, acceptée.
+  if PGPASSFILE=/dev/null PGPASSWORD='' "${PGBIN}/psql" -h 127.0.0.1 -p 55433 -U postgres -w -XAtc 'select 1' >/dev/null 2>&1; then
+    log "ÉCHEC SCRAM : connexion acceptée sans mot de passe"; return 1
+  fi
+  log "authentification scram-sha-256 vérifiée (refus sans mot de passe)"
+}
+
 # ─────────────────────────── PostgreSQL ───────────────────────────
 if ! "${PGBIN}/psql" -h 127.0.0.1 -p 55433 -U postgres -Atc 'select 1' >/dev/null 2>&1; then
   log "démarrage PostgreSQL :55433"
   if [ ! -f "${PGDATA}/PG_VERSION" ]; then
     mkdir -p "${PGDATA}"; chmod 700 "${PGDATA}"
-    "${PGBIN}/initdb" -D "${PGDATA}" -U postgres --auth=trust -E UTF8 >"${TEST_ROOT}/logs/initdb.log" 2>&1
+    # Cluster neuf : SCRAM dès la création, mot de passe du superutilisateur pris à la source unique.
+    "${PGBIN}/initdb" -D "${PGDATA}" -U postgres --auth=scram-sha-256 \
+      --pwfile="${BANC_PG_SUPERUTILISATEUR_FICHIER}" -E UTF8 >"${TEST_ROOT}/logs/initdb.log" 2>&1
   fi
   mkdir -p /tmp/bench
   "${PGBIN}/pg_ctl" -D "${PGDATA}" \
@@ -40,17 +88,18 @@ if ! "${PGBIN}/psql" -h 127.0.0.1 -p 55433 -U postgres -Atc 'select 1' >/dev/nul
   done
 fi
 PSQL=("${PGBIN}/psql" -h 127.0.0.1 -p 55433 -U postgres -v ON_ERROR_STOP=1 -X)
+exiger_scram || { log "authentification du banc non conforme (Q20-C)"; exit 1; }
 
 # ─────────────────────────── rôles et bases ───────────────────────
 "${PSQL[@]}" -d postgres <<'SQL' >"${TEST_ROOT}/logs/roles.log" 2>&1
 DO $do$ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_int_01_owner') THEN CREATE ROLE core_int_01_owner NOLOGIN; END IF;
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_int_01_migrator') THEN CREATE ROLE core_int_01_migrator LOGIN PASSWORD 'int01-migrator-test'; ELSE ALTER ROLE core_int_01_migrator LOGIN PASSWORD 'int01-migrator-test'; END IF;
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_int_01_runtime') THEN CREATE ROLE core_int_01_runtime LOGIN PASSWORD 'int01-runtime-test'; ELSE ALTER ROLE core_int_01_runtime LOGIN PASSWORD 'int01-runtime-test'; END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_int_01_migrator') THEN CREATE ROLE core_int_01_migrator LOGIN; END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_int_01_runtime') THEN CREATE ROLE core_int_01_runtime LOGIN; END IF;
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_int_01_readonly') THEN CREATE ROLE core_int_01_readonly NOLOGIN; END IF;
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_obs_01_owner') THEN CREATE ROLE core_obs_01_owner NOLOGIN; END IF;
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_obs_01_migrator') THEN CREATE ROLE core_obs_01_migrator LOGIN PASSWORD 'obs-migrator-test'; ELSE ALTER ROLE core_obs_01_migrator LOGIN PASSWORD 'obs-migrator-test'; END IF;
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_obs_01_runtime') THEN CREATE ROLE core_obs_01_runtime LOGIN PASSWORD 'obs-runtime-test'; ELSE ALTER ROLE core_obs_01_runtime LOGIN PASSWORD 'obs-runtime-test'; END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_obs_01_migrator') THEN CREATE ROLE core_obs_01_migrator LOGIN; END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_obs_01_runtime') THEN CREATE ROLE core_obs_01_runtime LOGIN; END IF;
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='core_obs_01_readonly') THEN CREATE ROLE core_obs_01_readonly NOLOGIN; END IF;
 END $do$;
 ALTER ROLE core_int_01_owner NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
@@ -64,6 +113,12 @@ ALTER ROLE core_obs_01_readonly NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
 GRANT core_int_01_owner TO core_int_01_migrator;
 GRANT core_obs_01_owner TO core_obs_01_migrator;
 SQL
+# Mots de passe des rôles : source unique (int-01-db-passwords.json, db-passwords.json).
+poser_mdp_role core_int_01_migrator int-01-db-passwords.json migrator \
+  && poser_mdp_role core_int_01_runtime int-01-db-passwords.json runtime \
+  && poser_mdp_role core_obs_01_migrator db-passwords.json migrator \
+  && poser_mdp_role core_obs_01_runtime db-passwords.json runtime \
+  || { log "ÉCHEC pose des mots de passe des rôles"; exit 1; }
 
 for db in AGRIKONNECT_DB_02 AGRIKONNECT_DB_OBS; do
   "${PSQL[@]}" -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname='${db}'" | grep -q 1 \
@@ -158,6 +213,7 @@ export VAULT_TOKEN="$(cat "${TEST_ROOT}/secrets/vault-root.token")"
 "${VAULT_BIN}" secrets list 2>/dev/null | grep -q '^transit/' \
   || "${VAULT_BIN}" secrets enable transit >/dev/null 2>&1
 cp "${TEST_ROOT}/secrets/vault-root.token" "${TEST_ROOT}/secrets/int01-vault.token"
+chmod 600 "${TEST_ROOT}/secrets/"*.token "${TEST_ROOT}/secrets/vault-unseal.key" 2>/dev/null  # jetons : propriétaire seul
 for key in int01-audit-integrity obs01-audit-integrity; do
   "${VAULT_BIN}" read "transit/keys/${key}" >/dev/null 2>&1 || "${VAULT_BIN}" write -f "transit/keys/${key}" >/dev/null 2>&1
 done
@@ -249,6 +305,8 @@ for cid, aud in [('core-int-01-service','core-int-01'),('core-int-01-audit','cor
     print('[bench] audience',cid,'->',aud,s)
 json.dump({'core-int-01-service':'int01-bench-client-secret','core-int-01-audit':'int01-bench-audit-secret'},
           open('/tmp/agrikonnect-core-mesh-test/secrets/int01-m2m-client.json','w'))
+import os
+os.chmod('/tmp/agrikonnect-core-mesh-test/secrets/int01-m2m-client.json', 0o600)  # secrets clients : propriétaire seul
 print('[bench] Keycloak prêt')
 PY
 
@@ -256,6 +314,9 @@ PY
 python3 - <<PY
 import json
 TR='${TEST_ROOT}'
+# Mots de passe lus à la source unique (Q20-C), jamais écrits en dur.
+MDP_INT01 = json.load(open(f'{TR}/secrets/int-01-db-passwords.json'))
+MDP_OBS = json.load(open(f'{TR}/secrets/db-passwords.json'))
 commun = {
   "environment":"TEST_ETAPE_D","serviceVersion":"1.0.0","logLevel":"INFO","dataClassification":"CONFIDENTIEL",
   "vault":{"address":"http://127.0.0.1:18200","tokenFile":f"{TR}/secrets/int01-vault.token","kvMount":"secret",
@@ -270,7 +331,7 @@ oidc = {"issuer":"http://127.0.0.1:18080/realms/agrikonnect-test",
         "clockToleranceSeconds":30,"jwksCacheMaxAgeMs":300000}
 int01 = {**commun, "serviceName":"core-int-01","httpPort":13030,
   "database":{"host":"127.0.0.1","port":55433,"database":"AGRIKONNECT_DB_02","schema":"core_external_integration",
-              "user":"core_int_01_runtime","password":"int01-runtime-test","poolMin":1,"poolMax":6,
+              "user":"core_int_01_runtime","password":MDP_INT01["runtime"],"poolMin":1,"poolMax":6,
               "connectionTimeoutMs":5000,"statementTimeoutMs":15000,"applicationName":"core-int-01"},
   "oidc":oidc,
   "audit":{"transitKeyName":"int01-audit-integrity","keyReference":"transit/keys/int01-audit-integrity",
@@ -282,15 +343,17 @@ int01 = {**commun, "serviceName":"core-int-01","httpPort":13030,
                  "credentialPath":"core/int-01/audit/client-credentials"}}
 obs = {**commun, "serviceName":"core-obs-01","httpPort":13001,
   "database":{"host":"127.0.0.1","port":55433,"database":"AGRIKONNECT_DB_OBS","schema":"core_audit_event",
-              "user":"core_obs_01_runtime","password":"obs-runtime-test","poolMin":1,"poolMax":5,
+              "user":"core_obs_01_runtime","password":MDP_OBS["runtime"],"poolMin":1,"poolMax":5,
               "connectionTimeoutMs":5000,"statementTimeoutMs":15000,"applicationName":"core-obs-01"},
   # OBS isolée (banc INT-01 seul) : audience de l OBS, client d audit INT-01 uniquement.
   "oidc":{**oidc,"audience":"core-obs-01","allowedClientIds":["core-int-01-audit"]},
   "audit":{"transitKeyName":"obs01-audit-integrity","keyReference":"transit/keys/obs01-audit-integrity",
            "checkerReference":"transit/keys/obs01-audit-integrity","proofDirectory":f"{TR}/evidence/audit-obs",
            "anchorCopyDirectories":[],"batchPeriodParameter":"core.audit.batch_period"}}
-json.dump(int01, open(f'{TR}/runtime-core-int-01.json','w'), indent=2)
-json.dump(obs, open(f'{TR}/runtime-core-obs-01.json','w'), indent=2)
+import os
+for chemin, contenu in ((f'{TR}/runtime-core-int-01.json', int01), (f'{TR}/runtime-core-obs-01.json', obs)):
+    json.dump(contenu, open(chemin, 'w'), indent=2)
+    os.chmod(chemin, 0o600)  # contient un mot de passe de rôle
 print('[bench] runtimes écrits')
 
 # Unification CORE-MESH (2026-12-15) : si le runtime OBS de référence existe

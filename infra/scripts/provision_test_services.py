@@ -80,8 +80,16 @@ def provision_vault():
             'test_secret': password(40), 'classification': usage.get('classification', 'Secret'),
             'rotation_mode': usage['rotation_mode']
         }})
-    db_password = password()
-    migrator_password = password()
+    # Porte Q20-C : source UNIQUE. Si `secrets-banc-pg.sh` (ou un passage précédent)
+    # a déjà généré `db-passwords.json`, on le RÉUTILISE : régénérer ici désynchronisait
+    # les rôles OBS de bench-up.sh (masqué tant que PostgreSQL était en `trust`).
+    existant = TEST_ROOT / 'secrets' / 'db-passwords.json'
+    if existant.exists():
+        connus = json.loads(existant.read_text())
+        db_password, migrator_password = connus['runtime'], connus['migrator']
+    else:
+        db_password = password()
+        migrator_password = password()
     vault('POST', 'secret/data/agrikonnect/test/core-obs-01/runtime-db', {'data': {'username': 'core_obs_01_runtime', 'password': db_password}})
     vault('POST', 'secret/data/agrikonnect/test/core-obs-01/migrator-db', {'data': {'username': 'core_obs_01_migrator', 'password': migrator_password}})
     m2m = {

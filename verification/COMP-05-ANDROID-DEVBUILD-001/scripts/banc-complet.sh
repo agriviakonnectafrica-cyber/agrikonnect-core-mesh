@@ -20,6 +20,9 @@ log(){ echo "[$(date +%T)] $*" | tee -a "$LOG"; }
 liberer_port(){ local pid; pid=$(ss -ltnpH "sport = :$1" 2>/dev/null | grep -oE 'pid=[0-9]+' | head -1 | cut -d= -f2); [ -n "$pid" ] && kill "$pid" 2>/dev/null; sleep 1; }
 lire_secret(){ python3 -c "import json;print(json.load(open('$TEST_ROOT/secrets/$1'))['$2'])"; }
 cd "$RUN" && git pull -q 2>/dev/null; log "commit $(git log --oneline -1)"
+# Porte Q20-C : source UNIQUE des mots de passe PostgreSQL (scram-sha-256), PGPASSFILE
+# exporté pour psql et les scripts de provisionnement ; URL avec mot de passe pour Prisma.
+. infra/scripts/secrets-banc-pg.sh
 
 # 0. Infrastructure (PostgreSQL, Redis, Vault, Keycloak) via le banc INT-01 idempotent.
 #    Keycloak est relancé pour prendre la mémoire KC_JAVA_OPTS.
@@ -111,15 +114,15 @@ done
   PSQL=/usr/lib/postgresql/17/bin/psql
   $PSQL -h 127.0.0.1 -p 55433 -U postgres -Atqc "SELECT 1 FROM pg_database WHERE datname='AGRIKONNECT_COMM_TEST'" | grep -q 1 \
     || $PSQL -h 127.0.0.1 -p 55433 -U postgres -qc 'CREATE DATABASE "AGRIKONNECT_COMM_TEST"'
-  export TEST_DATABASE_URL='postgresql://postgres@127.0.0.1:55433/AGRIKONNECT_COMM_TEST?schema=comm_offline_test'
+  TEST_DATABASE_URL="$(url_superutilisateur AGRIKONNECT_COMM_TEST '?schema=comm_offline_test')"; export TEST_DATABASE_URL
   export DATABASE_URL="$TEST_DATABASE_URL" DIRECT_URL="$TEST_DATABASE_URL"
   export SUPABASE_URL='http://127.0.0.1:9' SUPABASE_ANON_KEY='cle-anon-de-banc-sans-valeur'
   OFFPW="$(cat $TEST_ROOT/secrets/offsync-runtime.pw)"
   export OFFLINE_SYNC_TEST_URL="postgresql://core_offline_sync_runtime:${OFFPW}@127.0.0.1:55433/AGRIKONNECT_DB_02"
-  export OFFLINE_SYNC_ADMIN_URL='postgresql://postgres@127.0.0.1:55433/AGRIKONNECT_DB_02'
+  OFFLINE_SYNC_ADMIN_URL="$(url_superutilisateur AGRIKONNECT_DB_02)"; export OFFLINE_SYNC_ADMIN_URL
   # Liens COMP-05 → COMP-01 : réglages (sans secret) et lecture des preuves OBS.
   export CORE_COM_LINKS_RUNTIME="$TEST_ROOT/runtime-core-com-01.json"
-  export OBS_ADMIN_URL='postgresql://postgres@127.0.0.1:55433/AGRIKONNECT_DB_OBS'
+  OBS_ADMIN_URL="$(url_superutilisateur AGRIKONNECT_DB_OBS)"; export OBS_ADMIN_URL
   for etape in check check:contracts test test:e2e test:db:prepare test:db; do
     npm run "$etape" >"/tmp/comm-$etape.log" 2>&1; c=$?
     r=$(grep -E "^# (pass|fail) " "/tmp/comm-$etape.log" | tr '\n' ' ')

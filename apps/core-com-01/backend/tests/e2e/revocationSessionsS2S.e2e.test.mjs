@@ -30,7 +30,11 @@ process.env.JOBS_ENABLED = 'false';
 process.env.SUPABASE_URL = 'http://127.0.0.1:9';
 process.env.DATABASE_URL = 'postgresql://e2e:e2e@127.0.0.1:9/e2e';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'cle-service-de-test';
-process.env.INTEGRATION_SERVICE_TOKENS = `v1:${JETON_SERVICE_V1},v2:jeton-de-service-v2-de-recette-0123456789abcdef`;
+// Jetons FACTICES de recette (sans valeur hors de ce test), en constantes : jamais
+// d'en-tête `Bearer <valeur>` écrit en clair (scanner anti-secret sans exemption).
+const JETON_SERVICE_V2 = 'jeton-de-service-v2-de-recette-0123456789abcdef';
+const JETON_INCONNU = 'faux-jeton-de-service-0123456789abcdefghij';
+process.env.INTEGRATION_SERVICE_TOKENS = `v1:${JETON_SERVICE_V1},v2:${JETON_SERVICE_V2}`;
 process.env.INTEGRATION_SERVICE_SCOPES = 'v1:sessions,v2:notifications';
 await import('../helpers/pinTestEnv.mjs');
 
@@ -208,8 +212,8 @@ test('RS-3 — contrat : 400 / 422 / 403 / 401 sans effet', async () => {
   assert.equal((await revoquer({ userId: UUID_U, scope: 'ALL', reason: 'LOGOUT' }, { entetes: { 'x-source-bloc': 'BLOC2' } })).statut, 400);
   assert.equal((await revoquer({ userId: UUID_U, scope: 'ALL', reason: 'LOGOUT' }, { entetes: { 'x-source-version': 'V2' } })).statut, 400);
   assert.equal((await revoquer({ userId: UUID_U, scope: 'ALL', reason: 'LOGOUT' }, { entetes: { 'x-correlation-id': 'pas-un-uuid' } })).statut, 400);
-  assert.equal((await revoquer({ userId: UUID_U, scope: 'ALL', reason: 'LOGOUT' }, { entetes: { authorization: 'Bearer jeton-de-service-v2-de-recette-0123456789abcdef' } })).statut, 403);
-  assert.equal((await revoquer({ userId: UUID_U, scope: 'ALL', reason: 'LOGOUT' }, { entetes: { authorization: 'Bearer faux-jeton-de-service-0123456789abcdefghij' } })).statut, 401);
+  assert.equal((await revoquer({ userId: UUID_U, scope: 'ALL', reason: 'LOGOUT' }, { entetes: { authorization: `Bearer ${JETON_SERVICE_V2}` } })).statut, 403);
+  assert.equal((await revoquer({ userId: UUID_U, scope: 'ALL', reason: 'LOGOUT' }, { entetes: { authorization: `Bearer ${JETON_INCONNU}` } })).statut, 401);
 });
 
 test('RS-4 — audit en panne : 503 (refus par défaut), coupure appliquée, rejeu même clé → 200 audité', async (t) => {
