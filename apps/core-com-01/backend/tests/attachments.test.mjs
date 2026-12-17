@@ -65,3 +65,52 @@ test('Pièces jointes : type accepté ⇒ clé de stockage de l’organisation +
   assert.notEqual(pdf.media.storageKey, note.media.storageKey, 'clés uniques');
   assert.equal(demandes.length, 2);
 });
+
+/* ───── Phase 3 — audit sécurité : appartenance des clés (envoi et lecture) ───── */
+
+const { assertAttachments, signerPiecesJointes } = await import('../src/modules/messaging/messaging.service.js');
+const { nouvelleCleStockage } = await import('../src/shared/storageKeys.js');
+
+test('PJ-4 — envoi : clé d’une AUTRE organisation, URL externe, traversée ou forme libre refusées (422)', () => {
+  const mienne = nouvelleCleStockage('org_pj_1', 'media', 'jpg');
+  const autre = nouvelleCleStockage('org_pj_2', 'media', 'jpg');
+  assert.deepEqual(assertAttachments([mienne], 'org_pj_1'), [mienne]);
+  const cas = [
+    [autre, 'foreign_storage_key'],
+    ['https://pirate.example/x.jpg', 'external_url_refused'],
+    ['../org_pj_2/media/2026-12/x.jpg', 'invalid_storage_key'],
+    [`${mienne}/../../org_pj_2`, 'invalid_storage_key'],
+    ['org_pj_1/media/libre.jpg', 'invalid_storage_key'],
+  ];
+  for (const [cle, code] of cas) {
+    assert.throws(() => assertAttachments([cle], 'org_pj_1'), (e) => e.status === 422 && e.errors?.[0]?.code === code, code);
+  }
+  assert.throws(() => assertAttachments('pas-une-liste', 'org_pj_1'), (e) => e.status === 422);
+});
+
+test('PJ-5 — lecture : seules les clés de l’organisation EXPÉDITRICE participante sont signées', async () => {
+  const signees = [];
+  Object.defineProperty(supabaseAdmin, 'storage', {
+    configurable: true,
+    value: {
+      from: (bucket) => ({
+        createSignedUrls: async (cles, ttl) => {
+          signees.push({ bucket, cles: [...cles], ttl });
+          return { data: cles.map((p) => ({ path: p, signedUrl: `https://stockage.test.invalid/${p}?token=x` })), error: null };
+        },
+      }),
+    },
+  });
+  const a = nouvelleCleStockage('org_pj_1', 'media', 'jpg');
+  const etrangere = nouvelleCleStockage('org_pj_2', 'media', 'jpg');
+  const horsConversation = nouvelleCleStockage('org_pj_9', 'documents', 'pdf');
+  const messages = [
+    { id: 'm1', senderOrgId: 'org_pj_1', attachments: [a, etrangere, 'https://pirate.example/x.jpg'] },
+    { id: 'm2', senderOrgId: 'org_pj_9', attachments: [horsConversation] },
+  ];
+  const resultat = await signerPiecesJointes(messages, ['org_pj_1', 'org_pj_2']);
+  assert.deepEqual(resultat[0].attachmentUrls.map((u) => (u ? 'signée' : null)), ['signée', null, null]);
+  assert.deepEqual(resultat[1].attachmentUrls, [null], 'expéditeur non participant : rien de signé');
+  assert.deepEqual(signees.flatMap((s) => s.cles), [a], 'une seule clé envoyée au stockage');
+  assert.ok(signees.every((s) => Number.isInteger(s.ttl) && s.ttl > 0 && s.ttl <= 3600), 'URL signée à durée courte');
+});
