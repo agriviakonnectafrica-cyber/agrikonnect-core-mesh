@@ -11,6 +11,7 @@ import { success } from '../shared/http/response.js';
 import { translateMessage } from '../shared/i18n/index.js';
 import { ApiError } from '../shared/errors/ApiError.js';
 import { logger } from '../shared/http/logger.js';
+import { origineStricte } from './origineCoreMesh.js';
 
 /**
  * Idempotence des créations sensibles (CDC §13.2) :
@@ -50,7 +51,8 @@ export const idempotency = (scope, { facultatif = false } = {}) => async (req, r
    */
   const value = cleIdempotence(req.user?.id, key);
   const where = { key_scope: { key: value, scope } };
-
+  // Q14-B : empreinte du corps (colonne existante `requestHash`), comparée au rejeu en origine stricte.
+  const empreinte = empreinteRequete(scope, null, req.body ?? null);
   try {
     // Réserver la clé avant tout effet métier. L'unicité SQL arbitre les requêtes concurrentes.
     await prisma.idempotencyKey.create({
@@ -58,6 +60,7 @@ export const idempotency = (scope, { facultatif = false } = {}) => async (req, r
         key: value,
         scope,
         userId: req.user?.id ?? null,
+        requestHash: empreinte,
         responseStatus: null,
         responseBody: null,
         expiresAt: new Date(Date.now() + 24 * 3600 * 1000),
@@ -69,6 +72,9 @@ export const idempotency = (scope, { facultatif = false } = {}) => async (req, r
     try {
       const existing = await prisma.idempotencyKey.findUnique({ where });
       if (existing && existing.responseStatus !== null && existing.responseStatus !== undefined) {
+        if (origineStricte() && existing.requestHash && existing.requestHash !== empreinte) {
+          return next(erreurCleReutilisee());
+        }
         res.setHeader('Idempotent-Replayed', 'true');
         return res.status(existing.responseStatus).json(existing.responseBody);
       }
@@ -156,8 +162,12 @@ const canonique = (valeur) => {
 export const empreinteRequete = (scope, organizationId, corps) =>
   createHash('sha256').update(`${scope}\n${organizationId ?? ''}\n${canonique(corps)}`).digest('hex');
 
+/*
+ * Q14-B : corps différent sous la même clé → 409 en origine stricte (exigence
+ * du fondateur), 422 historique sinon (compatibilité version mixte).
+ */
 const erreurCleReutilisee = () =>
-  new ApiError(422, 'Clé d’idempotence déjà utilisée pour une requête différente', {
+  new ApiError(origineStricte() ? 409 : 422, 'Clé d’idempotence déjà utilisée pour une requête différente', {
     code: 'IDEMPOTENCY_KEY_REUSED',
     errors: [{ field: 'Idempotency-Key', code: 'reused', message: 'Utilise une nouvelle clé pour une nouvelle requête' }],
   });

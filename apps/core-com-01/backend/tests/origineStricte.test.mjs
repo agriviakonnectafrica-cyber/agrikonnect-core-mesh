@@ -1,0 +1,130 @@
+/**
+ * Q14-B (fondateur) — `COREMESH_ORIGINE_STRICTE` testé dans ses DEUX états.
+ *   OS-1 `false` (compatibilité version mixte) : sans origine ni clé, la requête
+ *        passe ; une origine incohérente reste refusée (400) ;
+ *   OS-2 `true` : origine obligatoire (400 SOURCE_INCOHERENTE), Idempotency-Key
+ *        obligatoire sur écriture (400), lecture sans clé admise, exemptions
+ *        (santé, documentation, webhook LiveKit), topologie absente → 503 ;
+ *   OS-3 même clé + corps différent : 409 en `true`, rejeu historique en `false` ;
+ *        même clé + même corps : rejeu (`Idempotent-Replayed`) dans les deux états.
+ */
+import './helpers/pinTestEnv.mjs';
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { prisma } from '../src/config/prisma.js';
+import { origineCoreMesh } from '../src/middleware/origineCoreMesh.js';
+import { idempotency } from '../src/middleware/idempotency.js';
+import { definirLiensCoreMesh } from '../src/ports/coreMeshLinksPort.js';
+import { withFakePrisma } from './helpers/fakePrisma.mjs';
+
+const DEFAUT = { sourceBloc: 'BLOC1', sourceVersion: 'V1', declaree: false };
+/** Doublure du paquet de liens : BLOC1/V1 cohérent, V3 dans BLOC1 incohérent. */
+const paquet = {
+  origineDepuisEntetes: (h, defaut) => {
+    const v = h['x-source-version'];
+    if (!v) return defaut;
+    if (h['x-source-bloc'] !== 'BLOC1' || !['V1', 'V2'].includes(v)) {
+      throw Object.assign(new Error('incohérent'), { code: 'SOURCE_INCOHERENTE' });
+    }
+    return { sourceBloc: 'BLOC1', sourceVersion: v, declaree: true };
+  },
+};
+const ORIGINE = { 'x-source-bloc': 'BLOC1', 'x-source-version': 'V1' };
+
+const appeler = (req) => new Promise((resolve) => origineCoreMesh({ path: req.path ?? '/api/v1/messaging/conversations', ...req }, {}, (e) => resolve(e ?? null)));
+const avecDrapeau = async (valeur, fn) => {
+  const avant = process.env.COREMESH_ORIGINE_STRICTE;
+  process.env.COREMESH_ORIGINE_STRICTE = valeur;
+  try { return await fn(); } finally {
+    if (avant === undefined) delete process.env.COREMESH_ORIGINE_STRICTE; else process.env.COREMESH_ORIGINE_STRICTE = avant;
+  }
+};
+
+test('OS-1 — false : compatibilité (sans origine ni clé : admis ; incohérente : 400)', async () => {
+  definirLiensCoreMesh({ paquet, liens: { origineParDefaut: DEFAUT }, reglages: {} });
+  try {
+    await avecDrapeau('false', async () => {
+      assert.equal(await appeler({ method: 'POST', headers: {} }), null);
+      const e = await appeler({ method: 'POST', headers: { 'x-source-bloc': 'BLOC1', 'x-source-version': 'V3' } });
+      assert.equal(e.status, 400);
+      assert.equal(e.code, 'SOURCE_INCOHERENTE');
+    });
+  } finally { definirLiensCoreMesh(null); }
+  // Sans topologie : inerte en false.
+  await avecDrapeau('false', async () => { assert.equal(await appeler({ method: 'POST', headers: {} }), null); });
+});
+
+test('OS-2 — true : origine et Idempotency-Key exigées ; exemptions ; topologie absente → 503', async () => {
+  await avecDrapeau('true', async () => {
+    const sansTopo = await appeler({ method: 'GET', headers: ORIGINE });
+    assert.equal(sansTopo.status, 503);
+    assert.equal(sansTopo.code, 'ORIGINE_INVERIFIABLE');
+  });
+  definirLiensCoreMesh({ paquet, liens: { origineParDefaut: DEFAUT }, reglages: {} });
+  try {
+    await avecDrapeau('true', async () => {
+      for (const headers of [{}, { 'x-source-version': 'V1' }, { 'x-source-bloc': 'BLOC1' }]) {
+        // eslint-disable-next-line no-await-in-loop
+        const e = await appeler({ method: 'GET', headers });
+        assert.equal(e?.code, 'SOURCE_INCOHERENTE', JSON.stringify(headers));
+        assert.equal(e.status, 400);
+      }
+      assert.equal((await appeler({ method: 'POST', headers: { 'x-source-bloc': 'BLOC1', 'x-source-version': 'V3', 'idempotency-key': 'cle-client-0001' } })).code, 'SOURCE_INCOHERENTE');
+      for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+        // eslint-disable-next-line no-await-in-loop
+        const e = await appeler({ method, headers: ORIGINE });
+        assert.equal(e?.code, 'IDEMPOTENCY_KEY_REQUIRED', method);
+      }
+      assert.equal((await appeler({ method: 'POST', headers: { ...ORIGINE, 'idempotency-key': 'court' } })).code, 'IDEMPOTENCY_KEY_REQUIRED');
+      const req = { method: 'POST', headers: { ...ORIGINE, 'idempotency-key': 'cle-client-0001' } };
+      assert.equal(await appeler(req), null);
+      assert.deepEqual(req.coreMeshOrigine, { sourceBloc: 'BLOC1', sourceVersion: 'V1', declaree: true });
+      assert.equal(await appeler({ method: 'GET', headers: ORIGINE }), null, 'lecture sans clé admise');
+      for (const path of ['/api/v1/health', '/api/v1/docs/openapi.json', '/api/v1/webhooks/livekit']) {
+        // eslint-disable-next-line no-await-in-loop
+        assert.equal(await appeler({ method: 'POST', path, headers: {} }), null, path);
+      }
+    });
+  } finally { definirLiensCoreMesh(null); }
+});
+
+/** Exécute le middleware historique puis, si `next()` sans erreur, répond 201. */
+const executer = (mw, req) => new Promise((resolve) => {
+  const res = {
+    statusCode: 200, entetes: {},
+    setHeader(k, v) { this.entetes[k] = v; },
+    status(c) { this.statusCode = c; return this; },
+    json(b) { resolve({ statut: this.statusCode, corps: b, rejoue: this.entetes['Idempotent-Replayed'] ?? null }); return this; },
+  };
+  mw(req, res, (e) => {
+    if (e) return resolve({ statut: e.status, code: e.code });
+    return res.status(201).json({ ok: req.body });
+  });
+});
+
+test('OS-3 — même clé + corps différent : 409 en true, rejeu historique en false ; même corps : rejeu', async () => {
+  const { restore } = await withFakePrisma(prisma, {});
+  try {
+    const mw = idempotency('comm.test.os3');
+    const req = (corps, cle) => ({ method: 'POST', headers: { 'idempotency-key': cle }, body: corps, user: { id: 'u1' } });
+    for (const etat of ['true', 'false']) {
+      // eslint-disable-next-line no-await-in-loop
+      await avecDrapeau(etat, async () => {
+        const cle = `cle-client-${etat}-0001`;
+        const premier = await executer(mw, req({ a: 1 }, cle));
+        assert.equal(premier.statut, 201);
+        const meme = await executer(mw, req({ a: 1 }, cle));
+        assert.equal(meme.rejoue, 'true', `${etat} : même corps rejoué`);
+        const autre = await executer(mw, req({ a: 2 }, cle));
+        if (etat === 'true') {
+          assert.equal(autre.statut, 409);
+          assert.equal(autre.code, 'IDEMPOTENCY_KEY_REUSED');
+        } else {
+          assert.equal(autre.rejoue, 'true', 'false : comportement historique inchangé');
+        }
+      });
+    }
+  } finally { restore(); }
+});

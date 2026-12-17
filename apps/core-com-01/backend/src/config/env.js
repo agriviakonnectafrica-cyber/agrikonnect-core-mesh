@@ -45,6 +45,15 @@ const schema = z.object({
   COMM_MODULES_DISABLED: z.string().default(''),
   COMM_MAINTENANCE: z.enum(['true', 'false']).default('false'),
 
+  /**
+   * Q14-B (fondateur) — origine stricte. `false` (défaut) : compatibilité
+   * version mixte (en-têtes d'origine facultatifs, Idempotency-Key facultative
+   * hors routes qui l'exigent). `true` : durcissement cible — origine
+   * X-Source-Bloc/X-Source-Version OBLIGATOIRE (400 SOURCE_INCOHERENTE),
+   * Idempotency-Key OBLIGATOIRE sur toute écriture (400), même clé + corps
+   * différent → 409. Bascule = variable + redémarrage (< 5 min).
+   */
+  COREMESH_ORIGINE_STRICTE: z.enum(['true', 'false']).default('false'),
   // Supabase
   SUPABASE_URL: z.string().url('SUPABASE_URL doit être une URL valide'),
   SUPABASE_ANON_KEY: z.string().min(1, 'SUPABASE_ANON_KEY est requis'),
