@@ -1,0 +1,93 @@
+{
+  "proposition": "CORE-INT-ADD-01",
+  "statut": "PROPOSED — NON APPLIQUÉE",
+  "controles": [
+    {
+      "controle": "V1 scellé intact",
+      "ok": true,
+      "detail": "sha256 9261a35a6c868735…"
+    },
+    {
+      "controle": "V2 scellé refuse la charge SMS",
+      "ok": true,
+      "detail": "Additional properties are not allowed ('payload', 'payloadSchema' were unexpected)"
+    },
+    {
+      "controle": "V3 proposition accepte l'exemple",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V4a requête scellée valide pour le scellé",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V4b requête scellée valide pour la proposition",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 refusé : numéro en clair dans la charge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 refusé : texte libre dans la charge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 refusé : destinataire non opaque",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 refusé : paramètre trop long",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 refusé : schéma de charge inconnu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 refusé : charge sans payloadSchema",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 refusé : payload ET payloadRef",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 refusé : payloadSchema sans charge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 refusé : service demandeur incohérent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 refusé : champ inconnu dans l'enveloppe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 refusé : payloadRef mal formée",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "controle": "V5 accepté : variante payloadRef",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "reussis": 17,
+  "total": 17
+}

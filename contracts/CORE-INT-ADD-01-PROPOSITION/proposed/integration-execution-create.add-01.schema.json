@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.agrikonnect.africa/core-int-add-01/integration-execution-create.v1-1.schema.json",
+  "title": "IntegrationExecutionCreate (CORE-INT-01) — PROPOSITION ADD-01, NON APPLIQUÉE",
+  "description": "Enveloppe scellée de core-int-01.openapi.yaml (IntegrationExecutionCreate, 1.0.0-proposal) + trois champs FACULTATIFS : payloadSchema, payload, payloadRef. Additif : toute requête valide pour le contrat scellé reste valide ici.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["connectorConfigurationId", "correlationId", "executionReference", "integrationDefinitionId", "requestingService"],
+  "properties": {
+    "integrationDefinitionId": { "$ref": "#/$defs/UuidV7" },
+    "connectorConfigurationId": { "$ref": "#/$defs/UuidV7" },
+    "transformationDefinitionId": { "oneOf": [{ "$ref": "#/$defs/UuidV7" }, { "type": "null" }] },
+    "executionReference": { "type": "string", "minLength": 1 },
+    "requestingService": { "type": "string" },
+    "correlationId": { "$ref": "#/$defs/Uuid" },
+    "payloadSchema": {
+      "description": "Identifiant ($id) du JSON Schema qui gouverne la charge métier. Registre FERMÉ, tenu par le propriétaire de CORE-INT-01.",
+      "enum": ["https://contracts.agrikonnect.africa/core-com-add-02/outbound-sms-request.v1.schema.json"]
+    },
+    "payload": {
+      "description": "Charge métier en ligne, validée contre payloadSchema. Jamais de secret ni de donnée personnelle en clair (références opaques uniquement).",
+      "type": "object"
+    },
+    "payloadRef": {
+      "description": "Variante : référence opaque d'une charge déposée au préalable auprès de CORE-INT-01 (charges volumineuses). Exclusive de payload.",
+      "type": "string",
+      "pattern": "^pld_[A-Za-z0-9]{16,64}$"
+    }
+  },
+  "dependentRequired": {
+    "payload": ["payloadSchema"],
+    "payloadRef": ["payloadSchema"]
+  },
+  "not": { "required": ["payload", "payloadRef"] },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "payloadSchema": { "const": "https://contracts.agrikonnect.africa/core-com-add-02/outbound-sms-request.v1.schema.json" } },
+        "required": ["payloadSchema"]
+      },
+      "then": {
+        "anyOf": [{ "required": ["payload"] }, { "required": ["payloadRef"] }],
+        "properties": {
+          "payload": { "$ref": "https://contracts.agrikonnect.africa/core-com-add-02/outbound-sms-request.v1.schema.json" },
+          "requestingService": { "const": "CORE-COM-01" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "UuidV7": { "type": "string", "format": "uuid", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+    "Uuid": { "type": "string", "format": "uuid" }
+  }
+}
