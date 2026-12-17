@@ -81,6 +81,21 @@ const authenticateSocket = async (token) => {
  * Ici : charge utile ramenée à un objet, accusé de réception ramené à une
  * fonction, erreurs synchrones et asynchrones capturées et journalisées.
  */
+/**
+ * Journal d'ERREUR structuré d'un signal temps réel retenu faute de pouvoir
+ * lire les blocages ou les membres. Ni identifiant, ni jeton, ni message
+ * d'erreur brut : l'opération, le type et le code de l'erreur seulement.
+ */
+const journaliserEchecSignal = (operation, erreur) => {
+  logger.error('[realtime] signal retenu (lecture impossible)', {
+    evenement: 'realtime.signal_retenu',
+    operation,
+    erreur: typeof erreur?.name === 'string' ? erreur.name : 'Error',
+    // `codeErreur` et non `code` : le journaliseur masque toute clé `code` (codes OTP).
+    codeErreur: typeof erreur?.code === 'string' || typeof erreur?.code === 'number' ? erreur.code : null,
+  });
+};
+
 export const ecouteurProtege = (evenement, handler) => (...args) => {
   const dernier = args[args.length - 1];
   const ack = typeof dernier === 'function' ? dernier : () => {};
@@ -218,9 +233,21 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
      * personne en relation bloquée avec l'émetteur, dans les deux sens. PR est
      * relu à chaque émission (aucun cache : un blocage s'applique aussitôt).
      */
-    const relationsBloqueesCourantes = () => toutesRelationsBloquees(userId).catch(() => []);
+    /*
+     * Refus par défaut (fail-closed) : si les blocages sont illisibles (erreur
+     * base autre que « table absente », déjà traitée dans userBlocks.js), on ne
+     * sait pas QUI exclure. Plutôt que de diffuser vers une personne peut-être
+     * bloquée, on renvoie `null` : l'appelant n'émet AUCUN signal (saisie,
+     * accusé, présence) et `presence:query` répond une erreur.
+     */
+    const relationsBloqueesCourantes = () => toutesRelationsBloquees(userId).catch((erreur) => {
+      journaliserEchecSignal('relationsBloquees', erreur);
+      return null;
+    });
     const versFilSaufRelations = async (conversationId) => {
-      const exclus = (await relationsBloqueesCourantes()).map(roomForUser);
+      const relations = await relationsBloqueesCourantes();
+      if (relations === null) return null;
+      const exclus = relations.map(roomForUser);
       const cible = socket.to(roomForConversation(conversationId));
       return exclus.length > 0 ? cible.except(exclus) : cible;
     };
@@ -233,7 +260,7 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
       const { conversationId, isTyping = true } = payload;
       if (typeof conversationId !== 'string' || !socket.data.conversationIds.has(conversationId)) return;
 
-      (await versFilSaufRelations(conversationId)).emit('typing', {
+      (await versFilSaufRelations(conversationId))?.emit('typing', {
         conversationId,
         userId,
         isTyping: Boolean(isTyping),
@@ -346,7 +373,10 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
       // P02-BLK-06 (QC-13) — présence et `lastSeenAt` d'une personne en relation
       // bloquée masqués : ses sessions ne comptent pas, et la dernière vue d'une
       // organisation dont tous les membres actifs sont dans ce cas n'est pas donnée.
-      const relations = new Set(await relationsBloqueesCourantes());
+      const lues = await relationsBloqueesCourantes();
+      // Blocages illisibles : aucune présence révélée (refus par défaut).
+      if (lues === null) return ack({ ok: false, error: 'UNAVAILABLE' });
+      const relations = new Set(lues);
       const derniers = pairs.map((id) => presenceDerniereVueDetaillee(id)?.userId).filter(Boolean);
       const visibilites = await visibiliteDerniereVue([userId, ...derniers]);
       const presence = [];
@@ -362,8 +392,13 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
         })) lastSeenAt = null;
         if (!online && lastSeenAt && relations.size > 0) {
           // eslint-disable-next-line no-await-in-loop
-          const membres = await membresActifs([organizationId]).catch(() => []);
-          if (membres.length > 0 && membres.every((m) => relations.has(m.userId))) lastSeenAt = null;
+          const membres = await membresActifs([organizationId]).catch((erreur) => {
+            journaliserEchecSignal('membresPresence', erreur);
+            return null;
+          });
+          // Membres illisibles : `lastSeenAt` masqué (refus par défaut), jamais révélé.
+          if (membres === null) lastSeenAt = null;
+          else if (membres.length > 0 && membres.every((m) => relations.has(m.userId))) lastSeenAt = null;
         }
         presence.push({ organizationId, online, lastSeenAt });
       }
@@ -380,7 +415,7 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
       if (!Array.isArray(messageIds)) return;
       const ids = messageIds.filter((id) => typeof id === 'string' && id.length >= 10 && id.length <= 60).slice(0, 100);
       if (ids.length === 0) return;
-      (await versFilSaufRelations(conversationId)).emit('message:delivered', {
+      (await versFilSaufRelations(conversationId))?.emit('message:delivered', {
         conversationId,
         messageIds: ids,
         userId,
@@ -399,7 +434,7 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
       const fils = [...socket.data.conversationIds];
       for (const id of fils) {
         // eslint-disable-next-line no-await-in-loop
-        (await versFilSaufRelations(id)).emit('presence:update', { conversationId: id, organizationIds: socket.data.organizationIds });
+        (await versFilSaufRelations(id))?.emit('presence:update', { conversationId: id, organizationIds: socket.data.organizationIds });
       }
     });
 
@@ -416,7 +451,7 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
     // Présence : les interlocuteurs déjà connectés voient « En ligne » (sauf PR).
     for (const id of conversationIds) {
       // eslint-disable-next-line no-await-in-loop
-      (await versFilSaufRelations(id)).emit('presence:update', { conversationId: id, organizationIds });
+      (await versFilSaufRelations(id))?.emit('presence:update', { conversationId: id, organizationIds });
     }
 
     socket.emit('ready', {
