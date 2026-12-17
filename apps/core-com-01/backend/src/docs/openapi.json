@@ -94,6 +94,12 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Jeton de service (INTEGRATION_SERVICE_TOKENS)"
+      },
+      "livekitWebhookSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "JWT signé par LiveKit (clé et secret d'API LiveKit), lié au SHA-256 du corps brut ; vérifié par WebhookReceiver. Aucun jeton utilisateur."
       }
     },
     "parameters": {
@@ -1224,7 +1230,19 @@
           "200": {
             "$ref": "#/components/responses/Success"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 60
+            }
+          }
+        ]
       }
     },
     "/api/v1/health": {
@@ -1706,7 +1724,19 @@
           "200": {
             "$ref": "#/components/responses/Success"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          }
+        ]
       }
     },
     "/api/v1/messaging/contacts": {
@@ -2733,10 +2763,10 @@
           "V1 — Appels (classement à arbitrer)"
         ],
         "summary": "POST /api/v1/webhooks/livekit",
-        "description": "Aucune permission spécifique (route publique).",
+        "description": "Accusés LiveKit signés (route serveur à serveur) : signature invalide → 401, appels désactivés → 404. Aucun jeton utilisateur.",
         "security": [
           {
-            "bearerAuth": []
+            "livekitWebhookSignature": []
           }
         ],
         "responses": {

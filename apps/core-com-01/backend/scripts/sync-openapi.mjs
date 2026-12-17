@@ -40,8 +40,35 @@ export const routesMontees = () => {
 
 const securite = (chemin) => {
   if (chemin.startsWith('/api/v1/integration')) return [{ serviceAuth: [] }];
-  if (chemin.startsWith('/api/v1/webhooks') || chemin === '/api/v1/health') return [];
+  // Webhook LiveKit : signature du fournisseur (jamais un jeton utilisateur).
+  if (chemin.startsWith('/api/v1/webhooks')) return [{ livekitWebhookSignature: [] }];
+  if (chemin === '/api/v1/health') return [];
   return [{ bearerAuth: [] }];
+};
+
+/** Paramètres de chemin d'une route Express (`:id` → `id`). */
+export const parametresChemin = (chemin) => [...chemin.matchAll(/:([A-Za-z_][A-Za-z0-9_]*)/g)].map(([, nom]) => nom);
+
+/**
+ * Écarts de déclaration des paramètres de chemin (mission V1-COREMESH, Phase 3) :
+ * toute opération doit déclarer, `in: path` et `required: true`, EXACTEMENT les
+ * paramètres présents dans son chemin (cas corrigé : deux DELETE sans paramètre).
+ */
+export const ecartsParametres = (paths) => {
+  const ecarts = [];
+  for (const [chemin, item] of Object.entries(paths ?? {})) {
+    const attendus = parametresChemin(chemin);
+    for (const [methode, op] of Object.entries(item)) {
+      const declares = (op.parameters ?? []).filter((p) => p.in === 'path');
+      const noms = declares.map((p) => p.name);
+      for (const nom of attendus) if (!noms.includes(nom)) ecarts.push(`${methode.toUpperCase()} ${chemin} : paramètre « ${nom} » non déclaré`);
+      for (const p of declares) {
+        if (!attendus.includes(p.name)) ecarts.push(`${methode.toUpperCase()} ${chemin} : paramètre « ${p.name} » absent du chemin`);
+        if (p.required !== true) ecarts.push(`${methode.toUpperCase()} ${chemin} : paramètre « ${p.name} » non obligatoire`);
+      }
+    }
+  }
+  return ecarts;
 };
 
 const spec = JSON.parse(fs.readFileSync(fichierSpec, 'utf8'));
@@ -52,6 +79,9 @@ for (const { methode, chemin, tag } of routesMontees()) {
     tags: [tag],
     summary: `${methode.toUpperCase()} ${chemin}`,
     security: securite(chemin),
+    ...(parametresChemin(chemin).length
+      ? { parameters: parametresChemin(chemin).map((name) => ({ name, in: 'path', required: true, schema: { type: 'string' } })) }
+      : {}),
     responses: { 200: { $ref: '#/components/responses/Success' } },
   };
 }
@@ -59,7 +89,15 @@ const trier = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k
 const nouveau = { ...spec, info: { ...spec.info, version: '1.1.0-comm' }, paths: trier(Object.fromEntries(Object.entries(attendu).map(([k, v]) => [k, trier(v)]))) };
 const texte = `${JSON.stringify(nouveau, null, 2)}\n`;
 
-if (process.argv.includes('--check')) {
+const estPrincipal = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (estPrincipal && process.argv.includes('--check')) {
+  const ecarts = ecartsParametres(nouveau.paths);
+  if (ecarts.length) {
+    for (const e of ecarts) console.error(`✖ ${e}`);
+    console.error('Contrat OpenAPI : paramètres de chemin mal déclarés.');
+    process.exit(1);
+  }
   const actuel = fs.readFileSync(fichierSpec, 'utf8');
   if (actuel !== texte) {
     const avant = new Set(Object.entries(spec.paths ?? {}).flatMap(([p, ops]) => Object.keys(ops).map((m) => `${m.toUpperCase()} ${p}`)));
@@ -70,7 +108,7 @@ if (process.argv.includes('--check')) {
     process.exit(1);
   }
   console.log(`Contrat OpenAPI aligné : ${Object.keys(nouveau.paths).length} chemins.`);
-} else {
+} else if (estPrincipal) {
   fs.writeFileSync(fichierSpec, texte);
   console.log(`openapi.json : ${Object.keys(nouveau.paths).length} chemins (avant : ${Object.keys(spec.paths ?? {}).length}).`);
 }
