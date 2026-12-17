@@ -225,6 +225,20 @@ export const appliquerDroits = async (profil, sockets) => {
 const chargerProfils = (userIds) => etatsUtilisateurs(userIds);
 
 /** Révocation immédiate : compte inactif ou déconnexion forcée, coupure de tous ses sockets. */
+/**
+ * Journal d'échec de révocation SANS PII (mission V1-COREMESH, 2026-12-17) :
+ * opération, type et code d'erreur seulement — ni identifiant de compte, ni
+ * jeton, ni message d'erreur brut (qui peut contenir des valeurs).
+ */
+const journaliserEchecRevocationCompte = (operation, error) => {
+  logger.warn('[realtime] révocation en échec', {
+    evenement: 'realtime.revocation_echec',
+    operation,
+    erreur: typeof error?.name === 'string' ? error.name : 'Error',
+    codeErreur: typeof error?.code === 'string' || typeof error?.code === 'number' ? error.code : null,
+  });
+};
+
 export const revoquerSessionsUtilisateur = async (userId, motif = MOTIFS_REVOCATION.COMPTE_INACTIF) => {
   if (!io || !userId) return 0;
   try {
@@ -232,7 +246,7 @@ export const revoquerSessionsUtilisateur = async (userId, motif = MOTIFS_REVOCAT
     sockets.forEach((s) => couper(s, motif));
     return sockets.length;
   } catch (error) {
-    logger.warn(`[realtime] révocation des sessions de ${userId} impossible :`, error.message);
+    journaliserEchecRevocationCompte('revoquerSessionsUtilisateur', error);
     return 0;
   }
 };
@@ -246,7 +260,7 @@ export const revoquerSessionJeton = async (userId, jeton) => {
     sockets.forEach((s) => couper(s, MOTIFS_REVOCATION.DECONNEXION));
     return sockets.length;
   } catch (error) {
-    logger.warn(`[realtime] révocation de session de ${userId} impossible :`, error.message);
+    journaliserEchecRevocationCompte('revoquerSessionJeton', error);
     return 0;
   }
 };
@@ -260,7 +274,7 @@ export const reajusterDroitsUtilisateur = async (userId) => {
     const [profil] = await chargerProfils([userId]);
     return await appliquerDroits(profil ?? null, sockets);
   } catch (error) {
-    logger.warn(`[realtime] réajustement des droits de ${userId} impossible :`, error.message);
+    journaliserEchecRevocationCompte('reajusterDroitsUtilisateur', error);
     return { coupes: 0, rooms: 0 };
   }
 };
