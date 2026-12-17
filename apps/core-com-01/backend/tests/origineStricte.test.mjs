@@ -33,7 +33,11 @@ const paquet = {
 };
 const ORIGINE = { 'x-source-bloc': 'BLOC1', 'x-source-version': 'V1' };
 
-const appeler = (req) => new Promise((resolve) => origineCoreMesh({ path: req.path ?? '/api/v1/messaging/conversations', ...req }, {}, (e) => resolve(e ?? null)));
+const appeler = (req) => {
+  // La requête est MUTÉE (comme Express) : le test lit ensuite `req.coreMeshOrigine`.
+  req.path ??= '/api/v1/messaging/conversations';
+  return new Promise((resolve) => origineCoreMesh(req, {}, (e) => resolve(e ?? null)));
+};
 const avecDrapeau = async (valeur, fn) => {
   const avant = process.env.COREMESH_ORIGINE_STRICTE;
   process.env.COREMESH_ORIGINE_STRICTE = valeur;
