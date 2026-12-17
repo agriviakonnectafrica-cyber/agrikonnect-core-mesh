@@ -34,9 +34,28 @@ const url = (base, chemin) => `${String(base).replace(/\/+$/, '')}${chemin}`;
 /** Délai maximal d'un appel fournisseur. */
 const signal = () => AbortSignal.timeout(env.EMAIL_REQUEST_TIMEOUT_MS);
 
+/**
+ * Domaine seul d'une adresse e-mail, pour les journaux (mission V1-COREMESH,
+ * 2026-12-17) : l'adresse complète est une donnée personnelle et ne doit
+ * jamais apparaître en clair dans un journal.
+ *
+ * @param {unknown} adresse
+ * @returns {string} `*@domaine` ou `∅`
+ */
+export const domaineEmail = (adresse) => {
+  const texte = typeof adresse === 'string' ? adresse : '';
+  const arobase = texte.lastIndexOf('@');
+  return arobase > 0 ? `*@${texte.slice(arobase + 1)}` : '∅';
+};
+
 const providers = {
+  /*
+   * Fournisseur de développement : texte affiché hors production seulement,
+   * adresse jamais écrite en clair (le corps peut contenir un lien à usage unique).
+   */
   console: async ({ to, subject, text }) => {
-    logger.info(`[EMAIL:console] → ${to} | ${subject}\n${text}`);
+    const corps = env.NODE_ENV === 'production' ? '' : `\n${text}`;
+    logger.info(`[EMAIL:console] → ${domaineEmail(to)} | ${subject}${corps}`);
     return { provider: 'console', delivered: true };
   },
 
@@ -176,7 +195,14 @@ export const sendEmail = async ({ to, subject, text, html = null }) => {
   try {
     return await provider({ to, subject, text, html });
   } catch (error) {
-    logger.error(`[EMAIL] échec d'envoi vers ${to} :`, error.message);
+    // Journal structuré sans PII : ni adresse complète, ni message brut du fournisseur.
+    logger.error('[EMAIL] échec d\'envoi', {
+      evenement: 'email.envoi_echec',
+      fournisseur: env.EMAIL_PROVIDER,
+      destinataire: domaineEmail(to),
+      erreur: typeof error?.name === 'string' ? error.name : 'Error',
+      codeErreur: error?.code != null ? String(error.code) : null,
+    });
     return {
       provider: env.EMAIL_PROVIDER,
       delivered: false,

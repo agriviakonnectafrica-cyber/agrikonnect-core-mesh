@@ -78,6 +78,25 @@ export const emitToOrganizations = (organizationIds, event, payload) => {
  * jusqu'à sa déconnexion. Un socket qui appartient AUSSI à une organisation
  * encore participante reste dans la room (il y a toujours droit).
  */
+/**
+ * Journal d'échec temps réel SANS PII ni identifiant (mission V1-COREMESH,
+ * point 2C du fondateur, 2026-12-17) : opération, type et code d'erreur
+ * seulement — jamais d'identifiant de fil, de compte ou de jeton, ni le message
+ * brut de l'erreur (qui peut recopier des valeurs).
+ *
+ * @param {string} operation  nom fixe de l'opération (jamais une valeur reçue)
+ * @param {unknown} error
+ * @param {'warn' | 'error'} [niveau]
+ */
+export const journaliserEchecRealtime = (operation, error, niveau = 'warn') => {
+  logger[niveau]('[realtime] opération en échec', {
+    evenement: 'realtime.echec',
+    operation,
+    erreur: typeof error?.name === 'string' ? error.name : 'Error',
+    codeErreur: typeof error?.code === 'string' || typeof error?.code === 'number' ? error.code : null,
+  });
+};
+
 export const retirerOrganisationDuFil = async (conversationId, organizationId, participantsRestants = []) => {
   if (!io || !conversationId || !organizationId) return 0;
   try {
@@ -96,7 +115,7 @@ export const retirerOrganisationDuFil = async (conversationId, organizationId, p
     });
     return retires;
   } catch (error) {
-    logger.warn(`[realtime] retrait du fil ${conversationId} impossible :`, error.message);
+    journaliserEchecRealtime('retirerOrganisationDuFil', error);
     return 0;
   }
 };

@@ -150,7 +150,7 @@ export const SOCLE = Object.freeze({
     { chemin: 'ports/directoryPort.js', operations: ['synchroniserContexte', 'importerFiches', 'lireIdentite', 'membresActifs', 'organisationsListables', 'personnesJoignables', 'assurerEspacePersonnel'] },
     { chemin: 'shared/espacesPersonnels.js', operations: ['avecEspacePersonnel', 'espacesDe', 'espaceDansConversation', 'idEspacePersonnel', 'permissionsPersonnelles', 'sujetDirectPersonnes'] },
     { chemin: 'shared/audit.js', operations: ['audit'] },
-    { chemin: 'shared/relaisAuditObs.js', operations: ['relayerAuditVersObs', 'acteDepuisEvenement', 'codeActionObs'] },
+    { chemin: 'shared/relaisAuditObs.js', operations: ['relayerAuditVersObs', 'acteDepuisEvenement', 'codeActionObs', 'rejouerLettresMortes', 'filtreLettresMortes'] },
     { chemin: 'ports/coreMeshLinksPort.js', operations: ['chargerLiensCoreMesh', 'liensCoreMesh', 'definirLiensCoreMesh', 'lireReglagesLiens'] },
     { chemin: 'middleware/origineCoreMesh.js', operations: ['origineCoreMesh'] },
   ],

@@ -80,7 +80,8 @@ export const JOBS = {
       const charges = liensCoreMesh();
       if (!charges) return { skipped: 'liens CORE-MESH non chargés' };
       const { relayerAuditVersObs } = await import('../shared/relaisAuditObs.js');
-      return relayerAuditVersObs({ db: prisma, emetteur: charges.liens.audit, origineParDefaut: charges.liens.origineParDefaut });
+      // Journal passé au relais : alerte ERROR sur les lettres mortes (aucun acte perdu en silence).
+      return relayerAuditVersObs({ db: prisma, emetteur: charges.liens.audit, origineParDefaut: charges.liens.origineParDefaut, journal: logger });
     },
   },
 

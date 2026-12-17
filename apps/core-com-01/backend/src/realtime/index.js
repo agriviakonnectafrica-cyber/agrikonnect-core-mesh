@@ -20,6 +20,7 @@ import {
   roomForConversation,
   roomForUser,
   realtimeStats,
+  journaliserEchecRealtime,
 } from './bus.js';
 
 /**
@@ -102,7 +103,8 @@ export const ecouteurProtege = (evenement, handler) => (...args) => {
   const ack = typeof dernier === 'function' ? dernier : () => {};
   const premier = args[0];
   const payload = premier && typeof premier === 'object' && !Array.isArray(premier) ? premier : {};
-  const journaliser = (erreur) => logger.warn(`[realtime] ${evenement} en échec :`, erreur?.message ?? erreur);
+  // `evenement` vient de la liste fermée des écouteurs (jamais du client).
+  const journaliser = (erreur) => journaliserEchecRealtime(`evenement:${evenement}`, erreur);
   try {
     const resultat = handler(payload, ack);
     if (resultat && typeof resultat.catch === 'function') resultat.catch(journaliser);
@@ -211,7 +213,7 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
       socket.data.organizationIds = organisationsLisibles(profile.memberships);
       return next();
     } catch (error) {
-      logger.warn('[realtime] échec d\'authentification :', error.message);
+      journaliserEchecRealtime('authentification', error);
       return next(new Error('UNAUTHORIZED'));
     }
   });
@@ -354,7 +356,7 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
         if (err?.name === 'ApiError' || Number.isInteger(err?.status)) {
           return ack({ ok: false, error: err.code ?? 'SEND_FAILED', message: err.message });
         }
-        logger.warn('[realtime] send_message en échec :', err?.message);
+        journaliserEchecRealtime('send_message', err);
         return ack({ ok: false, error: 'SEND_FAILED' });
       }
     }));
@@ -479,7 +481,8 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
     try {
       await passageFilet();
     } catch (error) {
-      logger.warn('[realtime] filet de révocation en échec :', error?.message ?? error);
+      // Un filet qui échoue n'est plus un simple avertissement.
+      journaliserEchecRealtime('filetRevocation', error, 'error');
     } finally {
       filetEnCours = false;
     }
