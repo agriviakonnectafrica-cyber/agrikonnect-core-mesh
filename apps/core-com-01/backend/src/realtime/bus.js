@@ -131,6 +131,41 @@ export const MOTIFS_REVOCATION = Object.freeze({
 /** Empreinte du jeton d'un socket (on ne conserve jamais le jeton lui-même). */
 export const empreinteJeton = (jeton) => createHash('sha256').update(String(jeton ?? '')).digest('hex');
 
+/**
+ * Q16-A — `session_id` (claim GoTrue) d'un jeton DÉJÀ validé par le fournisseur
+ * d'identité. Décodage seul, sans vérification de signature : n'est utilisé que
+ * pour choisir quels sockets couper (portée OTHERS), jamais pour authentifier.
+ */
+export const sessionIdJeton = (jeton) => {
+  try {
+    const charge = JSON.parse(Buffer.from(String(jeton).split('.')[1] ?? '', 'base64url').toString('utf8'));
+    return typeof charge?.session_id === 'string' ? charge.session_id : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Portées acceptées par la révocation service-à-service (contrat V1 → COMP-05). */
+export const PORTEES_REVOCATION_S2S = Object.freeze({ TOUTES: 'ALL', AUTRES: 'OTHERS' });
+
+/**
+ * Q16-A — révocation demandée par V1 (service-à-service). À la différence de
+ * `revoquerSessionsUtilisateur`, une erreur REMONTE (refus par défaut) : la
+ * route répond 503 et V1 rejoue. Portée `ALL` : tous les sockets du compte ;
+ * `OTHERS` : tous SAUF ceux de la session `sessionGardee` (un socket dont la
+ * session est inconnue est coupé : on ne garde que ce qui est prouvé).
+ * @returns {Promise<number>} sockets coupés sur CETTE instance
+ */
+export const revoquerSessionsS2S = async ({ userId, portee, sessionGardee = null }) => {
+  if (!io) return 0;
+  const sockets = await io.in(roomForUser(userId)).fetchSockets();
+  const cibles = portee === PORTEES_REVOCATION_S2S.AUTRES
+    ? sockets.filter((s) => !sessionGardee || s.data?.sessionId !== sessionGardee)
+    : sockets;
+  cibles.forEach((s) => couper(s, MOTIFS_REVOCATION.DECONNEXION_FORCEE));
+  return cibles.length;
+};
+
 const couper = (socket, motif) => {
   socket.emit('session:revoked', { reason: motif, at: new Date().toISOString() });
   socket.disconnect(true);

@@ -7,6 +7,8 @@
  *   - notifier des utilisateurs (in-app, push) ;
  *   (le SMS sortant n'est plus offert ici depuis le 2026-12-16 : il relève de
  *   COMP-06 / CORE-INT-01 ; la portée `sms` et `POST /sms` ont été retirées) ;
+ *   - (V1 seulement, portée `sessions`, Q16-A) révoquer des sessions : vider le
+ *     cache d'identité (30 s) du compte et couper ses sockets temps réel ;
  *   - (V1 seulement, portée `directory`) pousser les fiches de l'annuaire de
  *     communication : organisations (nom, pays, profil public) et personnes
  *     (nom, langue, téléphone, adhésions actives). C'est la source qui remplace
@@ -40,8 +42,13 @@ import { notifyMany } from '../../shared/events.js';
 import { emitToOrganizations } from '../../realtime/bus.js';
 import { publierEvenement } from '../../ports/eventPublisherPort.js';
 import { importerFiches } from '../../ports/directoryPort.js';
+import { portIdentite } from '../../ports/identityPort.js';
+import { revoquerSessionsS2S, PORTEES_REVOCATION_S2S } from '../../realtime/bus.js';
+import { prisma } from '../../config/prisma.js';
+import { audit } from '../../shared/audit.js';
+import { logger } from '../../shared/http/logger.js';
 
-export const OPERATIONS_INTEGRATION = Object.freeze(['conversations', 'notifications', 'directory']);
+export const OPERATIONS_INTEGRATION = Object.freeze(['conversations', 'notifications', 'directory', 'sessions']);
 
 /** Fonction pure (testée) : `nom:op1|op2,nom2:op1` → Map(nom → Set(op)). Opérations inconnues ignorées. */
 export const lirePortees = (brut = '') => {
@@ -167,6 +174,107 @@ router.post('/directory', writeLimiter, exigerPortee('directory'), idempotenceSe
     }));
     const bilan = await importerFiches({ organizations: req.body.organizations, users });
     success(res, { imported: bilan });
+  }));
+
+/* ═══════════════ Q16-A — révocation de sessions (V1 → COMP-05) ═══════════════
+ *
+ * V1 reste propriétaire des sessions. Après avoir VALIDÉ sa transaction de
+ * révocation (sessions GoTrue supprimées), V1 appelle cette route pour que
+ * COMP-05 n'accepte plus les anciens jetons sans attendre l'expiration de son
+ * cache d'identité (30 s) et coupe immédiatement les sockets du compte.
+ *
+ * Contrat (OpenAPI `src/docs/openapi.json`) :
+ *  - jeton de service + portée `sessions` ; `Idempotency-Key` obligatoire ;
+ *  - origine OBLIGATOIRE et exacte : `X-Source-Bloc: BLOC1`, `X-Source-Version: V1` ;
+ *  - `X-Correlation-Id` (UUID) obligatoire, recopié dans l'audit ;
+ *  - corps `{ userId, scope: ALL|OTHERS, sessionId?, reason }` ; `OTHERS` exige
+ *    `sessionId` (400 sinon : jamais de repli silencieux vers ALL) ;
+ *  - REFUS PAR DÉFAUT : la coupure est appliquée d'abord (sens sûr), puis l'acte
+ *    est audité en transaction dans `comm_audit_events` (relayé, signé HMAC,
+ *    vers COMP-01 / DB_OBS). Échec de la coupure ou de l'audit → 503 : la clé
+ *    d'idempotence est libérée et V1 rejoue (rejouer ne fait que recouper).
+ */
+export const MOTIFS_REVOCATION_V1 = Object.freeze(['LOGOUT', 'SESSIONS_REVOKED', 'ACCOUNT_INACTIVE', 'PASSWORD_CHANGED', 'PASSWORD_RESET']);
+
+export const revocationSchema = z.object({
+  userId: UUID,
+  scope: z.enum([PORTEES_REVOCATION_S2S.TOUTES, PORTEES_REVOCATION_S2S.AUTRES]),
+  sessionId: UUID.optional(),
+  reason: z.enum(MOTIFS_REVOCATION_V1),
+}).strict().superRefine((b, ctx) => {
+  if (b.scope === PORTEES_REVOCATION_S2S.AUTRES && !b.sessionId) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['sessionId'], message: 'sessionId requis pour la portée OTHERS' });
+  }
+  if (b.scope === PORTEES_REVOCATION_S2S.TOUTES && b.sessionId) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['sessionId'], message: 'sessionId interdit pour la portée ALL' });
+  }
+});
+
+/** Origine exigée pour cette route : V1 seulement (Bloc 1), en-têtes exacts. */
+export const exigerOrigineV1 = (req, _res, next) => {
+  const bloc = req.headers['x-source-bloc'];
+  const version = req.headers['x-source-version'];
+  if (bloc !== 'BLOC1' || version !== 'V1') {
+    return next(new ApiError(400, 'Origine exigée : X-Source-Bloc BLOC1 et X-Source-Version V1', { code: 'SOURCE_INCOHERENTE' }));
+  }
+  if (!UUID.safeParse(req.headers['x-correlation-id']).success) {
+    return next(new ApiError(400, 'En-tête X-Correlation-Id (UUID) requis', { code: 'CORRELATION_ID_REQUIRED' }));
+  }
+  return next();
+};
+
+/**
+ * Portée OTHERS sans `sessionId` : 400 explicite (et non le 422 générique de
+ * validation). Jamais de repli silencieux vers ALL, jamais d'ignorance.
+ */
+export const exigerSessionPourAutres = (req, _res, next) => {
+  if (req.body?.scope === PORTEES_REVOCATION_S2S.AUTRES && !req.body?.sessionId) {
+    return next(new ApiError(400, 'sessionId requis pour la portée OTHERS', { code: 'SESSION_ID_REQUIRED' }));
+  }
+  return next();
+};
+
+/** Journal ERROR structuré, sans identifiant de compte ni message brut. */
+const journaliserEchecRevocation = (etape, erreur) => {
+  logger.error('[integration] révocation de sessions en échec', {
+    evenement: 'integration.sessions_revoke_echec',
+    etape,
+    erreur: typeof erreur?.name === 'string' ? erreur.name : 'Error',
+    codeErreur: typeof erreur?.code === 'string' || typeof erreur?.code === 'number' ? erreur.code : null,
+  });
+};
+
+router.post('/sessions/revoke', writeLimiter, exigerPortee('sessions'), exigerOrigineV1, exigerSessionPourAutres, idempotenceService('sessions'), validate(revocationSchema),
+  asyncHandler(async (req, res) => {
+    const { userId, scope, sessionId, reason } = req.body;
+    // 1. Coupure (sens sûr d'abord) : cache d'identité puis sockets.
+    let entreesCache = 0;
+    let sockets = 0;
+    try {
+      entreesCache = portIdentite().oublierUtilisateur?.(userId) ?? 0;
+      sockets = await revoquerSessionsS2S({ userId, portee: scope, sessionGardee: sessionId ?? null });
+    } catch (erreur) {
+      journaliserEchecRevocation('coupure', erreur);
+      throw new ApiError(503, 'Révocation momentanément impossible, à rejouer', { code: 'REVOCATION_UNAVAILABLE' });
+    }
+    // 2. Audit transactionnel (outbox relayée et signée vers DB_OBS) : sans acte, pas d'accusé.
+    try {
+      await prisma.$transaction(async (tx) => audit({
+        db: tx,
+        action: 'comm.session.revoked',
+        resource: 'USER',
+        resourceId: userId,
+        req,
+        newValue: {
+          scope, reason, sockets, cacheEntries: entreesCache,
+          service: req.service.name, correlationId: req.headers['x-correlation-id'],
+        },
+      }));
+    } catch (erreur) {
+      journaliserEchecRevocation('audit', erreur);
+      throw new ApiError(503, 'Audit indisponible : révocation à rejouer', { code: 'AUDIT_UNAVAILABLE' });
+    }
+    success(res, { revoked: true, scope, sockets, cacheEntries: entreesCache });
   }));
 
 export default router;

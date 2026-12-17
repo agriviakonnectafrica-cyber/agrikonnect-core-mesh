@@ -1480,6 +1480,165 @@
         }
       }
     },
+    "/api/v1/integration/sessions/revoke": {
+      "post": {
+        "tags": [
+          "Intégration V1→V10"
+        ],
+        "summary": "Révocation de sessions (V1 → communication, Q16-A)",
+        "description": "Portée `sessions` (à n'accorder qu'à V1, propriétaire des sessions). Appelée par V1 APRÈS validation de sa transaction de révocation : vide le cache d'identité (30 s) du compte et coupe ses sockets temps réel (`ALL` : tous ; `OTHERS` : tous sauf ceux de la session `sessionId`). Origine exacte obligatoire (`X-Source-Bloc: BLOC1`, `X-Source-Version: V1`). Refus par défaut : coupure appliquée d'abord, puis acte audité en transaction (`comm_audit_events`, relayé et signé HMAC vers COMP-01 / DB_OBS) ; échec de la coupure ou de l'audit → 503, clé d'idempotence libérée, V1 rejoue. Un jeton révoqué est ensuite refusé par V1 (401/403) en REST comme à la reconnexion Socket.IO.",
+        "security": [
+          {
+            "serviceAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Source-Bloc",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BLOC1"
+              ]
+            }
+          },
+          {
+            "name": "X-Source-Version",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "V1"
+              ]
+            }
+          },
+          {
+            "name": "X-Correlation-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "userId",
+                  "scope",
+                  "reason"
+                ],
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "ALL",
+                      "OTHERS"
+                    ]
+                  },
+                  "sessionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Session GoTrue à CONSERVER. Obligatoire pour OTHERS (400 sinon), interdite pour ALL."
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "LOGOUT",
+                      "SESSIONS_REVOKED",
+                      "ACCOUNT_INACTIVE",
+                      "PASSWORD_CHANGED",
+                      "PASSWORD_RESET"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Révocation appliquée et auditée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "revoked": {
+                          "type": "boolean"
+                        },
+                        "scope": {
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "OTHERS"
+                          ]
+                        },
+                        "sockets": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "cacheEntries": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Origine, X-Correlation-Id ou sessionId (portée OTHERS) manquant ou invalide"
+          },
+          "401": {
+            "description": "Jeton de service absent ou invalide"
+          },
+          "403": {
+            "description": "Portée `sessions` non accordée à ce service"
+          },
+          "409": {
+            "description": "Requête de même clé idempotente en cours"
+          },
+          "422": {
+            "description": "Corps invalide"
+          },
+          "503": {
+            "description": "Coupure ou audit indisponible : rejouer (REVOCATION_UNAVAILABLE / AUDIT_UNAVAILABLE)"
+          }
+        }
+      }
+    },
     "/api/v1/messaging/attachments/upload-url": {
       "post": {
         "tags": [

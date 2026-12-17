@@ -13,6 +13,7 @@ import { visibiliteDerniereVue } from '../modules/commProfile/accusesLecture.js'
 import {
   organisationsLisibles,
   empreinteJeton,
+  sessionIdJeton,
   passageFilet,
   setIo,
   roomForOrganization,
@@ -199,6 +200,8 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
       socket.data.jeton = token ?? null;
       // W13 : empreinte du jeton (jamais le jeton) pour couper CETTE session à la déconnexion.
       socket.data.jetonEmpreinte = empreinteJeton(token);
+      // Q16-A : session GoTrue du jeton (portée OTHERS d'une révocation V1).
+      socket.data.sessionId = token ? sessionIdJeton(token) : null;
       socket.data.expiration = expirationJeton(token);
       // Instantané de connexion : sert UNIQUEMENT à choisir les rooms initiales.
       // Les actions sensibles relisent le profil (`chargerProfilActif`).

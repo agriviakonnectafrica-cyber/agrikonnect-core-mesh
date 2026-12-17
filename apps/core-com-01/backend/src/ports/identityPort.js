@@ -159,6 +159,8 @@ export const creerAdaptateurLocal = ({ supabaseClient, annuaire, identitesDev } 
     async sourceDe(userId) {
       return (await chargerContexte(userId))?.source ?? null;
     },
+    /** Q16-A : aucun cache d'identité dans cet adaptateur, rien à oublier. */
+    oublierUtilisateur: () => 0,
   };
 };
 
@@ -266,6 +268,22 @@ export const creerAdaptateurHttp = ({
       return profil && profil.id === userId ? profil : null;
     },
     viderCache: () => cache.clear(),
+    /**
+     * Q16-A — révocation reçue de V1 (`POST /integration/sessions/revoke`) :
+     * oublie TOUTES les entrées du cache (30 s) appartenant à `userId`. Le
+     * prochain usage d'un de ses jetons est revalidé par V1, qui le refuse si
+     * sa session a été révoquée. Renvoie le nombre d'entrées retirées.
+     */
+    oublierUtilisateur: (userId) => {
+      let retirees = 0;
+      for (const [cle, entree] of cache) {
+        if (entree.valeur?.id === userId) {
+          cache.delete(cle);
+          retirees += 1;
+        }
+      }
+      return retirees;
+    },
   };
 };
 
