@@ -72,6 +72,13 @@ const DEFAULTS = {
  */
 const UNIQUE_FIELDS = {
   notification: ['dedupeKey'],
+  /*
+   * `@@unique([key, scope])` (schema.prisma, modèle IdempotencyKey) : un
+   * tableau désigne une contrainte COMPOSÉE. Sans elle, une clé rejouée
+   * recréait une ligne au lieu de lever P2002, et le rejeu idempotent
+   * (`Idempotent-Replayed`) ne pouvait pas être prouvé avec ce double.
+   */
+  idempotencyKey: [['key', 'scope']],
 };
 
 /**
@@ -301,13 +308,15 @@ export const createFakePrisma = (initial = {}) => {
           erreur.code = 'P2012';
           throw erreur;
         }
-        for (const field of UNIQUE_FIELDS[model] ?? []) {
-          const value = data[field];
-          if (value === null || value === undefined) continue;
-          if (rows().some((candidate) => candidate[field] === value)) {
-            const error = new Error(`Contrainte d'unicité violée sur ${model}.${field}`);
+        for (const contrainte of UNIQUE_FIELDS[model] ?? []) {
+          // Champ simple ou contrainte composée (tableau de champs), comme en SQL :
+          // une valeur `null` dans la contrainte ne viole jamais l'unicité.
+          const champs = Array.isArray(contrainte) ? contrainte : [contrainte];
+          if (champs.some((champ) => data[champ] === null || data[champ] === undefined)) continue;
+          if (rows().some((candidate) => champs.every((champ) => candidate[champ] === data[champ]))) {
+            const error = new Error(`Contrainte d'unicité violée sur ${model}.${champs.join('+')}`);
             error.code = 'P2002';
-            error.meta = { target: [field] };
+            error.meta = { target: champs };
             throw error;
           }
         }

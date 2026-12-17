@@ -63,7 +63,15 @@ export const audit = async ({
   } catch (error) {
     // Hors transaction, l'audit ne doit jamais faire échouer l'action métier,
     // mais l'échec doit être visible dans les logs d'exploitation.
-    logger.error('Échec de l\'écriture du journal d\'audit :', error);
+    // Zéro PII (mission V1-COREMESH) : le message brut d'une erreur Prisma peut
+    // contenir des valeurs (identifiants, adresses) ; seuls nom, code et action
+    // sont journalisés.
+    logger.error('Échec de l\'écriture du journal d\'audit', {
+      evenement: 'audit.ecriture_echec',
+      action,
+      erreur: typeof error?.name === 'string' ? error.name : 'Error',
+      codeErreur: typeof error?.code === 'string' || typeof error?.code === 'number' ? error.code : null,
+    });
     if (strict) throw error;
   }
 };
