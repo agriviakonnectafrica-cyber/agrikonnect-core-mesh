@@ -52,6 +52,8 @@ import { rejectOperators } from './middleware/validate.js';
 import { notFound } from './shared/http/notFound.js';
 import * as Sentry from '@sentry/node';
 import { errorHandler, normaliserErreur } from './shared/http/errorHandler.js';
+import { FORMAT_JOURNAL, logger as journalApp } from './shared/http/logger.js';
+import { middlewareMetriques } from './shared/observability/metriquesHttp.js';
 import { doitSignaler } from './shared/observability/sentryScrub.js';
 import { middlewareErreurSentry } from './shared/observability/sentryExpress.js';
 import { ApiError } from './shared/errors/ApiError.js';
@@ -137,7 +139,18 @@ export const createApp = () => {
   });
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
   app.use(rejectOperators);
-  app.use(morgan(env.isProd ? 'combined' : 'dev'));
+  /*
+   * Phase 4 — journal d'accès et métriques HTTP. En format JSON (production) :
+   * une ligne structurée par requête (chemin sans chaîne de requête, statut,
+   * durée, X-Request-Id) à la place de morgan. Les métriques (fenêtre 5 min)
+   * alimentent les alertes Day-2 dans tous les cas.
+   */
+  if (FORMAT_JOURNAL === 'json') {
+    app.use(middlewareMetriques({ journal: journalApp }));
+  } else {
+    app.use(morgan(env.isProd ? 'combined' : 'dev'));
+    app.use(middlewareMetriques());
+  }
 
   // ─── Limitation de débit ────────────────────────────────────
   app.use(env.apiPrefix, globalLimiter);

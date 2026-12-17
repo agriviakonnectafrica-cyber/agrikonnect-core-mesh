@@ -9,6 +9,8 @@ import { avertissementPush } from './integrations/push.js';
 import { env } from './config/env.js';
 import { prisma } from './config/prisma.js';
 import { logger } from './shared/http/logger.js';
+import { appliquerDelaisHttp, creerArretPropre } from './shared/http/serveurHttp.js';
+import { demarrerSurveillanceHttp } from './shared/observability/metriquesHttp.js';
 import {
   evaluerServicesExternes,
   formaterRapport,
@@ -70,6 +72,12 @@ const server = app.listen(env.PORT, '0.0.0.0', () => {
 const io = env.REALTIME_ENABLED === 'false' ? null : attachRealtime(server);
 
 /*
+ * P4-5 — délais keep-alive supérieurs à ceux du proxy de l'hébergeur (sinon
+ * 502 intermittents sur connexion réutilisée). Valeurs dans `serveurHttp.js`.
+ */
+appliquerDelaisHttp(server);
+
+/*
  * Appels audio : contradiction visible au démarrage (demandés mais LiveKit
  * absent), et rappel que la sonnerie temps réel dépend de Socket.IO.
  */
@@ -86,28 +94,32 @@ const io = env.REALTIME_ENABLED === 'false' ? null : attachRealtime(server);
 /** Tâches planifiées (expirations, SLO, purges) — voir `src/jobs/index.js`. */
 startScheduler();
 
-/** Arrêt propre : on cesse d'accepter des requêtes, puis on ferme la base. */
-const shutdown = async (signal) => {
-  logger.warn(`${signal} reçu — arrêt en cours…`);
+/*
+ * Phase 4 — alertes Day-2 : taux de 5xx et latence p95 évalués chaque minute.
+ * Une ligne `alerte` (JSON en production) à chaque déclenchement / résolution,
+ * relayée à Sentry quand il est actif (sans effet sinon).
+ */
+const arreterSurveillanceHttp = demarrerSurveillanceHttp({
+  journal: logger,
+  signaler: (alerte) => Sentry.captureMessage(`[alerte] ${alerte.type} — ${alerte.mode}`, 'error'),
+});
 
-  stopScheduler();
-  io?.close();
-  server.close(async () => {
-    try {
-      await prisma.$disconnect();
-      // Envoie les erreurs encore en file avant de quitter (sans effet si Sentry est inactif).
-      await Sentry.close(2000).catch(() => {});
-      logger.info('Connexions fermées. Bye 👋');
-      process.exit(0);
-    } catch (error) {
-      logger.error('Erreur lors de l\'arrêt :', error);
-      process.exit(1);
-    }
-  });
-
-  // Filet de sécurité si des connexions traînent.
-  setTimeout(() => process.exit(1), 10_000).unref();
-};
+/**
+ * Arrêt propre (SIGTERM de l'hébergeur, SIGINT local) : exécuté une seule fois.
+ * On cesse d'accepter des requêtes, on ferme les connexions inactives, on
+ * laisse finir les requêtes en cours, puis on libère la base et Sentry.
+ * Sortie forcée en échec après 10 s si des connexions traînent.
+ */
+const shutdown = creerArretPropre({
+  server,
+  avantFermeture: [stopScheduler, arreterSurveillanceHttp, () => io?.close()],
+  liberations: [
+    () => prisma.$disconnect(),
+    // Envoie les erreurs encore en file avant de quitter (sans effet si Sentry est inactif).
+    () => Sentry.close(2000).catch(() => {}),
+  ],
+  journal: logger,
+});
 
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));

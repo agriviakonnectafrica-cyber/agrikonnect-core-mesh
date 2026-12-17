@@ -8,7 +8,9 @@
     "postinstall": "prisma generate",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "node --test tests/e2e/*.e2e.test.mjs",
-    "check": "node scripts/check-syntax.mjs",
+    "check": "node scripts/check-syntax.mjs && npm run -s lint && npm run -s check:imports-dynamiques",
+    "lint": "eslint src scripts tests",
+    "check:imports-dynamiques": "node scripts/check-imports-dynamiques.mjs",
     "test:db:prepare": "node scripts/test-db/schema-isole.mjs push",
     "test:db": "node --test --test-concurrency=1 tests/db/*.db.test.mjs",
     "check:contracts": "node scripts/sync-openapi.mjs --check && node scripts/generate-event-schemas.mjs --check"
@@ -36,5 +38,9 @@
     "twilio": "^5.3.7",
     "uuid": "^11.0.3",
     "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "globals": "16.5.0"
   }
 }

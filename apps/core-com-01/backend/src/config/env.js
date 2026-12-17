@@ -264,6 +264,12 @@ const schema = z.object({
    */
   ALERT_RENOTIFY_HOURS: z.coerce.number().min(0).default(24),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  /**
+   * Format des journaux (Phase 4) : `json` = une ligne JSON par événement,
+   * lisible par l'agrégateur de l'hébergeur ; `texte` = lecture humaine.
+   * Absent : `json` en production, `texte` ailleurs.
+   */
+  LOG_FORMAT: z.preprocess(emptyToUndefined, z.enum(['json', 'texte']).optional()),
 });
 
 const parsed = schema.safeParse(process.env);
