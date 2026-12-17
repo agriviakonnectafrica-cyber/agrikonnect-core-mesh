@@ -1,10 +1,10 @@
 {
   "reference": "CORE-COM-ADD-02",
   "statut": "PROPOSED",
-  "genereLe": "2026-12-16T20:10:37Z",
+  "genereLe": "2026-12-17T20:25:33Z",
   "api": {
-    "paths": 40,
-    "operations": 47
+    "paths": 41,
+    "operations": 48
   },
   "schemas": 3,
   "negativeCases": 19,
@@ -52,7 +52,7 @@
       "id": "API-007",
       "controle": "Parité exacte avec le contrat servi par COMP-05",
       "resultat": "PASS",
-      "details": "{'manquantes': [], 'en_trop': [], 'operations': 47}"
+      "details": "{'manquantes': [], 'en_trop': [], 'operations': 48}"
     },
     {
       "id": "API-008",

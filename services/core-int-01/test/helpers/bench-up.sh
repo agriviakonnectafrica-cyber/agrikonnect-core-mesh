@@ -218,17 +218,34 @@ for key in int01-audit-integrity obs01-audit-integrity; do
   "${VAULT_BIN}" read "transit/keys/${key}" >/dev/null 2>&1 || "${VAULT_BIN}" write -f "transit/keys/${key}" >/dev/null 2>&1
 done
 
+# Secrets de banc INT-01 (Keycloak M2M + connecteur simulé) : GÉNÉRÉS au premier
+# banc (aléatoires, 192 bits), conservés hors dépôt en mode 600, réutilisés
+# ensuite. Plus aucune valeur littérale dans le dépôt (Phase 4, point 2.7).
+SECRETS_INT01="${TEST_ROOT}/secrets/int01-banc.json"
+python3 - "${SECRETS_INT01}" <<'PY'
+import json, os, secrets, sys
+chemin = sys.argv[1]
+if not os.path.exists(chemin):
+    valeurs = {cle: secrets.token_hex(24) for cle in ('service', 'audit', 'erp')}
+    descripteur = os.open(chemin, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descripteur, 'w') as f:
+        json.dump(valeurs, f)
+os.chmod(chemin, 0o600)  # propriétaire seul
+print('[bench] secrets INT-01 : prêts (valeurs non affichées)')
+PY
+
 # Secrets et paramètres KV v2 (valeurs de BANC uniquement).
 python3 - <<PY
 import json, urllib.request
 tok = open('${TEST_ROOT}/secrets/vault-root.token').read().strip()
+banc = json.load(open('${SECRETS_INT01}'))
 def put(path, data):
     req = urllib.request.Request(f"http://127.0.0.1:18200/v1/secret/data/{path}",
         data=json.dumps({"data": data}).encode(), method='POST',
         headers={'X-Vault-Token': tok, 'Content-Type': 'application/json'})
     urllib.request.urlopen(req).read()
-put('core/int-01/connectors/erp-legacy/credentials', {'username': 'erp-svc', 'password': 'bench-only-not-production'})
-put('core/int-01/audit/client-credentials', {'clientId': 'core-int-01-audit', 'clientSecret': 'int01-bench-audit-secret'})
+put('core/int-01/connectors/erp-legacy/credentials', {'username': 'erp-svc', 'password': banc['erp']})
+put('core/int-01/audit/client-credentials', {'clientId': 'core-int-01-audit', 'clientSecret': banc['audit']})
 params = json.load(open('${RACINE}/infra/config/81-parameters.json'))
 liste = params['parameters'] if isinstance(params, dict) else params
 data = {}
@@ -284,13 +301,18 @@ for nom in ['core_int_01.read','core_int_01.write','core_int_01.operate','core_o
         print('[bench] scope',nom,s)
 existants={x['name']:x for x in (req('GET','/admin/realms/agrikonnect-test/client-scopes',token=tok)[1] or [])}
 clients={}
-for cid, secret in [('core-int-01-service','int01-bench-client-secret'),('core-int-01-audit','int01-bench-audit-secret')]:
+banc=json.load(open('/tmp/agrikonnect-core-mesh-test/secrets/int01-banc.json'))
+for cid, secret in [('core-int-01-service',banc['service']),('core-int-01-audit',banc['audit'])]:
     s,_=req('POST','/admin/realms/agrikonnect-test/clients',
             {'clientId':cid,'enabled':True,'serviceAccountsEnabled':True,'publicClient':False,
              'standardFlowEnabled':False,'directAccessGrantsEnabled':False,'secret':secret,
              'attributes':{'access.token.lifespan':'300'}},tok)
     lst=req('GET',f'/admin/realms/agrikonnect-test/clients?clientId={cid}',token=tok)[1]
     clients[cid]=lst[0]['id']
+    # Client déjà présent (Keycloak conservé entre deux bancs) : secret réaligné.
+    rep=req('GET',f"/admin/realms/agrikonnect-test/clients/{clients[cid]}",token=tok)[1]
+    rep['secret']=secret
+    req('PUT',f"/admin/realms/agrikonnect-test/clients/{clients[cid]}",rep,tok)
     print('[bench] client',cid,s)
 for nom in ['core_int_01.read','core_int_01.write','core_int_01.operate']:
     req('PUT',f"/admin/realms/agrikonnect-test/clients/{clients['core-int-01-service']}/default-client-scopes/{existants[nom]['id']}",token=tok)
@@ -303,7 +325,7 @@ for cid, aud in [('core-int-01-service','core-int-01'),('core-int-01-audit','cor
             {'name':f'audience-{aud}','protocol':'openid-connect','protocolMapper':'oidc-audience-mapper',
              'config':{'included.custom.audience':aud,'id.token.claim':'false','access.token.claim':'true'}},tok)
     print('[bench] audience',cid,'->',aud,s)
-json.dump({'core-int-01-service':'int01-bench-client-secret','core-int-01-audit':'int01-bench-audit-secret'},
+json.dump({'core-int-01-service':banc['service'],'core-int-01-audit':banc['audit']},
           open('/tmp/agrikonnect-core-mesh-test/secrets/int01-m2m-client.json','w'))
 import os
 os.chmod('/tmp/agrikonnect-core-mesh-test/secrets/int01-m2m-client.json', 0o600)  # secrets clients : propriétaire seul

@@ -41,13 +41,10 @@ FACTORY_VALUES = {'FAKE-PW-VALUE-123', 'FAKE-KEY-SUPERSECRETVALUE0123456789',
                   # documentée par HashiCorp. Il n'ouvre qu'un Vault éphémère de
                   # banc de test et n'est jamais un secret d'environnement.
                   'test-root-token-not-production',
-                  # Valeurs de BANC du service INT-01 (clients Keycloak M2M et
-                  # identifiants du connecteur simulé), recréées à chaque banc par
-                  # `test/helpers/bench-up.sh`. Porte Q20-C : les 4 mots de passe
-                  # de rôles PostgreSQL (int01-*/obs-*) ne sont PLUS exemptés, ils
-                  # sont générés par infra/scripts/secrets-banc-pg.sh.
-                  'int01-bench-client-secret', 'int01-bench-audit-secret',
-                  'bench-only-not-production',
+                  # Les 3 valeurs de BANC INT-01 (clients Keycloak M2M, connecteur
+                  # simulé) ne sont PLUS exemptées : bench-up.sh les génère
+                  # (int01-banc.json, mode 600, hors dépôt). Porte Q20-C : idem
+                  # pour les 4 mots de passe de rôles PostgreSQL (secrets-banc-pg.sh).
                   # Valeurs FACTICES des tests de masquage du socle, de l'OBS, du SDK
                   # et des tests e2e de CORE-COM : chacune existe pour prouver
                   # qu'elle n'apparaît JAMAIS dans une réponse ou un journal.

@@ -26,7 +26,7 @@ Le détail lisible par machine est dans `revision.json`, validé par `schemas/re
 
 | Élément | Rôle |
 |---|---|
-| `CORE-API-CONTRACTS-ADD-COM-02/openapi/core-com-01.add-02.openapi.yaml` | OpenAPI **3.1** de COMP-05 après révision : 40 chemins, 47 opérations, généré depuis le contrat que l'application sert |
+| `CORE-API-CONTRACTS-ADD-COM-02/openapi/core-com-01.add-02.openapi.yaml` | OpenAPI **3.1** de COMP-05 après révision : 41 chemins, 48 opérations, généré depuis le contrat que l'application sert |
 | `CORE-API-CONTRACTS-ADD-COM-02/CORE-API-CONTRACTS-ADD-COM-02.md` | Écart d'ADD-01 à ADD-02, et l'écart corrigé du contrat servi |
 | `schemas/` | JSON Schema **2020-12** : opération hors ligne, demande SMS vers COMP-06, révision |
 | `examples/` | Une instance valide par schéma |

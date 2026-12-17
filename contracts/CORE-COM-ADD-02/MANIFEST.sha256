@@ -1,8 +1,8 @@
-79be963d17e0aa00c5cfaf695e331325b62c44993dbecbea5c4104982cf076cb *CORE-API-CONTRACTS-ADD-COM-02/CORE-API-CONTRACTS-ADD-COM-02.md
-4452d478bed03807b73bae6e7bb79ab43dc9827c41d8af7e41160ea35ae1fde1 *CORE-API-CONTRACTS-ADD-COM-02/openapi/core-com-01.add-02.openapi.yaml
-50b8a71e45f3bf28791040a3e8206f8b20e5043645099e7110fa1f6e8922b9bb *README.md
+74420b022f9c571d79baa5cdd14d730cad4a92ad21ac9d1da0a5c72c3747aa75 *CORE-API-CONTRACTS-ADD-COM-02/CORE-API-CONTRACTS-ADD-COM-02.md
+954025f158df8f024bd1204fc2f75e7e56a4451abcb48a5b3bde78daaf5406be *CORE-API-CONTRACTS-ADD-COM-02/openapi/core-com-01.add-02.openapi.yaml
+c8a676953a3aa853fc5430a6b42411540eb3046b0cd5b51268541e7b5cb71bcb *README.md
 4ce9c70f8dffd06021676b3eefdc31e5c7f7d910d69440ea283dbf3da1acea3e *evidence/negative-results.json
-b9bf1007c54f32b1d269d8acd103f050e05caf0dce7a305a45c392420a6e45b2 *evidence/verification.json
+1f36cb2f8b3e90edc87ab8e4f3482401ade794ec20ec86b389b10afd0010c81d *evidence/verification.json
 4d3d8cf48a7e80d987b2a08f6c475045bb03a8642d443dc2a7a9aaef18c74e3b *examples/outbound-sms-request.json
 6fe1959ce405b0b0e78c5a72fc316890a53607f8452a57602358792b767d9685 *examples/sync-operation.comm-message.json
 12adcf426e0c0b658270cb8d5cde7e7607e058a55b713f4dbab29af3b6a0b3a9 *revision.json

@@ -444,7 +444,8 @@ export const attachRealtime = (httpServer, { intervalleFiletMs = env.REALTIME_RE
     });
 
     socket.on('disconnect', (reason) => {
-      logger.debug?.(`[realtime] déconnexion ${userId} (${reason})`);
+      // Sans identifiant d'utilisateur (journaux sans PII ni identifiant, point 2C) : motif seul.
+      logger.debug?.(`[realtime] déconnexion (${reason})`);
     });
 
     const conversationIds = await loadConversationRooms(organizationIds).catch(() => []);

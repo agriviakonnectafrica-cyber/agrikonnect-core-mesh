@@ -6,7 +6,7 @@ Statut : **PROPOSED**. Fichier : `openapi/core-com-01.add-02.openapi.yaml` (Open
 
 | | ADD-01 (2026-12-10) | ADD-02 (2026-12-16) |
 |---|---|---|
-| Chemins / opérations | 53 / 63 | 40 / 47 |
+| Chemins / opérations | 53 / 63 | 41 / 48 |
 | Statuts 24 h | présents | **retirés** (tables gelées) |
 | SMS | `/sms/*`, `/integration/sms`, webhook Twilio | **retirés**, transférés à CORE-INT-01 (COMP-06) |
 | Appels | audio | audio seul, vidéo exclue (contrôle API-006) |
@@ -25,14 +25,13 @@ ADD-01 n'est pas modifié : il garde la trace de la cible d'origine.
 
 Le contrôle API-007 vérifie la parité exacte des opérations avec le contrat servi.
 
-## 3. Écart corrigé du contrat servi
+## 3. Écarts du contrat servi, corrigés à la source
 
-Deux opérations du contrat servi ne déclarent pas le paramètre de leur chemin :
+- **Paramètres de chemin non déclarés** : `DELETE /api/v1/comm/me/push-devices/{id}` et `DELETE /api/v1/messaging/blocks/{userId}` ne déclaraient pas leur paramètre. ADD-02 les complétait au départ (`x-completed-by`). Depuis `322a9f0`, le contrat servi les déclare lui-même, et `sync-openapi --check` refuse tout paramètre de chemin non déclaré.
+- **Webhook LiveKit** : son schéma de sécurité est `livekitWebhookSignature`, et non un jeton utilisateur.
+- **Route S2S ajoutée** : `POST /api/v1/integration/sessions/revoke` (révocation de sessions entre services), ajoutée en `8482ab6`.
 
-- `DELETE /api/v1/comm/me/push-devices/{id}` ;
-- `DELETE /api/v1/messaging/blocks/{userId}`.
-
-La route Express le porte bien. ADD-02 le déclare, marqué `x-completed-by: CORE-COM-ADD-02`. Le contrat servi n'a pas été modifié dans ce lot ; sa correction est à faire à la prochaine évolution de COMP-05.
+Le 2026-12-17, ADD-02 a été régénéré par `tools/generate_add_com_02.py` : 41 chemins et 48 opérations. Avant cette régénération, le contrôle API-007 était en échec depuis `8482ab6`, à cause de cette route absente.
 
 ## 4. Demande SMS vers COMP-06
 
