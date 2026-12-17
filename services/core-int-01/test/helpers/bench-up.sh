@@ -265,10 +265,12 @@ if ! curl -s -o /dev/null --max-time 3 http://127.0.0.1:18080/realms/master; the
         https://github.com/keycloak/keycloak/releases/download/26.0.7/keycloak-26.0.7.tar.gz \
       && tar xzf kc.tar.gz && rm kc.tar.gz )
   fi
+  # Écoute sur la boucle locale SEULEMENT (Keycloak de banc, admin de banc) : comme
+  # Vault (127.0.0.1:18200) et PostgreSQL (127.0.0.1:55433), jamais sur le réseau.
   ( cd "${KEYCLOAK_HOME}" && JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 PATH=/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH \
     KC_BOOTSTRAP_ADMIN_USERNAME=admin KC_BOOTSTRAP_ADMIN_PASSWORD=admin-test-only \
     JAVA_OPTS="${KC_JAVA_OPTS:--Xms24m -Xmx192m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -XX:MaxDirectMemorySize=16m -XX:ReservedCodeCacheSize=32m}" \
-    setsid nohup ./bin/kc.sh start-dev --http-port=18080 --hostname-strict=false --http-host=0.0.0.0 \
+    setsid nohup ./bin/kc.sh start-dev --http-port=18080 --hostname-strict=false --http-host=127.0.0.1 \
     >"${TEST_ROOT}/logs/keycloak.log" 2>&1 </dev/null & )
   for _ in $(seq 1 60); do
     curl -s -o /dev/null --max-time 3 http://127.0.0.1:18080/realms/master && break
