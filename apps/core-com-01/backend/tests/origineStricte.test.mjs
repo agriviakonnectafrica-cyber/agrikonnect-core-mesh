@@ -5,8 +5,11 @@
  *   OS-2 `true` : origine obligatoire (400 SOURCE_INCOHERENTE), Idempotency-Key
  *        obligatoire sur écriture (400), lecture sans clé admise, exemptions
  *        (santé, documentation, webhook LiveKit), topologie absente → 503 ;
- *   OS-3 même clé + corps différent : 409 en `true`, rejeu historique en `false` ;
+ *   OS-3 même clé + corps différent : 409 dans les DEUX états (arbitrage du
+ *        fondateur du 2026-12-18 : plus de rejeu historique en `false`) ;
  *        même clé + même corps : rejeu (`Idempotent-Replayed`) dans les deux états.
+ *   OS-5 envoi de message en `false` : même requête rejouée ; texte différent
+ *        ou autre conversation sous la même clé → 409.
  */
 import './helpers/pinTestEnv.mjs';
 
@@ -108,7 +111,7 @@ const executer = (mw, req) => new Promise((resolve) => {
   });
 });
 
-test('OS-3 — même clé + corps différent : 409 en true, rejeu historique en false ; même corps : rejeu', async () => {
+test('OS-3 — même clé + corps différent : 409 dans les deux états ; même corps : rejeu', async () => {
   const { restore } = await withFakePrisma(prisma, {});
   try {
     const mw = idempotency('comm.test.os3');
@@ -122,12 +125,9 @@ test('OS-3 — même clé + corps différent : 409 en true, rejeu historique en 
         const meme = await executer(mw, req({ a: 1 }, cle));
         assert.equal(meme.rejoue, 'true', `${etat} : même corps rejoué`);
         const autre = await executer(mw, req({ a: 2 }, cle));
-        if (etat === 'true') {
-          assert.equal(autre.statut, 409);
-          assert.equal(autre.code, 'IDEMPOTENCY_KEY_REUSED');
-        } else {
-          assert.equal(autre.rejoue, 'true', 'false : comportement historique inchangé');
-        }
+        // Arbitrage du 2026-12-18 : 409 dans TOUS les modes (jamais de rejeu d'une autre requête).
+        assert.equal(autre.statut, 409, `${etat} : corps différent refusé`);
+        assert.equal(autre.code, 'IDEMPOTENCY_KEY_REUSED');
       });
     }
   } finally { restore(); }
@@ -156,6 +156,35 @@ test('OS-4 — clé d’envoi de message : la conversation fait partie de l’em
       const autre = await executer(mw, req('conv-BBBBBBBBBBBB', cle));
       assert.equal(autre.statut, 409, 'autre conversation sous la même clé : conflit');
       assert.equal(autre.code, 'IDEMPOTENCY_KEY_REUSED');
+    });
+  } finally { restore(); }
+});
+
+/*
+ * OS-5 (arbitrage du fondateur du 2026-12-18) — `COREMESH_ORIGINE_STRICTE=false`,
+ * route d'envoi de message : la règle « même clé + requête différente = 409 »
+ * s'applique aussi en compatibilité (version mixte).
+ */
+test('OS-5 — false : envoi de message, même requête rejouée ; texte différent ou autre conversation → 409', async () => {
+  const { restore } = await withFakePrisma(prisma, {});
+  try {
+    const mw = idempotency('comm.message.post', { facultatif: true, avecParametres: true });
+    const req = (conversation, texte, cle) => ({
+      method: 'POST', headers: { 'idempotency-key': cle }, params: { id: conversation },
+      body: { body: texte }, user: { id: 'u1' },
+    });
+    await avecDrapeau('false', async () => {
+      const cle = 'cle-message-os5-0001';
+      const premier = await executer(mw, req('conv-AAAAAAAAAAAA', 'Bonjour', cle));
+      assert.equal(premier.statut, 201);
+      const meme = await executer(mw, req('conv-AAAAAAAAAAAA', 'Bonjour', cle));
+      assert.equal(meme.rejoue, 'true', 'même requête : rejeu');
+      const texte = await executer(mw, req('conv-AAAAAAAAAAAA', 'Bonjour !', cle));
+      assert.equal(texte.statut, 409, 'texte différent : conflit');
+      assert.equal(texte.code, 'IDEMPOTENCY_KEY_REUSED');
+      const fil = await executer(mw, req('conv-BBBBBBBBBBBB', 'Bonjour', cle));
+      assert.equal(fil.statut, 409, 'autre conversation : conflit');
+      assert.equal(fil.code, 'IDEMPOTENCY_KEY_REUSED');
     });
   } finally { restore(); }
 });

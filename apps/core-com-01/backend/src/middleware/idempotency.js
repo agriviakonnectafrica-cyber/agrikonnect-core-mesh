@@ -11,7 +11,6 @@ import { success } from '../shared/http/response.js';
 import { translateMessage } from '../shared/i18n/index.js';
 import { ApiError } from '../shared/errors/ApiError.js';
 import { logger } from '../shared/http/logger.js';
-import { origineStricte } from './origineCoreMesh.js';
 
 /**
  * Idempotence des créations sensibles (CDC §13.2) :
@@ -56,7 +55,7 @@ export const idempotency = (scope, { facultatif = false, avecParametres = false 
    */
   const value = cleIdempotence(req.user?.id, key);
   const where = { key_scope: { key: value, scope } };
-  // Q14-B : empreinte du corps (colonne existante `requestHash`), comparée au rejeu en origine stricte.
+  // Q14-B : empreinte du corps (colonne existante `requestHash`), comparée à chaque rejeu (tous modes).
   const empreinte = empreinteRequete(
     scope,
     null,
@@ -81,7 +80,13 @@ export const idempotency = (scope, { facultatif = false, avecParametres = false 
     try {
       const existing = await prisma.idempotencyKey.findUnique({ where });
       if (existing && existing.responseStatus !== null && existing.responseStatus !== undefined) {
-        if (origineStricte() && existing.requestHash && existing.requestHash !== empreinte) {
+        /*
+         * Arbitrage du fondateur du 2026-12-18 : même clé + requête différente
+         * → 409 dans TOUS les modes, y compris `COREMESH_ORIGINE_STRICTE=false`
+         * (l'ancien rejeu de la réponse d'une AUTRE requête est supprimé). Une
+         * clé sans empreinte (antérieure à Q14-B, expirée sous 24 h) est rejouée.
+         */
+        if (existing.requestHash && existing.requestHash !== empreinte) {
           return next(erreurCleReutilisee());
         }
         res.setHeader('Idempotent-Replayed', 'true');
@@ -136,7 +141,8 @@ export const idempotency = (scope, { facultatif = false, avecParametres = false 
  *
  *  - portée : clé client cloisonnée par UTILISATEUR et ORGANISATION ACTIVE ;
  *  - empreinte : SHA-256(portée, organisation, corps validé canonique), dans
- *    la colonne existante `requestHash` ; corps différent → 422 (I6b) ;
+ *    la colonne existante `requestHash` ; corps différent → 409 (arbitrage du
+ *    2026-12-18, tous modes ; 422 auparavant, I6b) ;
  *  - expiration : 24 h ; une clé expirée est supprimée puis réservée de nouveau
  *    DANS la transaction (I7 ; concurrence sûre, P4) ; purge quotidienne
  *    (`idempotency.purge`) ;
@@ -172,11 +178,12 @@ export const empreinteRequete = (scope, organizationId, corps) =>
   createHash('sha256').update(`${scope}\n${organizationId ?? ''}\n${canonique(corps)}`).digest('hex');
 
 /*
- * Q14-B : corps différent sous la même clé → 409 en origine stricte (exigence
- * du fondateur), 422 historique sinon (compatibilité version mixte).
+ * Q14-B puis arbitrage du fondateur du 2026-12-18 : corps (ou conversation)
+ * différent sous la même clé → 409 Conflict dans TOUS les modes. Le 422 de la
+ * compatibilité version mixte (`COREMESH_ORIGINE_STRICTE=false`) est retiré.
  */
 const erreurCleReutilisee = () =>
-  new ApiError(origineStricte() ? 409 : 422, 'Clé d’idempotence déjà utilisée pour une requête différente', {
+  new ApiError(409, 'Clé d’idempotence déjà utilisée pour une requête différente', {
     code: 'IDEMPOTENCY_KEY_REUSED',
     errors: [{ field: 'Idempotency-Key', code: 'reused', message: 'Utilise une nouvelle clé pour une nouvelle requête' }],
   });

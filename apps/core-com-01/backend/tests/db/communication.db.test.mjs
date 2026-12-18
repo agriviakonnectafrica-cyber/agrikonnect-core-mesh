@@ -187,9 +187,9 @@ test('DB : conversation directe, message, rejeu du même localTempId sans doublo
  * Arbitrage du fondateur (options A + B) : la route d'envoi honore l'en-tête
  * `Idempotency-Key` (middleware existant, portée `comm.message.post`), y compris
  * SANS `localTempId` (parcours Web historique). Mode d'origine non strict ici
- * (topologie CORE-MESH non chargée) : corps différent → rejeu historique, jamais
- * de second message ; le 409 de l'origine stricte est prouvé par OS-4 et par le
- * banc réel croisé (P5-M3H). */
+ * (topologie CORE-MESH non chargée) : depuis l'arbitrage du 2026-12-18, corps
+ * différent → 409 dans TOUS les modes (IDEM-M2, IDEM-M4), jamais de second
+ * message ; l'origine stricte est prouvée par OS-4 et le banc croisé (P5-M3H). */
 
 /** POST d'envoi avec en-têtes de réponse (rejeu signalé par `Idempotent-Replayed`). */
 const envoyerAvecCle = async (conversation, corps, cle) => {
@@ -214,14 +214,15 @@ test('DB IDEM-M1 : même Idempotency-Key + même corps (sans localTempId) → re
   assert.equal(await compterMessages(texte), 1, 'une seule ligne en base');
 });
 
-test('DB IDEM-M2 : même Idempotency-Key + corps différent → aucun second message', async () => {
+test('DB IDEM-M2 : même Idempotency-Key + corps différent → 409, aucun second message', async () => {
   const cle = `idem-m2-${crypto.randomUUID()}`;
   const texte = `IDEM-M2 ${SUFFIXE}`;
   const autre = `IDEM-M2 autre ${SUFFIXE}`;
   const r1 = await envoyerAvecCle(conversationId, { body: texte }, cle);
   const r2 = await envoyerAvecCle(conversationId, { body: autre }, cle);
   assert.equal(r1.statut, 201);
-  assert.notEqual(r2.statut, 500);
+  assert.equal(r2.statut, 409, 'arbitrage du 2026-12-18 : 409 dans tous les modes');
+  assert.equal(r2.corps?.code ?? r2.corps?.error?.code, 'IDEMPOTENCY_KEY_REUSED', JSON.stringify(r2.corps));
   assert.equal(await compterMessages(texte), 1);
   assert.equal(await compterMessages(autre), 0, 'le corps différent n’est jamais écrit sous une clé déjà utilisée');
 });
@@ -236,6 +237,46 @@ test('DB IDEM-M3 : 6 envois concurrents sous la même clé → une seule ligne',
   assert.equal(await compterMessages(texte), 1, 'aucun doublon sous concurrence');
   const ids = new Set(reponses.filter((r) => r.statut === 201).map((r) => r.corps?.data?.id));
   assert.equal(ids.size, 1, 'toutes les réponses 201 désignent le même message');
+});
+
+/*
+ * IDEM-M4 (arbitrage du fondateur du 2026-12-18) — `COREMESH_ORIGINE_STRICTE=false`
+ * EXPLICITE : même requête → rejeu sans doublon ; texte différent → 409 ; autre
+ * conversation → 409 ; jamais de second message.
+ */
+test('DB IDEM-M4 : COREMESH_ORIGINE_STRICTE=false — rejeu, texte différent 409, autre conversation 409', async () => {
+  const avant = process.env.COREMESH_ORIGINE_STRICTE;
+  process.env.COREMESH_ORIGINE_STRICTE = 'false';
+  try {
+    // Seconde conversation de A (avec C) pour le cas « autre conversation ».
+    const ouverte = await appeler('POST', '/messaging/conversations', { corps: { subjectType: 'DIRECT', subjectId: `dm_${SUFFIXE}_ac`, participantOrgIds: [ORG_C] } });
+    assert.ok([200, 201].includes(ouverte.statut), JSON.stringify(ouverte.corps));
+    const autreConversation = ouverte.corps.data.conversation?.id ?? ouverte.corps.data.id;
+    assert.ok(autreConversation && autreConversation !== conversationId);
+
+    const cle = `idem-m4-${crypto.randomUUID()}`;
+    const texte = `IDEM-M4 ${SUFFIXE}`;
+    const texteAutre = `IDEM-M4 autre ${SUFFIXE}`;
+    const r1 = await envoyerAvecCle(conversationId, { body: texte }, cle);
+    const r2 = await envoyerAvecCle(conversationId, { body: texte }, cle);
+    const r3 = await envoyerAvecCle(conversationId, { body: texteAutre }, cle);
+    const r4 = await envoyerAvecCle(autreConversation, { body: texte }, cle);
+    const code = (r) => r.corps?.code ?? r.corps?.error?.code;
+
+    assert.equal(r1.statut, 201, JSON.stringify(r1.corps));
+    assert.equal(r2.statut, 201);
+    assert.equal(r2.rejoue, 'true', 'même requête : rejeu');
+    assert.equal(r2.corps?.data?.id, r1.corps?.data?.id, 'même message');
+    assert.equal(r3.statut, 409, `texte différent : ${JSON.stringify(r3.corps)}`);
+    assert.equal(code(r3), 'IDEMPOTENCY_KEY_REUSED');
+    assert.equal(r4.statut, 409, `autre conversation : ${JSON.stringify(r4.corps)}`);
+    assert.equal(code(r4), 'IDEMPOTENCY_KEY_REUSED');
+    assert.equal(await compterMessages(texte), 1, 'un seul message dans le premier fil');
+    assert.equal(await compterMessages(texteAutre), 0, 'texte différent jamais écrit');
+    assert.equal(await prisma.message.count({ where: { conversationId: autreConversation, body: texte } }), 0, 'rien dans l’autre fil');
+  } finally {
+    if (avant === undefined) delete process.env.COREMESH_ORIGINE_STRICTE; else process.env.COREMESH_ORIGINE_STRICTE = avant;
+  }
 });
 
 /* ─────────────── 2. Synchronisation delta ─────────────── */

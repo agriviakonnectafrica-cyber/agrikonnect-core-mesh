@@ -2202,7 +2202,7 @@
           "V1 — Messagerie"
         ],
         "summary": "POST /api/v1/messaging/conversations/:id/messages",
-        "description": "Permission requise : `messages.write`. Isolation tenant : filtre sur l'organisation active. **Envoi idempotent (D-P5-01).** Avec `Idempotency-Key` : même clé + même requête (même conversation, même corps) → réponse d'origine rejouée, en-tête `Idempotent-Replayed: true`, aucun second message ; même clé + requête différente → **409** `IDEMPOTENCY_KEY_REUSED` en origine stricte (`COREMESH_ORIGINE_STRICTE=true`), sinon rejeu historique sans second message. Clé requise en origine stricte, facultative sinon. Le rejeu par `localTempId` (identifiant local du message) reste actif.",
+        "description": "Permission requise : `messages.write`. Isolation tenant : filtre sur l'organisation active. **Envoi idempotent (D-P5-01).** Avec `Idempotency-Key` : même clé + même requête (même conversation, même corps) → réponse d'origine rejouée, en-tête `Idempotent-Replayed: true`, aucun second message ; même clé + requête différente (autre corps ou autre conversation) → **409** `IDEMPOTENCY_KEY_REUSED` dans tous les modes, y compris `COREMESH_ORIGINE_STRICTE=false`, sans second message. Clé requise en origine stricte, facultative sinon. Le rejeu par `localTempId` (identifiant local du message) reste actif.",
         "parameters": [
           {
             "name": "id",
