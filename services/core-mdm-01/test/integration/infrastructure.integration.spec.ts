@@ -174,8 +174,12 @@ describe('CORE-MDM-01 — infrastructure et garanties transactionnelles', () => 
       return lire(client);
     });
     expect(dedans).toBe(String(ctx.policy.hierarchyMaxDepth));
-    // Portée transactionnelle : rien ne persiste après COMMIT (set_config local).
-    expect(await lire()).toBe(avant);
+    // Portée transactionnelle : la VALEUR ne survit pas au COMMIT (set_config local). PostgreSQL
+    // laisse le paramètre personnalisé défini mais vide ('') sur la connexion qui l'a posé : le
+    // déclencheur, qui lit sans valeur par défaut, y échoue donc comme sur une connexion neuve.
+    const apres = await lire();
+    expect(apres).not.toBe(dedans);
+    expect([avant, '']).toContain(apres);
     // Le déclencheur applique bien la valeur de transaction : avec une profondeur de 1, réaffecter
     // le même parent à un élément qui EN A un est refusé (profondeur ≥ 2), message exact exigé.
     const enfant = await ctx.database.query<{ id: string }>('SELECT id FROM reference_item WHERE parent_item_id IS NOT NULL LIMIT 1');
