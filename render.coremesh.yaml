@@ -1,0 +1,371 @@
+# =============================================================================
+# render.coremesh.yaml : Blueprint Render de CORE-MESH (arbitrage Q9 du 2026-12-18)
+# =============================================================================
+#
+# OBJET
+#   Premier démarrage de VALIDATION (banc / pilote) de CORE-MESH sur Render, en
+#   palier gratuit (`plan: free`) partout où Render le permet. Ce fichier ne
+#   crée RIEN tant qu'il n'est pas appliqué à la main dans le tableau de bord
+#   Render (New > Blueprint > « Blueprint Path » = render.coremesh.yaml).
+#   Il porte volontairement un nom différent de `render.yaml` : Render ne le
+#   détecte donc pas tout seul.
+#
+# RÈGLES APPLIQUÉES
+#   - Aucun secret dans ce fichier : toute valeur sensible est en `sync: false`
+#     (saisie dans le tableau de bord) ou lue dans Vault par les services.
+#   - Les réglages de chaque service (CORE_RUNTIME_FILE) sont un « Secret File »
+#     Render (/etc/secrets/core-runtime.json), produit APRÈS création de la base,
+#     de Vault et de Keycloak (adresses connues seulement à ce moment-là).
+#     Il ne contient aucun mot de passe : seulement des chemins Vault.
+#   - Région `oregon` : même région que l'API V1 (agrivia), pour la latence
+#     V1 -> COMP-05 et parce qu'une base et ses services doivent partager la
+#     même région pour le réseau privé.
+#   - Migrations SQL scellées : jamais modifiées ici. Les migrations des
+#     services TypeScript sont appliquées depuis le banc WSL (procédure,
+#     livrable CORE-MESH-RENDER-Q9-001.md) ; celles de COMP-05 par
+#     `prisma migrate deploy` au build (pas de pre-deploy en `free`).
+#
+# LIMITES DU PALIER GRATUIT (détail et coûts : CORE-MESH-RENDER-Q9-001.md)
+#   - Pas de service privé (`pserv`), pas de disque, pas de pre-deploy.
+#   - Un service `free` peut ENVOYER vers le réseau privé (base, Key Value)
+#     mais ne peut PAS en RECEVOIR : les appels entre services passent donc
+#     par leur URL publique HTTPS, et chaque appel est authentifié (jeton
+#     OIDC M2M avec l'audience du destinataire, ou jeton de service V1).
+#   - Mise en veille après 15 min sans trafic entrant ; ~1 min de réveil.
+#   - 750 heures gratuites par mois POUR TOUT L'ESPACE DE TRAVAIL : épuisées,
+#     Render suspend TOUS les services `free` de l'espace, V1 comprise.
+#   - Postgres `free` : 1 Go, une seule par espace, supprimée 30 jours (+14)
+#     après création, sans sauvegarde. Key Value `free` : 25 Mo, sans
+#     persistance (flux Redis perdus au redémarrage).
+#
+# CIBLE PAYANTE (uniquement après « GO FACTURATION » écrit du fondateur)
+#   Chaque bloc indique en commentaire « Cible payante » le type et le plan
+#   visés (pserv, disques, persistance). Ne rien basculer sans ce GO.
+# =============================================================================
+
+databases:
+  # ---------------------------------------------------------------------------
+  # Instance PostgreSQL unique du pilote. Elle porte, comme le banc (un seul
+  # cluster PG17), les bases logiques créées par la procédure :
+  #   AGRIKONNECT_DB_01  (MDM-01/02, PAY-01/02)
+  #   AGRIKONNECT_DB_02  (EVT-01/02, INT-01, core_communication, core_offline_sync)
+  #   AGRIKONNECT_DB_OBS (audit COMP-01, isolé)
+  #   keycloak, vault_storage (pilote seulement)
+  # Rôles migrator / runtime distincts, scram-sha-256, puis
+  # infra/scripts/durcir-acces-bases.sh (matrice infra/config/acces-bases.json).
+  # `databaseName` ci-dessous n'est que la base d'administration initiale.
+  # Cible payante : plan 0.5c-1g (1 Go RAM, 19 $/mois) + stockage 0,30 $/Go,
+  # sauvegardes PITR ; ou 3 instances séparées si l'isolement physique est exigé.
+  - name: coremesh-pg
+    plan: free
+    region: oregon
+    postgresMajorVersion: "17"
+    databaseName: coremesh_admin
+    user: coremesh_admin
+    # Aucun accès externe par défaut. La procédure l'ouvre TEMPORAIREMENT à
+    # l'adresse IP du banc pour les migrations, puis le referme.
+    ipAllowList: []
+
+services:
+  # ---------------------------------------------------------------------------
+  # Key Value (Valkey, compatible Redis) : flux et groupes de consommateurs.
+  # `noeviction` : un flux ne doit jamais être évincé silencieusement.
+  # Pilote : 25 Mo, AUCUNE persistance. Cible payante : plan 256mb (10 $/mois,
+  # persistance disque).
+  - type: keyvalue
+    name: coremesh-kv
+    plan: free
+    region: oregon
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+  # ---------------------------------------------------------------------------
+  # Vault 1.15.6 (version du banc) : KV v2 `secret/` + Transit (clés HMAC
+  # obs01-, com01-, int01-, pay01-, pay02-audit-integrity).
+  # Pilote : stockage `postgresql` dans la base `vault_storage` (pas de disque
+  # en free) ; Vault se RE-SCELLE à chaque redémarrage ou mise en veille :
+  # descellement manuel obligatoire (procédure). Interface web désactivée.
+  # Cible payante : pserv 0.5c-512mb (7 $/mois) + disque 1 Go (stockage raft),
+  # jamais exposé publiquement.
+  - type: web
+    name: coremesh-vault
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./deploy/render/vault/Dockerfile
+    dockerContext: ./deploy/render/vault
+    healthCheckPath: /v1/sys/health?standbyok=true&sealedcode=200&uninitcode=200
+    autoDeploy: false
+    envVars:
+      # Configuration Vault sans secret (JSON lu par l'image officielle).
+      - key: VAULT_LOCAL_CONFIG
+        value: '{"storage":{"postgresql":{"table":"vault_kv_store"}},"listener":[{"tcp":{"address":"0.0.0.0:10000","tls_disable":true}}],"ui":false,"disable_mlock":true}'
+      # URL de connexion à `vault_storage` (contient un mot de passe).
+      - key: VAULT_PG_CONNECTION_URL
+        sync: false
+      # Adresse publique de Vault (connue après création).
+      - key: VAULT_API_ADDR
+        sync: false
+
+  # ---------------------------------------------------------------------------
+  # Keycloak 26.0.7 (version du banc) : émetteur OIDC des jetons M2M entre
+  # services (client_credentials, une audience par destinataire).
+  # NON listé dans l'arbitrage Q9 mais indispensable : voir question au
+  # fondateur. Pilote : 512 Mo, démarrage Java lent, console d'administration
+  # joignable (protégée par mot de passe ; administrateur d'amorçage supprimé
+  # après configuration). Cible payante : pserv 1c-2g (25 $/mois), privé.
+  - type: web
+    name: coremesh-keycloak
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./deploy/render/keycloak/Dockerfile
+    dockerContext: ./deploy/render/keycloak
+    healthCheckPath: /realms/master
+    autoDeploy: false
+    envVars:
+      - key: KC_DB_URL_HOST
+        fromDatabase: { name: coremesh-pg, property: host }
+      - key: KC_DB_URL_PORT
+        fromDatabase: { name: coremesh-pg, property: port }
+      - key: KC_DB_URL_DATABASE
+        value: keycloak
+      - key: KC_DB_USERNAME
+        value: keycloak
+      - key: KC_DB_PASSWORD
+        sync: false
+      # Budget de connexions : Render Postgres en accepte 100 au total
+      # (8 services x poolMax 5, COMP-05, Vault, Keycloak) ; Keycloak en
+      # ouvrirait jusqu'à 100 par défaut.
+      - key: KC_DB_POOL_MAX_SIZE
+        value: "10"
+      # Adresse publique https://… (connue après création).
+      - key: KC_HOSTNAME
+        sync: false
+      # Administrateur d'amorçage : supprimé dès le royaume configuré.
+      - key: KC_BOOTSTRAP_ADMIN_USERNAME
+        sync: false
+      - key: KC_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+
+  # ---------------------------------------------------------------------------
+  # Services TypeScript (NestJS). Même gabarit pour les huit :
+  #   - build : dépendances du monorepo (dont TypeScript, d'où --include=dev),
+  #     puis core-common et le service ;
+  #   - démarrage : node services/<service>/dist/main.js ;
+  #   - CORE_RUNTIME_FILE : Secret File /etc/secrets/core-runtime.json
+  #     (httpPort 10000, hôtes internes de la base et du Key Value, adresse
+  #     publique de Vault et de Keycloak, AppRole Vault par fichiers) ;
+  #   - sonde de santé : /health/ready (base, Vault, Redis) ; un déploiement
+  #     dont la sonde échoue n'est jamais mis en service par Render.
+  # Cible payante : pserv 0.5c-512mb (7 $/mois chacun), joignables seulement
+  # par le réseau privé.
+
+  # COMP-01 : CORE-OBS-01, journal d'audit chaîné HMAC (AGRIKONNECT_DB_OBS).
+  # Pilote : preuves et ancrages écrits sur un disque ÉPHÉMÈRE (perdus au
+  # redémarrage ; la chaîne HMAC reste en base). Cible payante : pserv + disque.
+  - type: web
+    name: coremesh-obs-01
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build --workspace=@agrikonnect/core-common && npm run build --workspace=@agrikonnect/core-obs-01
+    startCommand: node services/core-obs-01/dist/main.js
+    healthCheckPath: /health/ready
+    autoDeploy: false
+    buildFilter:
+      paths: [packages/core-common/**, services/core-obs-01/**, package-lock.json]
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: CORE_RUNTIME_FILE, value: /etc/secrets/core-runtime.json }
+
+  # COMP-02 : CORE-MDM-01 (référentiels), AGRIKONNECT_DB_01.
+  - type: web
+    name: coremesh-mdm-01
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build --workspace=@agrikonnect/core-common && npm run build --workspace=@agrikonnect/core-mdm-01
+    startCommand: node services/core-mdm-01/dist/main.js
+    healthCheckPath: /health/ready
+    autoDeploy: false
+    buildFilter:
+      paths: [packages/core-common/**, services/core-mdm-01/**, package-lock.json]
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: CORE_RUNTIME_FILE, value: /etc/secrets/core-runtime.json }
+
+  # COMP-02 : CORE-MDM-02 (correspondance d'identifiants), AGRIKONNECT_DB_01.
+  - type: web
+    name: coremesh-mdm-02
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build --workspace=@agrikonnect/core-common && npm run build --workspace=@agrikonnect/core-mdm-02
+    startCommand: node services/core-mdm-02/dist/main.js
+    healthCheckPath: /health/ready
+    autoDeploy: false
+    buildFilter:
+      paths: [packages/core-common/**, services/core-mdm-02/**, package-lock.json]
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: CORE_RUNTIME_FILE, value: /etc/secrets/core-runtime.json }
+      # Politiques d'espaces de noms (Secret File, sans secret).
+      - { key: CORE_NAMESPACE_POLICIES_FILE, value: /etc/secrets/core-namespace-policies.json }
+
+  # COMP-03 : CORE-EVT-01 (registre d'événements), AGRIKONNECT_DB_02.
+  - type: web
+    name: coremesh-evt-01
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build --workspace=@agrikonnect/core-common && npm run build --workspace=@agrikonnect/core-evt-01
+    startCommand: node services/core-evt-01/dist/main.js
+    healthCheckPath: /health/ready
+    autoDeploy: false
+    buildFilter:
+      paths: [packages/core-common/**, services/core-evt-01/**, package-lock.json]
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: CORE_RUNTIME_FILE, value: /etc/secrets/core-runtime.json }
+
+  # COMP-03 : CORE-EVT-02 (relais outbox -> flux), AGRIKONNECT_DB_02.
+  # Pilote : la mise en veille interrompt le planificateur du relais ; les
+  # lignes outbox restent en base et sont relayées au réveil.
+  - type: web
+    name: coremesh-evt-02
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build --workspace=@agrikonnect/core-common && npm run build --workspace=@agrikonnect/core-evt-02
+    startCommand: node services/core-evt-02/dist/main.js
+    healthCheckPath: /health/ready
+    autoDeploy: false
+    buildFilter:
+      paths: [packages/core-common/**, services/core-evt-02/**, infra/config/outbox-sources.json, package-lock.json]
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: CORE_RUNTIME_FILE, value: /etc/secrets/core-runtime.json }
+      - { key: CORE_EVT_02_OUTBOX_SOURCES, value: infra/config/outbox-sources.json }
+      - { key: CORE_EVT_02_CONNECTOR_USER, value: core_evt_02_outbox_connector }
+      # Mot de passe du connecteur outbox : Secret File, jamais en variable.
+      - { key: CORE_EVT_02_CONNECTOR_PASSWORD_FILE, value: /etc/secrets/evt02-connector-password }
+
+  # COMP-04 : CORE-PAY-01 (connecteurs de paiement), AGRIKONNECT_DB_01.
+  # Pilote : adaptateur de test uniquement, AUCUNE transaction Mobile Money réelle.
+  - type: web
+    name: coremesh-pay-01
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build --workspace=@agrikonnect/core-common && npm run build --workspace=@agrikonnect/core-pay-01
+    startCommand: node services/core-pay-01/dist/main.js
+    healthCheckPath: /health/ready
+    autoDeploy: false
+    buildFilter:
+      paths: [packages/core-common/**, services/core-pay-01/**, package-lock.json]
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: CORE_RUNTIME_FILE, value: /etc/secrets/core-runtime.json }
+
+  # COMP-04 : CORE-PAY-02 (webhooks de paiement signés), AGRIKONNECT_DB_01.
+  - type: web
+    name: coremesh-pay-02
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build --workspace=@agrikonnect/core-common && npm run build --workspace=@agrikonnect/core-pay-02
+    startCommand: node services/core-pay-02/dist/main.js
+    healthCheckPath: /health/ready
+    autoDeploy: false
+    buildFilter:
+      paths: [packages/core-common/**, services/core-pay-02/**, package-lock.json]
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: CORE_RUNTIME_FILE, value: /etc/secrets/core-runtime.json }
+      # Catalogue des fournisseurs (références Vault, aucun secret en clair).
+      - { key: CORE_PAY_02_PROVIDERS_FILE, value: /etc/secrets/pay02-providers.json }
+
+  # COMP-06 : CORE-INT-01 (intégrations externes), AGRIKONNECT_DB_02.
+  - type: web
+    name: coremesh-int-01
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build --workspace=@agrikonnect/core-common && npm run build --workspace=@agrikonnect/core-int-01
+    startCommand: node services/core-int-01/dist/main.js
+    healthCheckPath: /health/ready
+    autoDeploy: false
+    buildFilter:
+      paths: [packages/core-common/**, services/core-int-01/**, package-lock.json]
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: CORE_RUNTIME_FILE, value: /etc/secrets/core-runtime.json }
+      - { key: CORE_SERVICE_NAME, value: CORE-INT-01 }
+
+  # ---------------------------------------------------------------------------
+  # COMP-05 : CORE-COM-01 (messagerie, notifications, appels), Express + Prisma.
+  # Seul service appelé par la V1 (BFF), par son URL publique et le jeton de
+  # service V1 (INTEGRATION_SERVICE_TOKENS = COREMESH_SERVICE_TOKEN côté V1).
+  # Schémas `core_communication` et `core_offline_sync` de AGRIKONNECT_DB_02,
+  # chacun avec ses rôles migrator / runtime.
+  # Cible payante : web 0.5c-512mb (7 $/mois), seul service public.
+  - type: web
+    name: coremesh-com-01
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: >-
+      npm ci --include=dev
+      && npm run build --workspace=@agrikonnect/core-common
+      && npm run build --workspace=@agrikonnect/coremesh-sdk
+      && npm run build --workspace=@agrikonnect/core-com-links
+      && cd apps/core-com-01/backend && npm ci --include=dev
+      && npx prisma migrate deploy
+    startCommand: cd apps/core-com-01/backend && node src/demarrage.js
+    healthCheckPath: /api/v1/health
+    autoDeploy: false
+    buildFilter:
+      paths: [packages/**, apps/core-com-01/backend/**, package-lock.json]
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: PORT, value: "10000" }
+      # Garde-fous de production (démarrage refusé sinon).
+      - { key: COREMESH_ORIGINE_STRICTE, value: "true" }
+      - { key: DEV_OPEN_ACCESS, value: "false" }
+      - { key: IDENTITY_PROVIDER, value: v1_http }
+      - { key: EVENT_PUBLISHER, value: outbox }
+      - { key: OFFLINE_SYNC_PROVIDER, value: core_offline_sync }
+      - { key: SECRETS_PROVIDER, value: vault }
+      - { key: CORE_AUDIT_PROVIDER, value: core_obs_01 }
+      - { key: CORE_COM_LINKS_RUNTIME, value: /etc/secrets/core-com-links-runtime.json }
+      - { key: RATE_LIMIT_STORE, value: postgres }
+      - { key: INTEGRATION_SERVICE_SCOPES, value: "v1:conversations|notifications|directory|sessions" }
+      # Appels : projet LiveKit EXISTANT (Q15-C), micro seul imposé par le code
+      # (src/integrations/livekit.js:39, canPublishSources = MICROPHONE).
+      - { key: CALLS_ENABLED, value: "true" }
+      - { key: LIVEKIT_URL, sync: false }
+      - { key: LIVEKIT_API_KEY, sync: false }
+      - { key: LIVEKIT_API_SECRET, sync: false }
+      # Pas de push depuis le pilote (aucune notification vers de vrais usagers).
+      - { key: PUSH_ENABLED, value: "false" }
+      # Adresses V1 (publiques, non secrètes, saisies à la création).
+      - { key: V1_IDENTITY_BASE_URL, sync: false }
+      - { key: PUBLIC_WEB_URL, sync: false }
+      - { key: CORS_ORIGIN, sync: false }
+      - { key: SUPABASE_URL, sync: false }
+      # Secrets : saisis dans le tableau de bord, jamais dans le dépôt.
+      - { key: DATABASE_URL, sync: false }
+      - { key: COMM_MIGRATION_DATABASE_URL, sync: false }
+      - { key: OFFLINE_SYNC_DATABASE_URL, sync: false }
+      - { key: SUPABASE_ANON_KEY, sync: false }
+      - { key: INTEGRATION_SERVICE_TOKENS, sync: false }
