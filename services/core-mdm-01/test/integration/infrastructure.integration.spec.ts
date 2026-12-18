@@ -129,13 +129,29 @@ describe('CORE-MDM-01 — infrastructure et garanties transactionnelles', () => 
 
     // Un lecture de version publiée alimente le cache (MDM-01-D11) : la métrique
     // n'est émise qu'à partir du premier événement, elle est donc provoquée ici.
+    // Test autonome (Phase 5) : sur bases neuves, aucune version publiée n'existe
+    // si ce fichier passe avant les autres ; elle est alors créée et publiée ici,
+    // par l'API réelle et les mêmes rôles que les autres suites.
     const published = await ctx.database.query<{ id: string }>(
       `SELECT id FROM reference_version WHERE version_status IN ('PUBLISHED','DEPRECATED','RETIRED') LIMIT 1`
     );
-    if (published.rows[0]) {
-      await ctx.http.get(`/api/v1/reference-versions/${published.rows[0].id}`).set(json(ctx.tokens.reader)).expect(200);
-      await ctx.http.get(`/api/v1/reference-versions/${published.rows[0].id}`).set(json(ctx.tokens.reader)).expect(200);
+    let versionPubliee = published.rows[0]?.id;
+    if (!versionPubliee) {
+      const code = uniqueCode('INFC');
+      const domaine = await ctx.http.post('/api/v1/reference-domains').set(json(ctx.tokens.editor))
+        .set('idempotency-key', `d-${code}`).send({ domainCode: code, domainName: 'Cache publié' }).expect(201);
+      const version = await ctx.http.post(`/api/v1/reference-domains/${domaine.body.id}/versions`).set(json(ctx.tokens.editor))
+        .set('idempotency-key', `v-${code}`).send({ effectiveFrom: '2038-01-01' }).expect(201);
+      await ctx.http.post(`/api/v1/reference-versions/${version.body.id}/items`).set(json(ctx.tokens.editor))
+        .set('idempotency-key', `i-${code}`).send({ itemCode: 'C', itemLabel: 'C', attributes: {} }).expect(201);
+      await ctx.http.post(`/api/v1/reference-versions/${version.body.id}/transition`).set(json(ctx.tokens.validator))
+        .set('idempotency-key', `t1-${code}`).send({ targetStatus: 'VALIDATED' }).expect(200);
+      await ctx.http.post(`/api/v1/reference-versions/${version.body.id}/transition`).set(json(ctx.tokens.publisher))
+        .set('idempotency-key', `t2-${code}`).send({ targetStatus: 'PUBLISHED' }).expect(200);
+      versionPubliee = version.body.id as string;
     }
+    await ctx.http.get(`/api/v1/reference-versions/${versionPubliee}`).set(json(ctx.tokens.reader)).expect(200);
+    await ctx.http.get(`/api/v1/reference-versions/${versionPubliee}`).set(json(ctx.tokens.reader)).expect(200);
     const metricsResponse = await ctx.http.get('/metrics').expect(200);
     expect(metricsResponse.headers['content-type']).toContain('text/plain');
     expect(metricsResponse.text).toContain('core_http_requests_total');

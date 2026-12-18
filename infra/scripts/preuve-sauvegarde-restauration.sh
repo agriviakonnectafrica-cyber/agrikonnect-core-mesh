@@ -24,7 +24,16 @@ case "$PGHOST:$PGPORT" in
   *) echo "Refus : ce script de répétition ne s'exécute que sur le banc local (127.0.0.1:55433)." >&2; exit 2 ;;
 esac
 umask 077; mkdir -p "$SAUVEGARDES"
-P=("$PGBIN/psql" -h "$PGHOST" -p "$PGPORT" -U postgres -X -q -At)
+# Authentification scram-sha-256 (porte Q20-C) : superutilisateur + rôles runtime
+# (contrôle réel autorisé/étranger) via un fichier libpq dérivé, supprimé à la sortie.
+# `-w` : un mot de passe manquant échoue au lieu de bloquer sur une saisie.
+ICI_SR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$ICI_SR/secrets-banc-pg.sh"
+PGPASS_SR="${TEST_ROOT}/secrets/pgpass-sauvegarde"
+pgpass_avec_runtimes "${PGPASS_SR}"
+export PGPASSFILE="${PGPASS_SR}"
+trap 'rm -f "${PGPASS_SR}"' EXIT
+P=("$PGBIN/psql" -w -h "$PGHOST" -p "$PGPORT" -U postgres -X -q -At)
 ko=0; okn=0
 
 schema_h() { "$PGBIN/pg_dump" -h "$PGHOST" -p "$PGPORT" -U postgres -d "$1" --schema-only --no-comments 2>/dev/null \
@@ -75,10 +84,10 @@ json.dump({'bases':{sys.argv[3]:r}}, open(sys.argv[4],'w'))" "$ACCES_BASES" "$sr
   [ "$a" = "$b" ] && echo "PASS $src : droits sur objets identiques après restauration ($a)" && okn=$((okn+1)) \
     || { echo "FAIL $src : droits sur objets $a ≠ $b"; ko=$((ko+1)); }
   local e
-  e=$("$PGBIN/psql" -h "$PGHOST" -p "$PGPORT" -U "${AUTORISE[$src]}" -d "$cp" -X -q -At -c "SELECT 1" 2>&1 >/dev/null)
+  e=$("$PGBIN/psql" -w -h "$PGHOST" -p "$PGPORT" -U "${AUTORISE[$src]}" -d "$cp" -X -q -At -c "SELECT 1" 2>&1 >/dev/null)
   [ -z "$e" ] && echo "PASS $src : ${AUTORISE[$src]} se connecte à la copie" && okn=$((okn+1)) \
     || { echo "FAIL $src : ${AUTORISE[$src]} refusé sur la copie (${e%%$'\n'*})"; ko=$((ko+1)); }
-  e=$("$PGBIN/psql" -h "$PGHOST" -p "$PGPORT" -U "${ETRANGER[$src]}" -d "$cp" -X -q -At -c "SELECT 1" 2>&1 >/dev/null)
+  e=$("$PGBIN/psql" -w -h "$PGHOST" -p "$PGPORT" -U "${ETRANGER[$src]}" -d "$cp" -X -q -At -c "SELECT 1" 2>&1 >/dev/null)
   echo "$e" | grep -q "permission denied" && echo "PASS $src : ${ETRANGER[$src]} refusé sur la copie" && okn=$((okn+1)) \
     || { echo "FAIL $src : ${ETRANGER[$src]} accepté sur la copie"; ko=$((ko+1)); }
 }

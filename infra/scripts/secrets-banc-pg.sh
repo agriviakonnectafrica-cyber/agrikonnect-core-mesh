@@ -80,6 +80,44 @@ PGPASSFILE="${TEST_ROOT}/secrets/pgpass"
 chmod 600 "${PGPASSFILE}"
 export PGPASSFILE
 
+# Fichier libpq DÉRIVÉ pour les preuves qui se connectent sous les rôles runtime
+# (isolation SQL, sauvegarde/restauration) : superutilisateur + un rôle runtime par
+# fichier de mots de passe présent. Mode 600, jamais versionné, jamais affiché ;
+# l'appelant l'exporte dans PGPASSFILE et le supprime à la sortie (trap).
+# Usage : pgpass_avec_runtimes <fichier-cible>
+pgpass_avec_runtimes() {
+  local cible="$1"
+  ( umask 077
+    cat "${TEST_ROOT}/secrets/pgpass"
+    python3 - "${TEST_ROOT}/secrets" "${BANC_PG_HOTE}" "${BANC_PG_PORT}" <<'PY'
+import json, os, sys
+d, hote, port = sys.argv[1:4]
+def mdp_json(f):
+    p = os.path.join(d, f)
+    return json.load(open(p))['runtime'] if os.path.exists(p) else None
+def mdp_txt(f):
+    p = os.path.join(d, f)
+    return open(p).read().strip() if os.path.exists(p) else None
+roles = {
+    'core_communication_runtime': mdp_txt('comm-runtime.pw'),
+    'core_offline_sync_runtime': mdp_txt('offsync-runtime.pw'),
+    'core_obs_01_runtime': mdp_json('db-passwords.json'),
+    'core_int_01_runtime': mdp_json('int-01-db-passwords.json'),
+    'core_pay_01_runtime': mdp_json('pay-01-db-passwords.json'),
+    'core_pay_02_runtime': mdp_json('pay-02-db-passwords.json'),
+    'core_mdm_01_runtime': mdp_json('mdm-01-db-passwords.json'),
+    'core_mdm_02_runtime': mdp_json('mdm-02-db-passwords.json'),
+    'core_evt_01_runtime': mdp_json('evt-01-db-passwords.json'),
+    'core_evt_02_runtime': mdp_json('evt-02-db-passwords.json'),
+}
+for role, mdp in roles.items():
+    if mdp:
+        print(f"{hote}:{port}:*:{role}:{mdp}")
+PY
+  ) > "${cible}"
+  chmod 600 "${cible}"
+}
+
 # URL superutilisateur pour les outils qui ignorent PGPASSFILE (Prisma).
 # Usage : url_superutilisateur <base> [suffixe de requête, ex. '?schema=x']
 url_superutilisateur() {

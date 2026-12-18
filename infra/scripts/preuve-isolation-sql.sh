@@ -12,8 +12,12 @@
 #      aucun schéma d'audit hors de AGRIKONNECT_DB_OBS.
 # Sortie : une ligne par contrôle, puis un bilan ; code 1 au moindre FAIL.
 #
-# Limite déclarée : le banc local authentifie en « trust » sur 127.0.0.1. Les refus
-# prouvés ici sont des refus d'AUTORISATION (privilèges), indépendants du mot de passe.
+# Authentification (porte Q20-C) : le banc est en scram-sha-256. Chaque rôle se
+# connecte avec SON mot de passe, lu dans les fichiers du banc (`$TEST_ROOT/secrets`)
+# et rangé dans un fichier libpq DÉRIVÉ (mode 600, jamais versionné, jamais affiché).
+# `-w` : jamais de saisie interactive (un mot de passe manquant échoue, il ne bloque pas).
+# Les refus prouvés ici restent des refus d'AUTORISATION (privilèges) : la connexion
+# du rôle est d'abord prouvée par les contrôles positifs (famille A).
 set -uo pipefail
 : "${PGHOST:=127.0.0.1}"
 : "${PGPORT:=55433}"
@@ -21,12 +25,18 @@ set -uo pipefail
 ICI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${ACCES_BASES:=$ICI/../config/acces-bases.json}"
 ok=0; ko=0
+# Fichier libpq dérivé : superutilisateur + rôles runtime (helper partagé du banc).
+. "$ICI/secrets-banc-pg.sh"
+PGPASS_ROLES="${TEST_ROOT}/secrets/pgpass-isolation"
+pgpass_avec_runtimes "${PGPASS_ROLES}"
+export PGPASSFILE="${PGPASS_ROLES}"
+trap 'rm -f "${PGPASS_ROLES}"' EXIT
 pass(){ echo "PASS $*"; ok=$((ok+1)); }
 fail(){ echo "FAIL $*"; ko=$((ko+1)); }
 
 # Exécute une requête sous un rôle donné ; renvoie le texte d'erreur éventuel.
-sous() { "$PSQL" -h "$PGHOST" -p "$PGPORT" -U "$1" -d "$2" -X -q -At -v ON_ERROR_STOP=1 -c "$3" 2>&1 >/dev/null; }
-admin() { "$PSQL" -h "$PGHOST" -p "$PGPORT" -U postgres -d "$1" -X -q -At -c "$2"; }
+sous() { "$PSQL" -w -h "$PGHOST" -p "$PGPORT" -U "$1" -d "$2" -X -q -At -v ON_ERROR_STOP=1 -c "$3" 2>&1 >/dev/null; }
+admin() { "$PSQL" -w -h "$PGHOST" -p "$PGPORT" -U postgres -d "$1" -X -q -At -c "$2"; }
 
 attendu_ok() {   # libellé rôle base requête
   local e; e=$(sous "$2" "$3" "$4"); [ -z "$e" ] && pass "$1" || fail "$1 : ${e%%$'\n'*}"

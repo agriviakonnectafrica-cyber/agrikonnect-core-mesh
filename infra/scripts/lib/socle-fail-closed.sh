@@ -11,15 +11,23 @@
 #     → rejeu normal, rien à faire ;
 #   - journal incomplet ou absent → l'exécuteur est relancé sur une base VIERGE de
 #     référence (même environnement, variable SOCLE_REFERENCE=1), puis l'empreinte
-#     de STRUCTURE du schéma (pg_dump --schema-only, sans données ni commentaires)
-#     est comparée à celle du socle. Écart → arrêt code 3, aucune écriture.
+#     de STRUCTURE du schéma (pg_dump --schema-only, sans données, commentaires ni
+#     privilèges) est comparée à celle du socle. Écart → arrêt code 3, aucune écriture.
+#
+# Pourquoi sans privilèges (--no-privileges) : les droits d'un schéma évoluent
+# LÉGITIMEMENT après sa création (ex. le connecteur EVT-02 reçoit SELECT et UPDATE
+# de colonnes sur l'outbox MDM-01). Les inclure provoquait un faux refus au rejeu
+# (Phase 5). Les privilèges restent prouvés par ailleurs : preuve-isolation-sql.sh
+# (contrôles positifs et négatifs par rôle) et la comparaison des ACL après
+# restauration (preuve-sauvegarde-restauration.sh). Le propriétaire des objets,
+# lui, reste dans l'empreinte.
 #
 # Variables attendues de l'appelant : psql_base (tableau), DB_NAME, SCHEMA_NAME,
 # PGHOST, PGPORT, PGUSER, PSQL. Aucune valeur secrète n'est affichée.
 
 # Empreinte de structure d'un schéma dans une base.
 socle_empreinte() { # base, schéma
-  "${PSQL%/psql}/pg_dump" -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$1" --schema-only --no-comments -n "$2" 2>/dev/null \
+  "${PSQL%/psql}/pg_dump" -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$1" --schema-only --no-comments --no-privileges -n "$2" 2>/dev/null \
     | grep -vE '^-- (Dumped|Started|Completed)|^\\restrict|^\\unrestrict' | sha256sum | cut -d' ' -f1
 }
 
