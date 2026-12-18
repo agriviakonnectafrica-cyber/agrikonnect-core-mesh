@@ -193,7 +193,16 @@ router.get('/conversations/:id/messages', authorize('messages.read'), validate(i
     });
   }));
 
+/*
+ * D-P5-01 (arbitrage du fondateur, option A) : l'envoi honore `Idempotency-Key`
+ * avec le middleware existant. Même clé + même requête → rejeu de la réponse
+ * d'origine (`Idempotent-Replayed: true`), aucun second message ; même clé +
+ * requête différente → 409 IDEMPOTENCY_KEY_REUSED en origine stricte. La clé est
+ * facultative (anciens clients sans en-tête inchangés) et l'empreinte inclut la
+ * conversation (`avecParametres`). Le rejeu par `localTempId` (D2) reste actif.
+ */
 router.post('/conversations/:id/messages', authorize('messages.write'), validate(idParam, 'params'),
+  idempotency('comm.message.post', { facultatif: true, avecParametres: true }),
   validate(messageSchema), asyncHandler(async (req, res) =>
     created(res, await service.postMessage(req.params.id, req.body, req), { message: 'Message envoyé' })));
 

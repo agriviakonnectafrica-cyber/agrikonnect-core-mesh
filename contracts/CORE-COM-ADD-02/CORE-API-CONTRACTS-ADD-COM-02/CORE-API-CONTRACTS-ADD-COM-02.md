@@ -31,7 +31,9 @@ Le contrôle API-007 vérifie la parité exacte des opérations avec le contrat 
 - **Webhook LiveKit** : son schéma de sécurité est `livekitWebhookSignature`, et non un jeton utilisateur.
 - **Route S2S ajoutée** : `POST /api/v1/integration/sessions/revoke` (révocation de sessions entre services), ajoutée en `8482ab6`.
 
-Le 2026-12-17, ADD-02 a été régénéré par `tools/generate_add_com_02.py` : 41 chemins et 48 opérations. Avant cette régénération, le contrôle API-007 était en échec depuis `8482ab6`, à cause de cette route absente.
+- **Envoi de message idempotent (D-P5-01, arbitrage du fondateur du 2026-12-18)** : `POST /api/v1/messaging/conversations/{id}/messages` déclare l'en-tête `Idempotency-Key` (8 à 200 caractères, requis en origine stricte). Même clé et même requête : réponse d'origine rejouée (`Idempotent-Replayed: true`), aucun second message. Même clé et requête différente (autre corps ou autre conversation) : 409 `IDEMPOTENCY_KEY_REUSED` en origine stricte. Aucun chemin, aucune opération ni aucune migration SQL ajoutés.
+
+Le 2026-12-17, ADD-02 a été régénéré par `tools/generate_add_com_02.py` : 41 chemins et 48 opérations. Avant cette régénération, le contrôle API-007 était en échec depuis `8482ab6`, à cause de cette route absente. Le 2026-12-18, il a été régénéré de nouveau pour l'en-tête ci-dessus : toujours 41 chemins et 48 opérations.
 
 ## 4. Demande SMS vers COMP-06
 

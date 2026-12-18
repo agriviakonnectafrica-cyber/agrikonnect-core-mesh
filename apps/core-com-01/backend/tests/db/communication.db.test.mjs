@@ -183,6 +183,61 @@ test('DB : conversation directe, message, rejeu du même localTempId sans doublo
   assert.equal(JSON.stringify(evt.envelope).includes('Bonjour'), false, 'aucun contenu de message dans l’événement');
 });
 
+/* ─────────────── 1 bis. D-P5-01 : idempotence de l'envoi par Idempotency-Key ───────────────
+ * Arbitrage du fondateur (options A + B) : la route d'envoi honore l'en-tête
+ * `Idempotency-Key` (middleware existant, portée `comm.message.post`), y compris
+ * SANS `localTempId` (parcours Web historique). Mode d'origine non strict ici
+ * (topologie CORE-MESH non chargée) : corps différent → rejeu historique, jamais
+ * de second message ; le 409 de l'origine stricte est prouvé par OS-4 et par le
+ * banc réel croisé (P5-M3H). */
+
+/** POST d'envoi avec en-têtes de réponse (rejeu signalé par `Idempotent-Replayed`). */
+const envoyerAvecCle = async (conversation, corps, cle) => {
+  const reponse = await fetch(`${API}/messaging/conversations/${conversation}/messages`, {
+    method: 'POST',
+    headers: { 'x-dev-user-id': A, 'content-type': 'application/json', 'idempotency-key': cle },
+    body: JSON.stringify(corps),
+  });
+  return { statut: reponse.status, rejoue: reponse.headers.get('idempotent-replayed'), corps: await reponse.json().catch(() => null) };
+};
+const compterMessages = (texte) => prisma.message.count({ where: { conversationId, body: texte } });
+
+test('DB IDEM-M1 : même Idempotency-Key + même corps (sans localTempId) → rejeu, une seule ligne', async () => {
+  const cle = `idem-m1-${crypto.randomUUID()}`;
+  const texte = `IDEM-M1 ${SUFFIXE}`;
+  const r1 = await envoyerAvecCle(conversationId, { body: texte }, cle);
+  const r2 = await envoyerAvecCle(conversationId, { body: texte }, cle);
+  assert.equal(r1.statut, 201, JSON.stringify(r1.corps));
+  assert.equal(r2.statut, 201, 'le rejeu rend le statut d’origine');
+  assert.equal(r2.rejoue, 'true', 'réponse rejouée, aucune nouvelle exécution');
+  assert.equal(r2.corps?.data?.id, r1.corps?.data?.id, 'même message');
+  assert.equal(await compterMessages(texte), 1, 'une seule ligne en base');
+});
+
+test('DB IDEM-M2 : même Idempotency-Key + corps différent → aucun second message', async () => {
+  const cle = `idem-m2-${crypto.randomUUID()}`;
+  const texte = `IDEM-M2 ${SUFFIXE}`;
+  const autre = `IDEM-M2 autre ${SUFFIXE}`;
+  const r1 = await envoyerAvecCle(conversationId, { body: texte }, cle);
+  const r2 = await envoyerAvecCle(conversationId, { body: autre }, cle);
+  assert.equal(r1.statut, 201);
+  assert.notEqual(r2.statut, 500);
+  assert.equal(await compterMessages(texte), 1);
+  assert.equal(await compterMessages(autre), 0, 'le corps différent n’est jamais écrit sous une clé déjà utilisée');
+});
+
+test('DB IDEM-M3 : 6 envois concurrents sous la même clé → une seule ligne', async () => {
+  const cle = `idem-m3-${crypto.randomUUID()}`;
+  const texte = `IDEM-M3 ${SUFFIXE}`;
+  const reponses = await Promise.all(Array.from({ length: 6 }, () => envoyerAvecCle(conversationId, { body: texte }, cle)));
+  const statuts = reponses.map((r) => r.statut);
+  assert.ok(statuts.every((s) => s === 201 || s === 409), `statuts : ${statuts}`);
+  assert.ok(statuts.includes(201));
+  assert.equal(await compterMessages(texte), 1, 'aucun doublon sous concurrence');
+  const ids = new Set(reponses.filter((r) => r.statut === 201).map((r) => r.corps?.data?.id));
+  assert.equal(ids.size, 1, 'toutes les réponses 201 désignent le même message');
+});
+
 /* ─────────────── 2. Synchronisation delta ─────────────── */
 
 test('DB : POST /messaging/sync renvoie le delta du fil pour l’autre participant', async () => {

@@ -25,14 +25,19 @@ export const cleIdempotence = (userId, cleClient) => `${userId ?? 'anonyme'}:${S
 
 /**
  * @param {string} scope
- * @param {{ facultatif?: boolean }} [options]
+ * @param {{ facultatif?: boolean, avecParametres?: boolean }} [options]
  *   `facultatif: true` — sans en-tête, la requête passe inchangée ; avec
  *   en-tête, la règle s'applique entièrement. Utilisé pour les créations V1
  *   (exploitations, parcelles, productions) : le mobile envoie la clé pour ne
  *   pas dupliquer une création renvoyée après une coupure réseau, le Web ne
  *   l'envoie pas et ne doit pas recevoir de 400.
+ *   `avecParametres: true` — D-P5-01 : l'empreinte couvre AUSSI les paramètres
+ *   de chemin (`req.params`, ex. la conversation d'un envoi de message). Sans
+ *   cela, la même clé et le même corps vers un AUTRE fil rejoueraient la réponse
+ *   du premier. Par défaut `false` : l'empreinte des autres routes est inchangée
+ *   (aucune clé déjà stockée ne change de sens).
  */
-export const idempotency = (scope, { facultatif = false } = {}) => async (req, res, next) => {
+export const idempotency = (scope, { facultatif = false, avecParametres = false } = {}) => async (req, res, next) => {
   const key = req.headers['idempotency-key'];
 
   if (facultatif && (key === undefined || key === '')) return next();
@@ -52,7 +57,11 @@ export const idempotency = (scope, { facultatif = false } = {}) => async (req, r
   const value = cleIdempotence(req.user?.id, key);
   const where = { key_scope: { key: value, scope } };
   // Q14-B : empreinte du corps (colonne existante `requestHash`), comparée au rejeu en origine stricte.
-  const empreinte = empreinteRequete(scope, null, req.body ?? null);
+  const empreinte = empreinteRequete(
+    scope,
+    null,
+    avecParametres ? { parametres: req.params ?? {}, corps: req.body ?? null } : (req.body ?? null),
+  );
   try {
     // Réserver la clé avant tout effet métier. L'unicité SQL arbitre les requêtes concurrentes.
     await prisma.idempotencyKey.create({

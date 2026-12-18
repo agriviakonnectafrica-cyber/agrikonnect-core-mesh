@@ -1370,13 +1370,26 @@ paths:
       tags:
       - V1 — Messagerie
       summary: POST /api/v1/messaging/conversations/{id}/messages
-      description: 'Permission requise : `messages.write`. Isolation tenant : filtre sur l''organisation active.'
+      description: 'Permission requise : `messages.write`. Isolation tenant : filtre sur l''organisation active. **Envoi idempotent
+        (D-P5-01).** Avec `Idempotency-Key` : même clé + même requête (même conversation, même corps) → réponse d''origine
+        rejouée, en-tête `Idempotent-Replayed: true`, aucun second message ; même clé + requête différente → **409** `IDEMPOTENCY_KEY_REUSED`
+        en origine stricte (`COREMESH_ORIGINE_STRICTE=true`), sinon rejeu historique sans second message. Clé requise en origine
+        stricte, facultative sinon. Le rejeu par `localTempId` (identifiant local du message) reste actif.'
       parameters:
       - name: id
         in: path
         required: true
         schema:
           type: string
+      - name: Idempotency-Key
+        in: header
+        required: false
+        description: 'Clé générée par le client, identique pour toutes les reprises d''un même envoi (Web et Mobile : le `localTempId`
+          du message). Requise en origine stricte (400 `IDEMPOTENCY_KEY_REQUIRED` sinon).'
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 200
       security:
       - bearerAuth: []
       responses:

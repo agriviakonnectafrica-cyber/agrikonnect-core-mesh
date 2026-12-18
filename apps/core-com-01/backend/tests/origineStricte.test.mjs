@@ -132,3 +132,30 @@ test('OS-3 — même clé + corps différent : 409 en true, rejeu historique en 
     }
   } finally { restore(); }
 });
+
+/*
+ * OS-4 (D-P5-01, arbitrage du fondateur, options A + B) — envoi de message :
+ * l'empreinte de la clé couvre AUSSI les paramètres de chemin (la conversation).
+ * Même clé + même corps vers une AUTRE conversation : jamais le rejeu du message
+ * de la première ; 409 en origine stricte. Même conversation + même corps : rejeu.
+ */
+test('OS-4 — clé d’envoi de message : la conversation fait partie de l’empreinte (409 en true)', async () => {
+  const { restore } = await withFakePrisma(prisma, {});
+  try {
+    const mw = idempotency('comm.message.post', { facultatif: true, avecParametres: true });
+    const req = (conversation, cle) => ({
+      method: 'POST', headers: { 'idempotency-key': cle }, params: { id: conversation },
+      body: { body: 'même texte' }, user: { id: 'u1' },
+    });
+    await avecDrapeau('true', async () => {
+      const cle = 'cle-message-os4-0001';
+      const premier = await executer(mw, req('conv-AAAAAAAAAAAA', cle));
+      assert.equal(premier.statut, 201);
+      const meme = await executer(mw, req('conv-AAAAAAAAAAAA', cle));
+      assert.equal(meme.rejoue, 'true', 'même conversation, même corps : rejeu');
+      const autre = await executer(mw, req('conv-BBBBBBBBBBBB', cle));
+      assert.equal(autre.statut, 409, 'autre conversation sous la même clé : conflit');
+      assert.equal(autre.code, 'IDEMPOTENCY_KEY_REUSED');
+    });
+  } finally { restore(); }
+});
