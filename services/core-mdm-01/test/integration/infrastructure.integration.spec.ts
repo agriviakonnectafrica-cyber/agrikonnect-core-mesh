@@ -158,10 +158,32 @@ describe('CORE-MDM-01 — infrastructure et garanties transactionnelles', () => 
     expect(metricsResponse.text).toContain('core_mdm_cache_events_total');
   });
 
-  it('applique la profondeur de hiérarchie configurée par le déclencheur SQL', async () => {
-    const depth = await ctx.database.query<{ value: string }>(`SELECT current_setting('app.mdm_hierarchy_max_depth', true) AS value`);
-    expect(depth.rows[0]!.value).toBe(String(ctx.policy.hierarchyMaxDepth));
+  // Option B1 (2026-12-18) : la profondeur ne vient plus d'un réglage de rôle (refusé par Render)
+  // mais de chaque transaction d'écriture. Le test prouve la valeur posée, sa portée locale
+  // (aucune fuite vers la connexion) et l'application effective par le déclencheur SQL.
+  it('pose la profondeur de hiérarchie dans la transaction d\'écriture, sans réglage de rôle (option B1)', async () => {
     expect(ctx.policy.hierarchyMaxDepth).toBe(32);
+    const lire = async (client?: import('pg').PoolClient) => {
+      const sql = `SELECT current_setting('app.mdm_hierarchy_max_depth', true) AS value`;
+      const r = client ? await ctx.database.transactionQuery<{ value: string | null }>(client, sql) : await ctx.database.query<{ value: string | null }>(sql);
+      return r.rows[0]!.value;
+    };
+    const avant = await lire();
+    const dedans = await ctx.database.transaction(async (client) => {
+      await ctx.repository.appliquerProfondeurHierarchie(client);
+      return lire(client);
+    });
+    expect(dedans).toBe(String(ctx.policy.hierarchyMaxDepth));
+    // Portée transactionnelle : rien ne persiste après COMMIT (set_config local).
+    expect(await lire()).toBe(avant);
+    // Le déclencheur applique bien la valeur de transaction : avec une profondeur de 1, réaffecter
+    // le même parent à un élément qui EN A un est refusé (profondeur ≥ 2), message exact exigé.
+    const enfant = await ctx.database.query<{ id: string }>('SELECT id FROM reference_item WHERE parent_item_id IS NOT NULL LIMIT 1');
+    expect(enfant.rows.length).toBe(1);
+    await expect(ctx.database.transaction(async (client) => {
+      await ctx.database.transactionQuery(client, `SELECT set_config('app.mdm_hierarchy_max_depth', '1', true)`);
+      await ctx.database.transactionQuery(client, 'UPDATE reference_item SET parent_item_id = parent_item_id WHERE id = $1', [enfant.rows[0]!.id]);
+    })).rejects.toThrow(/Profondeur de hiérarchie MDM dépassée/);
   });
 
   it('conserve la lisibilité des anciennes versions (temporalité MDM-01-D14)', async () => {

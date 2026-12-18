@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import { DatabaseService } from '@agrikonnect/core-common';
+import { MdmPolicy } from './mdm-policy';
 import {
   ReferenceChangeHistoryRow, ReferenceDomainRow, ReferenceItemRow, ReferenceVersionRow
 } from './reference.types';
@@ -38,7 +39,27 @@ export interface NewChangeHistory {
 
 @Injectable()
 export class ReferenceRepository {
-  constructor(@Inject(DatabaseService) private readonly db: DatabaseService) {}
+  constructor(
+    @Inject(DatabaseService) private readonly db: DatabaseService,
+    @Inject(MdmPolicy) private readonly policy: MdmPolicy
+  ) {}
+
+  /**
+   * Profondeur maximale de hiérarchie pour le déclencheur SQL
+   * `fn_reference_item_hierarchy_guard` (V002, scellée), qui lit
+   * `app.mdm_hierarchy_max_depth` sans valeur par défaut.
+   *
+   * Option B1 (arbitrage du fondateur, 2026-12-18) : la valeur est posée dans
+   * CHAQUE transaction d'écriture de `reference_item`, avec une portée locale à la
+   * transaction (`set_config(..., true)`), à partir du paramètre externe
+   * `core.mdm.hierarchy_max_depth` (source unique, 32). Aucun réglage n'est requis
+   * sur les rôles PostgreSQL : Render, comme tout PostgreSQL géré sans
+   * superutilisateur, refuse `ALTER ROLE … SET app.…`.
+   */
+  async appliquerProfondeurHierarchie(client: PoolClient): Promise<void> {
+    await this.db.transactionQuery(client, `SELECT set_config('app.mdm_hierarchy_max_depth', $1, true)`,
+      [String(this.policy.hierarchyMaxDepth)]);
+  }
 
   private get schema(): string {
     return this.db.schema;
@@ -261,6 +282,8 @@ export class ReferenceRepository {
     id: string; domainId: string; referenceVersionId: string; parentItemId: string | null; lineageId: string;
     itemCode: string; itemLabel: string; description: string | null; attributes: Record<string, unknown>; status: string; at: string;
   }): Promise<ReferenceItemRow> {
+    // Le déclencheur de hiérarchie s'exécute sur tout INSERT : profondeur posée d'abord (option B1).
+    await this.appliquerProfondeurHierarchie(client);
     const result = await this.db.transactionQuery<ReferenceItemRow>(client, `INSERT INTO ${this.schema}.reference_item
       (id,domain_id,reference_version_id,parent_item_id,item_lineage_id,item_code,item_label,description,attributes,status,created_at,updated_at)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$11) RETURNING ${ITEM_COLUMNS}`,
@@ -282,6 +305,8 @@ export class ReferenceRepository {
     if (input.parentItemId !== undefined) { params.push(input.parentItemId); sets.push(`parent_item_id=$${params.length}`); }
     params.push(input.at);
     sets.push(`updated_at=$${params.length}`);
+    // Le déclencheur ne s'exécute que sur UPDATE OF parent_item_id : profondeur posée dans ce seul cas (option B1).
+    if (input.parentItemId !== undefined) await this.appliquerProfondeurHierarchie(client);
     const result = await this.db.transactionQuery<ReferenceItemRow>(client,
       `UPDATE ${this.schema}.reference_item SET ${sets.join(',')} WHERE id=$1 RETURNING ${ITEM_COLUMNS}`, params);
     return result.rows[0]!;
