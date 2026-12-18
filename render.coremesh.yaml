@@ -1,6 +1,6 @@
-# PALIER 1/3 (option B, arbitrage du 2026-12-18) : base PostgreSQL et Key Value
-# seulement. Les paliers 2 (Vault, Keycloak) et 3 (services) rétablissent le
-# fichier complet, identique au commit f2de5d5.
+# PALIER 2/3 (option B, arbitrage du 2026-12-18) : base PostgreSQL, Key Value,
+# Vault et Keycloak. Le palier 3 (services COMP-01 à COMP-06) rétablit le
+# fichier complet, identique au commit f2de5d5 (git checkout f2de5d5 -- render.coremesh.yaml).
 # =============================================================================
 # render.coremesh.yaml : Blueprint Render de CORE-MESH (arbitrage Q9 du 2026-12-18)
 # =============================================================================
@@ -81,3 +81,72 @@ services:
     region: oregon
     maxmemoryPolicy: noeviction
     ipAllowList: []
+
+  # ---------------------------------------------------------------------------
+  # Vault 1.15.6 (version du banc) : KV v2 `secret/` + Transit (clés HMAC
+  # obs01-, com01-, int01-, pay01-, pay02-audit-integrity).
+  # Pilote : stockage `postgresql` dans la base `vault_storage` (pas de disque
+  # en free) ; Vault se RE-SCELLE à chaque redémarrage ou mise en veille :
+  # descellement manuel obligatoire (procédure). Interface web désactivée.
+  # Cible payante : pserv 0.5c-512mb (7 $/mois) + disque 1 Go (stockage raft),
+  # jamais exposé publiquement.
+  - type: web
+    name: coremesh-vault
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./deploy/render/vault/Dockerfile
+    dockerContext: ./deploy/render/vault
+    healthCheckPath: /v1/sys/health?standbyok=true&sealedcode=200&uninitcode=200
+    autoDeploy: false
+    envVars:
+      # Configuration Vault sans secret (JSON lu par l'image officielle).
+      - key: VAULT_LOCAL_CONFIG
+        value: '{"storage":{"postgresql":{"table":"vault_kv_store"}},"listener":[{"tcp":{"address":"0.0.0.0:10000","tls_disable":true}}],"ui":false,"disable_mlock":true}'
+      # URL de connexion à `vault_storage` (contient un mot de passe).
+      - key: VAULT_PG_CONNECTION_URL
+        sync: false
+      # Adresse publique de Vault (connue après création).
+      - key: VAULT_API_ADDR
+        sync: false
+
+  # ---------------------------------------------------------------------------
+  # Keycloak 26.0.7 (version du banc) : émetteur OIDC des jetons M2M entre
+  # services (client_credentials, une audience par destinataire).
+  # NON listé dans l'arbitrage Q9 mais indispensable : voir question au
+  # fondateur. Pilote : 512 Mo, démarrage Java lent, console d'administration
+  # joignable (protégée par mot de passe ; administrateur d'amorçage supprimé
+  # après configuration). Cible payante : pserv 1c-2g (25 $/mois), privé.
+  - type: web
+    name: coremesh-keycloak
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./deploy/render/keycloak/Dockerfile
+    dockerContext: ./deploy/render/keycloak
+    healthCheckPath: /realms/master
+    autoDeploy: false
+    envVars:
+      - key: KC_DB_URL_HOST
+        fromDatabase: { name: coremesh-pg, property: host }
+      - key: KC_DB_URL_PORT
+        fromDatabase: { name: coremesh-pg, property: port }
+      - key: KC_DB_URL_DATABASE
+        value: keycloak
+      - key: KC_DB_USERNAME
+        value: keycloak
+      - key: KC_DB_PASSWORD
+        sync: false
+      # Budget de connexions : Render Postgres en accepte 100 au total
+      # (8 services x poolMax 5, COMP-05, Vault, Keycloak) ; Keycloak en
+      # ouvrirait jusqu'à 100 par défaut.
+      - key: KC_DB_POOL_MAX_SIZE
+        value: "10"
+      # Adresse publique https://… (connue après création).
+      - key: KC_HOSTNAME
+        sync: false
+      # Administrateur d'amorçage : supprimé dès le royaume configuré.
+      - key: KC_BOOTSTRAP_ADMIN_USERNAME
+        sync: false
+      - key: KC_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
