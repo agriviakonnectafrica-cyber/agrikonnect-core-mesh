@@ -1,0 +1,83 @@
+# PALIER 1/3 (option B, arbitrage du 2026-12-18) : base PostgreSQL et Key Value
+# seulement. Les paliers 2 (Vault, Keycloak) et 3 (services) rétablissent le
+# fichier complet, identique au commit f2de5d5.
+# =============================================================================
+# render.coremesh.yaml : Blueprint Render de CORE-MESH (arbitrage Q9 du 2026-12-18)
+# =============================================================================
+#
+# OBJET
+#   Premier démarrage de VALIDATION (banc / pilote) de CORE-MESH sur Render, en
+#   palier gratuit (`plan: free`) partout où Render le permet. Ce fichier ne
+#   crée RIEN tant qu'il n'est pas appliqué à la main dans le tableau de bord
+#   Render (New > Blueprint > « Blueprint Path » = render.coremesh.yaml).
+#   Il porte volontairement un nom différent de `render.yaml` : Render ne le
+#   détecte donc pas tout seul.
+#
+# RÈGLES APPLIQUÉES
+#   - Aucun secret dans ce fichier : toute valeur sensible est en `sync: false`
+#     (saisie dans le tableau de bord) ou lue dans Vault par les services.
+#   - Les réglages de chaque service (CORE_RUNTIME_FILE) sont un « Secret File »
+#     Render (/etc/secrets/core-runtime.json), produit APRÈS création de la base,
+#     de Vault et de Keycloak (adresses connues seulement à ce moment-là).
+#     Il ne contient aucun mot de passe : seulement des chemins Vault.
+#   - Région `oregon` : même région que l'API V1 (agrivia), pour la latence
+#     V1 -> COMP-05 et parce qu'une base et ses services doivent partager la
+#     même région pour le réseau privé.
+#   - Migrations SQL scellées : jamais modifiées ici. Les migrations des
+#     services TypeScript sont appliquées depuis le banc WSL (procédure,
+#     livrable CORE-MESH-RENDER-Q9-001.md) ; celles de COMP-05 par
+#     `prisma migrate deploy` au build (pas de pre-deploy en `free`).
+#
+# LIMITES DU PALIER GRATUIT (détail et coûts : CORE-MESH-RENDER-Q9-001.md)
+#   - Pas de service privé (`pserv`), pas de disque, pas de pre-deploy.
+#   - Un service `free` peut ENVOYER vers le réseau privé (base, Key Value)
+#     mais ne peut PAS en RECEVOIR : les appels entre services passent donc
+#     par leur URL publique HTTPS, et chaque appel est authentifié (jeton
+#     OIDC M2M avec l'audience du destinataire, ou jeton de service V1).
+#   - Mise en veille après 15 min sans trafic entrant ; ~1 min de réveil.
+#   - 750 heures gratuites par mois POUR TOUT L'ESPACE DE TRAVAIL : épuisées,
+#     Render suspend TOUS les services `free` de l'espace, V1 comprise.
+#   - Postgres `free` : 1 Go, une seule par espace, supprimée 30 jours (+14)
+#     après création, sans sauvegarde. Key Value `free` : 25 Mo, sans
+#     persistance (flux Redis perdus au redémarrage).
+#
+# CIBLE PAYANTE (uniquement après « GO FACTURATION » écrit du fondateur)
+#   Chaque bloc indique en commentaire « Cible payante » le type et le plan
+#   visés (pserv, disques, persistance). Ne rien basculer sans ce GO.
+# =============================================================================
+
+databases:
+  # ---------------------------------------------------------------------------
+  # Instance PostgreSQL unique du pilote. Elle porte, comme le banc (un seul
+  # cluster PG17), les bases logiques créées par la procédure :
+  #   AGRIKONNECT_DB_01  (MDM-01/02, PAY-01/02)
+  #   AGRIKONNECT_DB_02  (EVT-01/02, INT-01, core_communication, core_offline_sync)
+  #   AGRIKONNECT_DB_OBS (audit COMP-01, isolé)
+  #   keycloak, vault_storage (pilote seulement)
+  # Rôles migrator / runtime distincts, scram-sha-256, puis
+  # infra/scripts/durcir-acces-bases.sh (matrice infra/config/acces-bases.json).
+  # `databaseName` ci-dessous n'est que la base d'administration initiale.
+  # Cible payante : plan 0.5c-1g (1 Go RAM, 19 $/mois) + stockage 0,30 $/Go,
+  # sauvegardes PITR ; ou 3 instances séparées si l'isolement physique est exigé.
+  - name: coremesh-pg
+    plan: free
+    region: oregon
+    postgresMajorVersion: "17"
+    databaseName: coremesh_admin
+    user: coremesh_admin
+    # Aucun accès externe par défaut. La procédure l'ouvre TEMPORAIREMENT à
+    # l'adresse IP du banc pour les migrations, puis le referme.
+    ipAllowList: []
+
+services:
+  # ---------------------------------------------------------------------------
+  # Key Value (Valkey, compatible Redis) : flux et groupes de consommateurs.
+  # `noeviction` : un flux ne doit jamais être évincé silencieusement.
+  # Pilote : 25 Mo, AUCUNE persistance. Cible payante : plan 256mb (10 $/mois,
+  # persistance disque).
+  - type: keyvalue
+    name: coremesh-kv
+    plan: free
+    region: oregon
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
